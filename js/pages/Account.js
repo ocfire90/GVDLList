@@ -12,6 +12,8 @@ export default {
         username: '',
         email: '',
         password: '',
+        passwordChange: { current: '', next: '', confirm: '' },
+        passwordSaving: false,
 
         editUsername: '',
         editBio: '',
@@ -31,6 +33,8 @@ export default {
 
         adminLoading: false,
         adminError: '',
+        adminActionMessage: '',
+        adminActionMessageType: '',
 
         adminSubmissions: [],
         adminLevelSubmissions: [],
@@ -302,6 +306,7 @@ export default {
                 submissionsResult,
                 levelsResult,
                 playersResult,
+                restrictionsResult,
                 logsResult,
                 recordsResult,
                 listEntriesResult,
@@ -321,6 +326,10 @@ export default {
                     .from('profiles')
                     .select('id, username, role, created_at')
                     .order('username', { ascending: true }),
+
+                supabase
+                    .from('account_restrictions')
+                    .select('user_id, status, expires_at, reason, updated_at'),
 
                 supabase
                     .from('moderation_logs')
@@ -350,13 +359,17 @@ export default {
                 submissionsResult.error,
                 levelsResult.error,
                 playersResult.error,
+                restrictionsResult.error,
                 logsResult.error,
                 recordsResult.error,
                 listEntriesResult.error,
                 levelSubmissionsResult.error,
             ].filter(Boolean);
 
-            this.adminSubmissions = submissionsResult.data || [];
+            this.adminSubmissions = (submissionsResult.data || []).map(submission => ({
+                ...submission,
+                reviewNote: '',
+            }));
             this.adminLevelSubmissions = (levelSubmissionsResult.data || []).map(submission => ({
                 ...submission,
                 reviewPosition: submission.suggested_position,
@@ -380,7 +393,14 @@ export default {
                 }
             });
 
-            this.adminPlayers = playersResult.data || [];
+            const restrictionsByUser = new Map((restrictionsResult.data || []).map(item => [item.user_id, item]));
+            this.adminPlayers = (playersResult.data || []).map(player => ({
+                ...player,
+                restriction: restrictionsByUser.get(player.id) || null,
+                moderationReason: restrictionsByUser.get(player.id)?.reason || '',
+                suspensionDays: 7,
+                roleDraft: player.role === 'owner' ? 'owner' : (player.role || 'player'),
+            }));
             this.adminLogs = logsResult.data || [];
             this.adminRecords = recordsResult.data || [];
             this.adminListEntries = listEntriesResult.data || [];
@@ -1218,6 +1238,120 @@ export default {
             this.submissionsLoading = false;
         },
 
+        async reviewRecordSubmission(submission, decision) {
+            if (!this.isAdmin || submission.status !== 'pending') return;
+            const action = decision === 'approved' ? 'approve' : 'reject';
+            if (!window.confirm(`Are you sure you want to ${action} this ${submission.percentage}% record submission?`)) return;
+
+            this.adminError = '';
+            const { error } = await supabase.rpc('admin_review_record_submission', {
+                p_submission_id: submission.id,
+                p_decision: decision,
+                p_moderator_note: submission.reviewNote || null,
+            });
+
+            if (error) {
+                this.adminError = error.message || 'The record submission could not be reviewed.';
+                return;
+            }
+
+            this.adminActionMessage = decision === 'approved'
+                ? 'Record approved and added to the player records.'
+                : 'Record submission rejected.';
+            this.adminActionMessageType = 'success';
+            await this.loadAdminData();
+        },
+
+        async moderateAccount(player, action) {
+            if (!this.isAdmin || !player || player.role === 'owner') return;
+            if (player.role === 'admin' && !this.isOwner) return;
+
+            const labels = { suspend: 'temporarily suspend', ban: 'permanently ban', lift: 'lift the restriction on' };
+            if (!window.confirm(`Are you sure you want to ${labels[action]} ${player.username}?`)) return;
+
+            this.adminError = '';
+            this.adminActionMessage = '';
+            const { error } = await supabase.rpc('admin_set_account_restriction', {
+                p_user_id: player.id,
+                p_action: action,
+                p_reason: action === 'lift' ? null : player.moderationReason,
+                p_duration_days: action === 'suspend' ? Number(player.suspensionDays) : null,
+            });
+
+            if (error) {
+                this.adminError = error.message || 'The account action could not be completed.';
+                return;
+            }
+
+            this.adminActionMessage = `${player.username}'s account restriction was updated.`;
+            this.adminActionMessageType = 'success';
+            await this.loadAdminData();
+        },
+
+        async changeAccountRole(player) {
+            if (!this.isOwner || !player || player.role === 'owner') return;
+            if (!['player', 'admin'].includes(player.roleDraft)) return;
+            if (!window.confirm(`Change ${player.username}'s role to ${player.roleDraft}?`)) return;
+
+            const { error } = await supabase.rpc('admin_set_account_role', {
+                p_user_id: player.id,
+                p_role: player.roleDraft,
+            });
+            if (error) {
+                this.adminError = error.message || 'The account role could not be changed.';
+                return;
+            }
+
+            this.adminActionMessage = `${player.username}'s role is now ${player.roleDraft}.`;
+            this.adminActionMessageType = 'success';
+            await this.loadAdminData();
+        },
+
+        async changePassword() {
+            const current = this.passwordChange.current;
+            const next = this.passwordChange.next;
+            const confirm = this.passwordChange.confirm;
+
+            if (!current || !next || !confirm) {
+                this.showMessage('Complete all password fields.', 'error');
+                return;
+            }
+            if (next.length < 8) {
+                this.showMessage('Your new password must be at least 8 characters long.', 'error');
+                return;
+            }
+            if (next !== confirm) {
+                this.showMessage('The new passwords do not match.', 'error');
+                return;
+            }
+            if (current === next) {
+                this.showMessage('Your new password must be different from your current password.', 'error');
+                return;
+            }
+
+            this.passwordSaving = true;
+            this.message = '';
+            const { error: verifyError } = await supabase.auth.signInWithPassword({
+                email: this.store.user.email,
+                password: current,
+            });
+            if (verifyError) {
+                this.passwordSaving = false;
+                this.showMessage('Your current password is incorrect.', 'error');
+                return;
+            }
+
+            const { error } = await supabase.auth.updateUser({ password: next });
+            this.passwordSaving = false;
+            if (error) {
+                this.showMessage(error.message || 'Your password could not be changed.', 'error');
+                return;
+            }
+
+            this.passwordChange = { current: '', next: '', confirm: '' };
+            this.showMessage('Your password has been changed successfully.', 'success');
+        },
+
         async reviewLevelSubmission(submission, decision) {
             if (!this.isAdmin || submission.status !== 'pending') return;
             const action = decision === 'approved' ? 'approve' : 'reject';
@@ -2029,9 +2163,18 @@ export default {
                                         <p>Password and account protection.</p>
                                     </div>
 
-                                    <div class="settings-coming-soon">
-                                        Password management and account deletion will be available here.
-                                    </div>
+                                    <form class="account-form account-edit-form" @submit.prevent="changePassword">
+                                        <label for="current-password">Current password</label>
+                                        <input id="current-password" v-model="passwordChange.current" type="password" autocomplete="current-password" required />
+                                        <label for="new-password">New password</label>
+                                        <input id="new-password" v-model="passwordChange.next" type="password" autocomplete="new-password" minlength="8" required />
+                                        <label for="confirm-password">Confirm new password</label>
+                                        <input id="confirm-password" v-model="passwordChange.confirm" type="password" autocomplete="new-password" minlength="8" required />
+                                        <p class="account-hint">Use at least 8 characters. Your current password is checked before the change is saved.</p>
+                                        <button class="account-submit" type="submit" :disabled="passwordSaving">
+                                            {{ passwordSaving ? 'Changing password...' : 'Change Password' }}
+                                        </button>
+                                    </form>
                                 </div>
 
                                 <p v-if="message" class="account-message" :class="messageType">
@@ -2421,6 +2564,9 @@ export default {
                                             <p>Review the records submitted by GVDL players.</p>
                                         </div>
 
+                                        <div v-if="adminError" class="admin-error" role="alert">{{ adminError }}</div>
+                                        <p v-if="adminActionMessage" class="admin-import-message" :class="adminActionMessageType">{{ adminActionMessage }}</p>
+
                                         <div class="admin-filter-summary">
                                             <span>{{ adminSubmissions.length }} total</span>
                                             <span>{{ adminStats.pending }} pending</span>
@@ -2450,8 +2596,8 @@ export default {
 
                                                 <div class="admin-submission-details">
                                                     <div>
-                                                        <span>Player ID</span>
-                                                        <strong>{{ shortId(submission.submitted_by) }}</strong>
+                                                        <span>Player</span>
+                                                        <strong>{{ adminPlayers.find(player => player.id === submission.submitted_by)?.username || shortId(submission.submitted_by) }}</strong>
                                                     </div>
                                                     <div>
                                                         <span>Level ID</span>
@@ -2474,9 +2620,14 @@ export default {
                                                     </a>
                                                     <span v-else>No evidence link</span>
 
-                                                    <small>
-                                                        Review actions will be enabled after secure database review functions are installed.
-                                                    </small>
+                                                    <template v-if="submission.status === 'pending'">
+                                                        <label class="admin-review-note">Moderator note
+                                                            <textarea v-model="submission.reviewNote" rows="2" maxlength="500" placeholder="Optional feedback for the player..."></textarea>
+                                                        </label>
+                                                        <button type="button" class="account-submit" @click="reviewRecordSubmission(submission, 'approved')">Approve Record</button>
+                                                        <button type="button" class="admin-refresh-button" @click="reviewRecordSubmission(submission, 'rejected')">Reject</button>
+                                                    </template>
+                                                    <p v-if="submission.moderator_note">Moderator note: {{ submission.moderator_note }}</p>
                                                 </div>
                                             </article>
                                         </div>
@@ -2820,9 +2971,9 @@ export default {
                                             <p>View registered GVDL accounts and their current roles.</p>
                                         </div>
 
-                                        <div class="admin-management-notice">
-                                            Player bans, timeouts and account restrictions are not enabled yet. These need database-enforced expiry and permission checks before they can be safely applied.
-                                        </div>
+                                        <div v-if="adminError" class="admin-error" role="alert">{{ adminError }}</div>
+                                        <p v-if="adminActionMessage" class="admin-import-message" :class="adminActionMessageType">{{ adminActionMessage }}</p>
+                                        <p class="account-hint">Temporary suspensions expire automatically. Permanent bans block future sign-ins. Only the Owner can moderate administrator accounts.</p>
 
                                         <div v-if="adminPlayers.length" class="admin-data-list">
                                             <article
@@ -2835,13 +2986,27 @@ export default {
                                                     <small>{{ shortId(player.id) }}</small>
                                                 </div>
                                                 <div class="admin-data-meta">
-                                                    <span
-                                                        class="admin-player-role"
-                                                        :class="player.role"
-                                                    >
-                                                        {{ player.role || 'player' }}
-                                                    </span>
+                                                    <span class="admin-player-role" :class="player.role">{{ player.role || 'player' }}</span>
+                                                    <span v-if="player.restriction" class="submission-status rejected">{{ player.restriction.status }}</span>
                                                     <small>Joined {{ formatDate(player.created_at) }}</small>
+                                                    <small v-if="player.restriction?.expires_at">Until {{ formatDateTime(player.restriction.expires_at) }}</small>
+                                                    <small v-if="player.restriction?.reason">Reason: {{ player.restriction.reason }}</small>
+                                                </div>
+                                                <div v-if="player.role !== 'owner' && (player.role !== 'admin' || isOwner)" class="admin-account-actions">
+                                                    <label>Reason
+                                                        <input v-model="player.moderationReason" maxlength="500" placeholder="Reason for action" />
+                                                    </label>
+                                                    <label v-if="!player.restriction || player.restriction.status !== 'banned'">Suspension
+                                                        <select v-model.number="player.suspensionDays">
+                                                            <option :value="1">1 day</option>
+                                                            <option :value="7">7 days</option>
+                                                            <option :value="30">30 days</option>
+                                                            <option :value="90">90 days</option>
+                                                        </select>
+                                                    </label>
+                                                    <button v-if="!player.restriction" type="button" class="admin-refresh-button" @click="moderateAccount(player, 'suspend')">Suspend</button>
+                                                    <button v-if="!player.restriction" type="button" class="admin-refresh-button admin-remove-record" @click="moderateAccount(player, 'ban')">Permanent Ban</button>
+                                                    <button v-if="player.restriction" type="button" class="account-submit" @click="moderateAccount(player, 'lift')">Lift Restriction</button>
                                                 </div>
                                             </article>
                                         </div>
@@ -2861,9 +3026,9 @@ export default {
                                             <p>View the accounts that currently have administrative permissions.</p>
                                         </div>
 
-                                        <div class="admin-management-notice">
-                                            Only the Owner can manage administrator roles. Role changes will be connected after the owner-only database operation is fully tested.
-                                        </div>
+                                        <p v-if="adminError" class="admin-error" role="alert">{{ adminError }}</p>
+                                        <p v-if="adminActionMessage" class="admin-import-message" :class="adminActionMessageType">{{ adminActionMessage }}</p>
+                                        <p class="account-hint">Only the Owner can grant or remove administrator access. The Owner account cannot be changed.</p>
 
                                         <div class="admin-data-list">
                                             <article
@@ -2883,6 +3048,13 @@ export default {
                                                         {{ player.role }}
                                                     </span>
                                                     <small>Joined {{ formatDate(player.created_at) }}</small>
+                                                    <template v-if="player.role !== 'owner'">
+                                                        <select v-model="player.roleDraft" aria-label="Account role">
+                                                            <option value="player">Player</option>
+                                                            <option value="admin">Admin</option>
+                                                        </select>
+                                                        <button type="button" class="admin-refresh-button" :disabled="player.roleDraft === player.role" @click="changeAccountRole(player)">Save Role</button>
+                                                    </template>
                                                 </div>
                                             </article>
 

@@ -192,10 +192,24 @@ export default {
         formatScore(value) {
             return Number(value || 0).toLocaleString(undefined, { maximumFractionDigits: 2 });
         },
+        positionLabel(position) {
+            return position > 150 ? 'Legacy' : `#${position}`;
+        },
         positionText(change) {
-            if (change.action === 'added') return change.new_position ? `Entered at #${change.new_position}` : 'Added to the list';
-            if (change.action === 'removed') return change.old_position ? `Removed from #${change.old_position}` : 'Removed from the list';
-            if (change.action === 'moved') return `Moved from #${change.old_position} to #${change.new_position}`;
+            if (change.action === 'added') {
+                return change.new_position > 150
+                    ? 'Entered the Legacy List'
+                    : change.new_position ? `Entered at #${change.new_position}` : 'Added to the list';
+            }
+            if (change.action === 'removed') {
+                return change.old_position > 150
+                    ? 'Removed from the Legacy List'
+                    : change.old_position ? `Removed from #${change.old_position}` : 'Removed from the list';
+            }
+            if (change.action === 'moved') {
+                if (change.old_position > 150 && change.new_position > 150) return 'Moved within the Legacy List';
+                return `Moved from ${this.positionLabel(change.old_position)} to ${this.positionLabel(change.new_position)}`;
+            }
             return 'Main List updated';
         },
     },

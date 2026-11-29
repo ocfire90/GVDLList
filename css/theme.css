@@ -1,0 +1,168 @@
+/* GVDL DESIGN SYSTEM
+   Official palette: deep teal, forest teal, emerald and sage.
+   Manrope remains the site's only typeface.
+*/
+:root {
+    color-scheme: dark;
+
+    --gvdL-deep: #092328;
+    --gvdL-forest: #12544F;
+    --gvdL-emerald: #2A835F;
+    --gvdL-sage: #8BBB92;
+
+    --color-background: #092328;
+    --color-on-background: #F1F5F2;
+    --color-background-hover: #17383A;
+    --color-on-background-hover: #FFFFFF;
+    --color-primary: #2A835F;
+    --color-primary-disabled: #174A3C;
+    --color-on-primary: #FFFFFF;
+    --color-error: #C96D6D;
+    --color-on-error: #FFFFFF;
+
+    --gvdL-surface: #0D3032;
+    --gvdL-surface-raised: #12544F;
+    --gvdL-surface-hover: #1A6257;
+    --gvdL-border: rgba(139, 187, 146, 0.2);
+    --gvdL-border-strong: rgba(139, 187, 146, 0.38);
+    --gvdL-text: #F1F5F2;
+    --gvdL-text-muted: #A9C0B3;
+    --gvdL-accent: #8BBB92;
+    --gvdL-focus: rgba(139, 187, 146, 0.34);
+
+    --font-family: "Manrope", sans-serif;
+}
+
+html,
+body {
+    background: var(--gvdL-deep);
+    color: var(--gvdL-text);
+    font-family: var(--font-family);
+}
+
+body,
+body * {
+    font-family: var(--font-family);
+}
+
+header,
+header.dark {
+    color-scheme: dark;
+    background: var(--gvdL-forest);
+    color: var(--gvdL-text);
+    border-bottom: 1px solid var(--gvdL-border);
+    box-shadow: none;
+}
+
+main,
+main.dark,
+main.page-account {
+    color-scheme: dark;
+    background: var(--gvdL-deep);
+    color: var(--gvdL-text);
+}
+
+a {
+    color: var(--gvdL-sage);
+}
+
+a:hover {
+    color: #B5D8B9;
+}
+
+button,
+input,
+textarea,
+select {
+    font-family: var(--font-family);
+}
+
+:where(button, input, textarea, select, a):focus-visible {
+    outline: 2px solid var(--gvdL-sage);
+    outline-offset: 3px;
+}
+
+.nav .nav__tab {
+    color: var(--gvdL-text);
+    border-bottom-color: transparent;
+}
+
+.nav .nav__tab.router-link-active {
+    border-bottom-color: var(--gvdL-sage);
+}
+
+.nav .nav__tab:hover {
+    border-bottom-color: var(--gvdL-sage);
+}
+
+.nav__dropdown {
+    color: var(--gvdL-text);
+    background-color: var(--gvdL-deep);
+    border-color: var(--gvdL-border-strong);
+}
+
+.nav__dropdown:hover {
+    background-color: var(--gvdL-surface);
+    border-color: var(--gvdL-sage);
+}
+
+.nav__dropdown:focus-visible {
+    border-color: var(--gvdL-sage);
+    box-shadow: 0 0 0 3px var(--gvdL-focus);
+}
+
+.nav__dropdown option {
+    color: var(--gvdL-text);
+    background: var(--gvdL-deep);
+}
+
+.nav .nav__actions .nav__cta,
+.btn {
+    color: #FFFFFF;
+    background: var(--gvdL-emerald);
+    border: 1px solid rgba(139, 187, 146, 0.28);
+    border-radius: 7px;
+    box-shadow: none;
+    transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.nav .nav__actions .nav__cta:hover,
+.btn:not(:disabled):hover:not(:active) {
+    background: var(--gvdL-forest);
+    border-color: var(--gvdL-sage);
+    transform: none;
+}
+
+.btn:disabled {
+    background: var(--gvdL-surface-raised);
+    opacity: 0.55;
+}
+
+.tabs .tab {
+    color: var(--gvdL-text-muted);
+}
+
+.tabs .tab.selected {
+    color: var(--gvdL-text);
+    border-bottom-color: var(--gvdL-sage);
+}
+
+.tabs .tab:hover {
+    background: var(--gvdL-surface);
+}
+
+::selection {
+    color: var(--gvdL-deep);
+    background: var(--gvdL-sage);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}

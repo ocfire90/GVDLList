@@ -396,7 +396,7 @@ export default {
             const restrictionsByUser = new Map((restrictionsResult.data || []).map(item => [item.user_id, item]));
             this.adminPlayers = (playersResult.data || []).map(player => ({
                 ...player,
-                restriction: restrictionsByUser.get(player.id) || null,
+                restriction: (() => { const item = restrictionsByUser.get(player.id); return item && (item.status === 'banned' || new Date(item.expires_at).getTime() > Date.now()) ? item : null; })(),
                 moderationReason: restrictionsByUser.get(player.id)?.reason || '',
                 suspensionDays: 7,
                 roleDraft: player.role === 'owner' ? 'owner' : (player.role || 'player'),
@@ -1307,6 +1307,39 @@ export default {
             await this.loadAdminData();
         },
 
+        async saveUsername() {
+            const username = String(this.editUsername || '').trim();
+            if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) {
+                this.showMessage('Usernames must be 3–20 characters and can only contain letters, numbers and underscores.', 'error');
+                return;
+            }
+            if (username === this.profile.username) {
+                this.showMessage('Your username has not changed.', 'error');
+                return;
+            }
+            if (!this.canChangeUsername) {
+                this.showMessage(this.usernameCooldownText, 'error');
+                return;
+            }
+            this.loading = true;
+            const { data, error } = await supabase.from('profiles')
+                .update({ username })
+                .eq('id', this.store.user.id)
+                .select()
+                .single();
+            this.loading = false;
+            if (error) {
+                if (error.code === '23505' || error.message.toLowerCase().includes('unique')) {
+                    this.showMessage('That username is already taken.', 'error');
+                } else {
+                    this.showMessage(error.message || 'Your username could not be changed.', 'error');
+                }
+                return;
+            }
+            this.store.profile = data;
+            this.showMessage('Your username has been changed successfully.', 'success');
+        },
+
         async changePassword() {
             const current = this.passwordChange.current;
             const next = this.passwordChange.next;
@@ -2155,6 +2188,19 @@ export default {
                                         <span>Member since</span>
                                         <strong>{{ registrationDate }}</strong>
                                     </div>
+                                </div>
+
+                                <div class="account-content-section">
+                                    <div class="content-section-heading">
+                                        <h2>Username</h2>
+                                        <p>Change the name shown on your GVDL profile and records.</p>
+                                    </div>
+                                    <form class="account-form account-edit-form" @submit.prevent="saveUsername">
+                                        <label for="settings-username">New username</label>
+                                        <input id="settings-username" v-model="editUsername" type="text" minlength="3" maxlength="20" autocomplete="username" required />
+                                        <p class="account-hint">{{ usernameCooldownText }} Usernames must be 3–20 characters and use letters, numbers or underscores.</p>
+                                        <button class="account-submit" type="submit" :disabled="loading || !canChangeUsername || editUsername.trim() === profile.username">Save Username</button>
+                                    </form>
                                 </div>
 
                                 <div class="account-content-section">
@@ -3023,7 +3069,7 @@ export default {
 
                                         <div class="admin-section-intro">
                                             <h2>Admin Management</h2>
-                                            <p>View the accounts that currently have administrative permissions.</p>
+                                            <p>Manage account roles. Promote players to administrators or remove administrator access.</p>
                                         </div>
 
                                         <p v-if="adminError" class="admin-error" role="alert">{{ adminError }}</p>
@@ -3032,7 +3078,7 @@ export default {
 
                                         <div class="admin-data-list">
                                             <article
-                                                v-for="player in adminPlayers.filter(item => ['admin', 'owner'].includes(item.role?.toLowerCase()))"
+                                                v-for="player in adminPlayers"
                                                 :key="player.id"
                                                 class="admin-data-row"
                                             >
@@ -3059,7 +3105,7 @@ export default {
                                             </article>
 
                                             <div
-                                                v-if="!adminPlayers.some(item => ['admin', 'owner'].includes(item.role?.toLowerCase()))"
+                                                v-if="!adminPlayers.length"
                                                 class="admin-empty-inline"
                                             >
                                                 No administrator accounts found.

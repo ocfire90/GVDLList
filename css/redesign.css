@@ -27,7 +27,7 @@ body {
     background: var(--gvdL-page) !important;
     color: var(--gvdL-white);
 }
-#app { display: contents; }
+#app { display: grid; grid-template-columns: var(--gvdL-rail) minmax(0, 1fr); grid-template-rows: minmax(100vh, 1fr); overflow: hidden; }
 
 /* The navigation is now a proper identity rail, not a top menu. */
 body > header.app-rail {

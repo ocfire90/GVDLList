@@ -15,6 +15,7 @@ export default {
 
     data: () => ({
         leaderboard: [],
+        displayNames: {},
         loading: true,
         selectedUser: '',
         selectedList: ['main', 'created', 'challenge', 'platformer'].includes(store.activeList) ? store.activeList : 'main',
@@ -130,7 +131,7 @@ export default {
                                             :aria-pressed="selectedUser === ientry.user"
                                             @click="selectPlayer(ientry.user)"
                                         >
-                                            <span class="type-label-lg">{{ ientry.user }}</span>
+                                            <span class="type-label-lg">{{ displayName(ientry.user) }}</span>
                                         </button>
                                     </td>
                                 </tr>
@@ -165,12 +166,12 @@ export default {
                             <div class="player-profile-main">
                                 <div class="player-profile-avatar">
                                     <img v-if="profile?.avatar_url" :src="profile.avatar_url" alt="Player avatar" />
-                                    <span v-else>{{ entry.user.charAt(0).toUpperCase() }}</span>
+                                    <span v-else>{{ displayName(entry.user).charAt(0).toUpperCase() }}</span>
                                 </div>
 
                                 <div class="player-profile-identity">
                                     <div class="player-profile-name">
-                                        <h2>{{ entry.user }}</h2>
+                                        <h2>{{ displayName(entry.user) }}</h2>
                                         <span class="player-role">{{ profile?.role || 'Player' }}</span>
                                     </div>
                                     <p class="player-joined">Member since {{ registrationDate }}</p>
@@ -281,6 +282,10 @@ export default {
 
     methods: {
         localize,
+
+        displayName(username) {
+            return this.displayNames[username] || username;
+        },
 
         selectPlayer(username) {
             if (!this.leaderboard.some(item => item.user === username)) return;
@@ -426,6 +431,19 @@ export default {
             this.listLeaderboards[result.key] = result.leaderboard;
             this.listErrors[result.key] = result.errors;
         });
+
+        const { data: linkedPlayers, error: linkedPlayersError } = await supabase
+            .from('leaderboard_players')
+            .select('username, profiles:profiles!leaderboard_players_account_id_fkey(username)')
+            .not('account_id', 'is', null);
+
+        if (linkedPlayersError) {
+            console.error('Could not load linked account display names:', linkedPlayersError);
+        } else {
+            this.displayNames = Object.fromEntries((linkedPlayers || [])
+                .filter(player => player.profiles?.username)
+                .map(player => [player.username, player.profiles.username]));
+        }
 
         const current = results.find(result => result.key === this.selectedList);
         this.leaderboard = current?.leaderboard || [];

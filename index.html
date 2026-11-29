@@ -38,6 +38,7 @@
         <link rel="stylesheet" type="text/css" href="./css/mobile.css" />
         <link rel="stylesheet" type="text/css" href="./css/theme.css" />
         <link rel="stylesheet" type="text/css" href="./css/layout.css" />
+        <link rel="stylesheet" type="text/css" href="./css/redesign.css" />
 
         <script src="https://unpkg.com/vue@3.2.31/dist/vue.global.js"></script>
         <script src="https://unpkg.com/vue-router@4.0.14/dist/vue-router.global.prod.js"></script>
@@ -45,71 +46,76 @@
     </head>
 
     <body id="app">
-        <header :class="{ dark: store.dark }">
-            <router-link class="logo" to="/">
-                <h2>GVDL</h2>
-                <p>GRAB VR Demon List</p>
+        <header class="app-rail" :class="{ dark: store.dark }">
+            <router-link class="logo rail-brand" to="/" aria-label="GVDL home">
+                <span class="brand-symbol">G</span>
+                <span class="brand-wordmark">
+                    <strong>GVDL</strong>
+                    <small>GRAB VR DEMON LIST</small>
+                </span>
             </router-link>
 
-            <nav class="nav">
-                <div class="nav__list-selector">
-                    <select
-                        id="list-selector"
-                        class="nav__dropdown"
-                        :value="['/leaderboard', '/roulette', '/account'].includes($route.path) ? '' : store.activeList"
-                        @change="store.setActiveList($event.target.value); $router.push(({ main: '/list', platformer: '/platformer', challenge: '/challenge', created: '/created', upcoming: '/upcoming' })[$event.target.value])"
-                    >
-                        <option value="" disabled hidden>
-                            {{ ({ main: 'Main List', platformer: 'Platformer', challenge: 'Challenge', created: 'Created', upcoming: 'Upcoming' })[store.activeList] || 'Main List' }}
-                        </option>
-                        <option value="main">Main List</option>
-                        <option value="platformer">Platformer</option>
-                        <option value="challenge">Challenge</option>
-                        <option value="created">Created</option>
-                        <option value="upcoming">Upcoming</option>
-                    </select>
-                </div>
-
-                <router-link
-                    v-if="store.activeList !== 'upcoming'"
-                    class="nav__tab"
-                    to="/leaderboard"
-                >
-                    <span class="type-label-lg">Leaderboard</span>
-                </router-link>
-
-                <router-link class="nav__tab" to="/roulette">
-                    <span class="type-label-lg">Roulette</span>
-                </router-link>
-
-                <router-link class="nav__tab" to="/account">
-                    <span class="type-label-lg">
-                        {{ store.user ? 'My Account' : 'Account' }}
-                    </span>
-                </router-link>
-
-                <div class="nav__actions">
-                    <!-- Add your Discord invite link here -->
-                    <a class="nav__icon" href="#" aria-label="Discord">
-                        <img src="./assets/discord.svg" alt="Discord Logo" />
-                    </a>
-
-                    <!-- Account-dependent navigation button -->
-                    <router-link
-                        v-if="!store.user"
-                        class="nav__cta type-label-lg"
-                        to="/account"
-                    >
-                        Login
+            <div class="rail-section">
+                <span class="rail-label">DISCOVER</span>
+                <nav class="nav">
+                    <router-link class="nav__tab rail-link" to="/">
+                        <span class="rail-icon">⌂</span>
+                        <span class="type-label-lg">Overview</span>
                     </router-link>
 
+                    <label class="rail-list-label" for="list-selector">RANKED LISTS</label>
+                    <div class="nav__list-selector">
+                        <select
+                            id="list-selector"
+                            class="nav__dropdown"
+                            :value="['/leaderboard', '/roulette', '/account'].includes($route.path) ? '' : store.activeList"
+                            @change="store.setActiveList($event.target.value); $router.push(({ main: '/list', platformer: '/platformer', challenge: '/challenge', created: '/created', upcoming: '/upcoming' })[$event.target.value])"
+                        >
+                            <option value="" disabled hidden>
+                                {{ ({ main: 'Main List', platformer: 'Platformer', challenge: 'Challenge', created: 'Created', upcoming: 'Upcoming' })[store.activeList] || 'Main List' }}
+                            </option>
+                            <option value="main">Main List</option>
+                            <option value="platformer">Platformer</option>
+                            <option value="challenge">Challenge</option>
+                            <option value="created">Created</option>
+                            <option value="upcoming">Upcoming</option>
+                        </select>
+                    </div>
+
+                    <router-link v-if="store.activeList !== 'upcoming'" class="nav__tab rail-link" to="/leaderboard">
+                        <span class="rail-icon">↗</span>
+                        <span class="type-label-lg">Leaderboard</span>
+                    </router-link>
+                    <router-link class="nav__tab rail-link" to="/roulette">
+                        <span class="rail-icon">⟳</span>
+                        <span class="type-label-lg">Roulette</span>
+                    </router-link>
+                </nav>
+            </div>
+
+            <div class="rail-bottom">
+                <span class="rail-label">YOUR SPACE</span>
+                <router-link class="nav__tab rail-link" to="/account">
+                    <span class="rail-icon">◎</span>
+                    <span class="type-label-lg">{{ store.user ? 'My Account' : 'Account / Login' }}</span>
+                </router-link>
+                <a class="rail-discord" href="#" aria-label="Discord">
+                    <img src="./assets/discord.svg" alt="" />
+                    <span>Community Discord</span>
+                    <span class="rail-external">↗</span>
+                </a>
+                <div class="rail-edition">
+                    <span class="rail-edition-dot"></span>
+                    <span>COMMUNITY-RUN RANKINGS</span>
                 </div>
-            </nav>
+            </div>
         </header>
 
-        <router-view
-            :key="$route.path"
-            :class="{ dark: store.dark }"
-        ></router-view>
+        <div class="app-main">
+            <router-view
+                :key="$route.path"
+                :class="{ dark: store.dark }"
+            ></router-view>
+        </div>
     </body>
 </html>

@@ -2513,3 +2513,11 @@
     font-size: 12px;
     line-height: 1.5;
 }
+
+.admin-data-row:has(.admin-account-actions) {
+    flex-wrap: wrap;
+    align-items: flex-start;
+}
+.admin-data-row:has(.admin-account-actions) .admin-account-actions {
+    flex: 1 1 100%;
+}

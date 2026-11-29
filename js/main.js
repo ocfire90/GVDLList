@@ -13,7 +13,7 @@ export const supabase = createClient(
 
 // Global website state
 export const store = Vue.reactive({
-    dark: JSON.parse(localStorage.getItem('dark')) || false,
+    dark: true,
     activeList: ['main', 'platformer', 'challenge', 'created', 'upcoming'].includes(localStorage.getItem('activeList'))
         ? localStorage.getItem('activeList')
         : 'main',
@@ -58,10 +58,6 @@ export const store = Vue.reactive({
         localStorage.setItem('activeList', list);
     },
 
-    toggleDark() {
-        this.dark = !this.dark;
-        localStorage.setItem('dark', JSON.stringify(this.dark));
-    },
 });
 
 // Load a user's GVDL profile

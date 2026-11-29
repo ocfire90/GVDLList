@@ -2647,7 +2647,7 @@ export default {
                                                     </div>
                                                     <div>
                                                         <span>Level ID</span>
-                                                        <strong>{{ shortId(submission.level_id) }}</strong>
+                                                        <strong>{{ adminLevels.find(level => level.id === submission.level_id)?.name || shortId(submission.level_id) }}</strong>
                                                     </div>
                                                     <div>
                                                         <span>Progress</span>

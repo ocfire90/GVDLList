@@ -2491,3 +2491,25 @@
         width: 100%;
     }
 }
+
+
+.account-restriction-banner {
+    padding: 15px 17px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(205, 155, 75, 0.38);
+    border-radius: 9px;
+    background: rgba(205, 155, 75, 0.09);
+    color: var(--text-primary, inherit);
+}
+.account-restriction-banner strong {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 13px;
+    text-transform: capitalize;
+}
+.account-restriction-banner p {
+    margin-top: 4px;
+    color: var(--text-secondary, #a0a5b0);
+    font-size: 12px;
+    line-height: 1.5;
+}

@@ -1,0 +1,526 @@
+/* =========================================================
+   GVDL PAGE LAYOUTS
+   Each route has a deliberate structure. This file owns page
+   geometry only; visual tokens and component styling live in
+   theme.css and the page component stylesheets.
+   ========================================================= */
+
+:root {
+    --gvdL-page-gutter: clamp(18px, 2.4vw, 36px);
+    --gvdL-section-gap: clamp(18px, 2vw, 28px);
+}
+
+/* Homepage: a naturally flowing dashboard, not a viewport-sized grid. */
+main.page-home {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+}
+
+.page-home .home-shell {
+    display: flex;
+    flex-direction: column;
+    width: min(100%, 1440px);
+    height: auto;
+    min-height: 0;
+    margin-inline: auto;
+    padding: clamp(28px, 4vw, 56px) var(--gvdL-page-gutter) 52px;
+    gap: clamp(30px, 4vw, 52px);
+}
+
+.page-home .home-intro {
+    min-height: 0;
+    padding: 14px 0 clamp(28px, 3vw, 42px);
+    border-bottom: 1px solid var(--gvdL-border);
+}
+
+.page-home .home-intro::before {
+    display: none;
+}
+
+.page-home .home-intro-mark {
+    margin-right: clamp(8px, 3vw, 42px);
+}
+
+.page-home .home-content {
+    display: grid;
+    grid-template-rows: auto auto;
+    gap: var(--gvdL-section-gap);
+    min-height: 0;
+}
+
+.page-home .home-feature-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gvdL-section-gap);
+}
+
+.page-home .home-feature-card {
+    min-height: 190px;
+}
+
+.page-home .home-lower-grid {
+    grid-template-columns: minmax(0, 1.35fr) minmax(280px, .65fr);
+    align-items: stretch;
+    gap: var(--gvdL-section-gap);
+}
+
+.page-home .home-panel {
+    min-width: 0;
+    padding: clamp(20px, 2.2vw, 30px);
+}
+
+.page-home .home-hardest {
+    background: linear-gradient(135deg, #103D3B, #12544F);
+    border-color: var(--gvdL-border);
+}
+
+.page-home .home-best-player {
+    background: #103431;
+    border-color: var(--gvdL-border);
+}
+
+.page-home .home-feature-rank,
+.page-home .home-feature-card h2,
+.page-home .home-difficulty,
+.page-home .home-player-score {
+    color: var(--gvdL-sage);
+}
+
+.page-home .home-section-heading {
+    margin-bottom: 14px;
+}
+
+.page-home .home-update-item {
+    padding: 13px 0;
+}
+
+/* Main list: three purposeful columns with independent scrolling. */
+main.page-list {
+    display: grid;
+    grid-template-columns: minmax(245px, .78fr) minmax(0, 1.7fr) minmax(210px, .7fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+    gap: var(--gvdL-section-gap);
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    height: 0;
+    flex: 1 1 auto;
+    padding: 26px var(--gvdL-page-gutter);
+    overflow: hidden;
+}
+
+.page-list > .list-container,
+.page-list > .level-container,
+.page-list > .meta-container {
+    min-width: 0;
+    min-height: 0;
+    max-width: none;
+    padding: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.page-list > .list-container {
+    padding-right: 8px;
+}
+
+.page-list > .level-container {
+    padding-inline: clamp(4px, .8vw, 12px);
+}
+
+.page-list .level-container .level {
+    width: 100%;
+    max-width: none;
+    gap: 22px;
+    padding: 0;
+}
+
+.page-list .level-container .level .stats {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.page-list .level-container .level .stats li {
+    flex: 1 1 90px;
+    min-width: 0;
+    gap: 8px;
+}
+
+.page-list > .meta-container {
+    padding-left: 18px;
+    border-left: 1px solid var(--gvdL-border);
+}
+
+.page-list .meta {
+    gap: 24px;
+}
+
+.page-list .placement-history {
+    margin-top: 4px;
+}
+
+/* Leaderboard: stable two-pane browser, with the profile given priority. */
+main.page-leaderboard-container {
+    display: block;
+    width: 100%;
+    height: 0;
+    min-height: 0;
+    flex: 1 1 auto;
+    padding: 26px var(--gvdL-page-gutter);
+    overflow: hidden;
+}
+
+.page-leaderboard-container > .page-leaderboard {
+    display: grid;
+    grid-template-columns: minmax(270px, .82fr) minmax(0, 1.6fr);
+    grid-template-rows: max-content minmax(0, 1fr);
+    gap: 18px 28px;
+    width: min(100%, 1440px);
+    height: 100%;
+    min-height: 0;
+    margin-inline: auto;
+    overflow: hidden;
+}
+
+.page-leaderboard .board-container,
+.page-leaderboard .player-container {
+    min-width: 0;
+    min-height: 0;
+    padding-block: 8px;
+}
+
+.page-leaderboard .board-container {
+    padding-right: 10px;
+}
+
+.page-leaderboard .player-container {
+    padding-left: 20px;
+    border-left: 1px solid var(--gvdL-border);
+}
+
+.page-leaderboard .player {
+    gap: 22px;
+    padding-inline: 0;
+}
+
+.page-leaderboard .leaderboard-search {
+    padding-inline: 0;
+}
+
+.page-leaderboard .player-profile-card {
+    border-radius: var(--gvdL-radius-lg);
+}
+
+/* Roulette: controls, results and notifications have separate lanes. */
+main.page-roulette {
+    grid-template-columns: minmax(240px, .72fr) minmax(0, 1.7fr) minmax(220px, .68fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: var(--gvdL-section-gap);
+    width: 100%;
+    min-height: 0;
+    padding: 26px var(--gvdL-page-gutter);
+    overflow: hidden;
+}
+
+.page-roulette > .sidebar {
+    min-width: 0;
+    min-height: 0;
+    align-items: stretch;
+    padding: 22px;
+    border: 1px solid var(--gvdL-border);
+    border-radius: var(--gvdL-radius-lg);
+    background: var(--gvdL-surface);
+    overflow-y: auto;
+}
+
+.page-roulette .sidebar form {
+    width: 100%;
+}
+
+.page-roulette > .levels-container {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    overflow-y: auto;
+}
+
+.page-roulette .levels {
+    padding: 0;
+    gap: 16px;
+}
+
+.page-roulette .levels .level {
+    border: 1px solid var(--gvdL-border);
+    border-radius: var(--gvdL-radius-md);
+    background: var(--gvdL-surface);
+}
+
+.page-roulette .levels .level .actions {
+    background: #103D3B;
+}
+
+.page-roulette .levels .level .actions input[type="number"] {
+    background: #092328;
+    border: 1px solid var(--gvdL-border-strong);
+}
+
+.page-roulette > .toasts-container {
+    grid-column: 3;
+    grid-row: 1;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+}
+
+.page-roulette .toasts {
+    gap: 12px;
+}
+
+/* Account: align the navigation rail and content panel to one shared frame. */
+main.page-account {
+    width: 100%;
+    min-height: calc(100vh - 68px);
+    padding: clamp(20px, 3vw, 40px) var(--gvdL-page-gutter) 48px;
+}
+
+.page-account > .account-dashboard {
+    display: grid;
+    grid-template-columns: 248px minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+    width: min(100%, 1440px);
+    margin-inline: auto;
+}
+
+.page-account .account-sidebar {
+    top: 24px;
+    padding: 22px 16px;
+}
+
+.page-account .account-content {
+    min-width: 0;
+    padding: clamp(22px, 2.5vw, 34px);
+}
+
+/* Public profiles and submission pages use a readable single content column. */
+main.page-public-player {
+    display: block;
+    height: auto;
+    min-height: calc(100vh - 68px);
+    padding: 32px var(--gvdL-page-gutter) 48px;
+    overflow-y: auto;
+}
+
+.page-public-player .public-player-content {
+    width: min(100%, 960px);
+    margin-inline: auto;
+}
+
+main.page-submit-record,
+main.page-submit-level {
+    display: block;
+    height: auto;
+    min-height: calc(100vh - 68px);
+    overflow-y: auto;
+}
+
+.page-submit-record .submit-record-container,
+.page-submit-level .submit-record-container {
+    width: min(100%, 1160px);
+    padding: clamp(30px, 4vw, 54px) var(--gvdL-page-gutter) 64px;
+}
+
+/* Mid-sized screens retain the desktop hierarchy without squeezing columns. */
+@media (max-width: 1120px) and (min-width: 901px) {
+    main.page-list {
+        grid-template-columns: minmax(210px, .72fr) minmax(0, 1.5fr);
+        gap: 18px;
+    }
+
+    .page-list > .meta-container {
+        display: none;
+    }
+
+    main.page-roulette {
+        grid-template-columns: minmax(220px, .72fr) minmax(0, 1.6fr);
+    }
+
+    .page-roulette > .toasts-container {
+        display: none;
+    }
+
+    .page-leaderboard-container > .page-leaderboard {
+        grid-template-columns: minmax(230px, .75fr) minmax(0, 1.4fr);
+        gap: 16px;
+    }
+}
+
+/* Phones and tablets: each page gets a clear reading order. */
+@media (max-width: 900px) {
+    .page-home .home-shell {
+        padding: 28px 18px 36px;
+        gap: 28px;
+    }
+
+    .page-home .home-intro {
+        padding-block: 8px 28px;
+    }
+
+    .page-home .home-lower-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    main.page-list {
+        display: block;
+        height: auto;
+        min-height: 0;
+        padding: 0;
+        overflow: visible;
+    }
+
+    .page-list > .list-container,
+    .page-list > .level-container {
+        padding: 18px 16px 30px;
+    }
+
+    .page-list > .meta-container {
+        display: none;
+        padding: 0;
+        border: 0;
+    }
+
+    main.page-leaderboard-container {
+        height: auto;
+        min-height: 0;
+        padding: 18px 16px 30px;
+        overflow: visible;
+    }
+
+    .page-leaderboard-container > .page-leaderboard {
+        height: auto;
+        min-height: 0;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: max-content auto auto;
+        gap: 16px;
+        overflow: visible;
+    }
+
+    .page-leaderboard .board-container {
+        grid-column: 1;
+        grid-row: 2;
+        max-height: 34rem;
+        padding: 8px 0;
+        overflow: hidden;
+    }
+
+    .page-leaderboard .player-container {
+        grid-column: 1;
+        grid-row: 3;
+        padding: 14px 0 20px;
+        border-left: 0;
+        border-top: 1px solid var(--gvdL-border);
+        overflow: visible;
+    }
+
+    main.page-roulette {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        height: auto;
+        min-height: 0;
+        padding: 16px;
+        overflow: visible;
+    }
+
+    .page-roulette > .sidebar {
+        grid-column: 1;
+        grid-row: 1;
+        padding: 18px;
+    }
+
+    .page-roulette > .levels-container {
+        grid-column: 1;
+        grid-row: 2;
+        padding: 0;
+        overflow: visible;
+    }
+
+    .page-roulette > .toasts-container {
+        grid-column: 1;
+        grid-row: 3;
+        display: block;
+        padding: 0;
+    }
+
+    main.page-account {
+        padding: 22px 16px 32px;
+    }
+
+    .page-account > .account-dashboard {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .page-account .account-sidebar {
+        position: static;
+    }
+
+    .page-account .account-content {
+        padding: 22px 18px;
+    }
+}
+
+@media (max-width: 560px) {
+    .page-home .home-feature-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .page-home .home-feature-card {
+        min-height: 0;
+    }
+
+    .page-home .home-intro {
+        align-items: flex-start;
+    }
+
+    .page-home .home-intro-mark {
+        display: none;
+    }
+
+    main.page-account {
+        padding: 14px 10px 24px;
+    }
+
+    .page-account .account-content {
+        padding: 18px 14px;
+    }
+
+    .page-account .content-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .page-submit-record .submit-record-container,
+    .page-submit-level .submit-record-container {
+        padding: 26px 14px 38px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .page-home *,
+    .page-list *,
+    .page-leaderboard *,
+    .page-roulette *,
+    .page-account * {
+        scroll-behavior: auto;
+        transition-duration: 0.01ms;
+    }
+}

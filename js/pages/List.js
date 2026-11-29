@@ -396,10 +396,25 @@ export default {
             return 'Placement updated';
         },
 
+        placementPositionLabel(position) {
+            return position > 150 ? 'Legacy' : `#${position}`;
+        },
+
         placementEventDescription(event) {
-            if (event.action === 'added') return event.new_position ? `Entered at #${event.new_position}` : 'Added to the list';
-            if (event.action === 'removed') return event.old_position ? `Removed from #${event.old_position}` : 'Removed from the list';
-            if (event.action === 'moved') return `#${event.old_position} → #${event.new_position}`;
+            if (event.action === 'added') {
+                return event.new_position > 150
+                    ? 'Entered the Legacy List'
+                    : event.new_position ? `Entered at #${event.new_position}` : 'Added to the list';
+            }
+            if (event.action === 'removed') {
+                return event.old_position > 150
+                    ? 'Removed from the Legacy List'
+                    : event.old_position ? `Removed from #${event.old_position}` : 'Removed from the list';
+            }
+            if (event.action === 'moved') {
+                if (event.old_position > 150 && event.new_position > 150) return 'Moved within the Legacy List';
+                return `${this.placementPositionLabel(event.old_position)} → ${this.placementPositionLabel(event.new_position)}`;
+            }
             return 'The level placement was updated';
         },
 

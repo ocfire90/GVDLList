@@ -275,6 +275,19 @@ export default {
             this.activeAdminTab = tab;
         },
 
+        hasMainListPlacement(level) {
+            return this.adminListEntries.some(
+                entry => entry.level_id === level?.id && entry.list_key === 'main'
+            );
+        },
+
+        getMainListPosition(level) {
+            const entry = this.adminListEntries.find(
+                item => item.level_id === level?.id && item.list_key === 'main'
+            );
+            return entry?.position ?? null;
+        },
+
         clearAdminData() {
             this.adminSubmissions = [];
             this.adminLevelSubmissions = [];
@@ -386,10 +399,16 @@ export default {
 
             this.levelPositionDrafts = {};
 
+            const mainListPositions = new Map(
+                (listEntriesResult.data || [])
+                    .filter(entry => entry.list_key === 'main')
+                    .map(entry => [entry.level_id, Number(entry.position)])
+            );
+
             this.adminLevels.forEach(level => {
-                if (level.legacy_path && level.spreadsheet_rank != null) {
-                    this.levelPositionDrafts[level.id] =
-                        Number(level.spreadsheet_rank);
+                const position = mainListPositions.get(level.id);
+                if (position != null) {
+                    this.levelPositionDrafts[level.id] = position;
                 }
             });
 
@@ -2852,7 +2871,7 @@ export default {
                                                 </div>
 
                                                 <div
-                                                    v-if="level.legacy_path"
+                                                    v-if="hasMainListPlacement(level)"
                                                     class="admin-level-position"
                                                 >
                                                     <label :for="'level-position-' + level.id">
@@ -2875,7 +2894,7 @@ export default {
                                                         :disabled="
                                                             !!savingLevelPosition ||
                                                             importingLevels ||
-                                                            Number(levelPositionDrafts[level.id]) === Number(level.spreadsheet_rank)
+                                                            Number(levelPositionDrafts[level.id]) === Number(getMainListPosition(level))
                                                         "
                                                         @click="saveLevelPosition(level)"
                                                     >

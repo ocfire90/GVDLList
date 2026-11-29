@@ -1947,6 +1947,13 @@ export default {
 
                         <section class="account-content">
 
+                            <div v-if="store.accountRestriction" class="account-restriction-banner" role="alert">
+                                <strong>Account {{ store.accountRestriction.status }}</strong>
+                                <p v-if="store.accountRestriction.status === 'suspended' && store.accountRestriction.expires_at">Access is restricted until {{ formatDateTime(store.accountRestriction.expires_at) }}.</p>
+                                <p v-else>Access to account actions is restricted.</p>
+                                <p v-if="store.accountRestriction.reason">Reason: {{ store.accountRestriction.reason }}</p>
+                            </div>
+
                             <!-- PLAYER PROFILE -->
                             <template v-if="activeSection === 'profile'">
 

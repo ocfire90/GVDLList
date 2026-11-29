@@ -523,3 +523,411 @@ main.page-public-player { padding: 34px var(--gvdL-gutter); }
     .page-account .account-navigation { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
     .page-submit-record .submit-record-guidelines { padding: 18px 0 0; border: 0; border-top: 1px solid var(--gvdL-line); }
 }
+
+
+/* REFINEMENT PASS: quieter separators, denser workspace, consistent account language. */
+:root {
+    --gvdL-line: rgba(139, 187, 146, .11);
+    --gvdL-line-strong: rgba(139, 187, 146, .22);
+}
+
+/* Keep the workspace calm and remove decorative grid lines behind content. */
+.app-main {
+    background: var(--gvdL-page);
+}
+
+/* Navigation now exposes only the Main List. Other list routes remain dormant
+   until their dedicated navigation is ready. */
+.app-rail .nav__list-selector,
+.app-rail .rail-list-label {
+    display: none !important;
+}
+.app-rail .nav {
+    gap: 3px;
+}
+.app-rail .nav__tab.rail-link {
+    min-height: 43px;
+}
+
+/* Fewer structural rules. Let alignment and spacing do more of the work. */
+.app-main .home-section-heading,
+.app-main .content-heading {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+.page-list > .list-container,
+.page-list > .level-container,
+.page-list > .meta-container,
+.page-leaderboard .board-container,
+.page-leaderboard .player-container,
+.page-roulette > .sidebar,
+.page-roulette > .toasts-container {
+    border-left: 0;
+    border-right: 0;
+}
+.page-list > .list-container { padding-right: 22px; }
+.page-list > .level-container { padding-inline: clamp(20px, 2.5vw, 36px); }
+.page-list > .meta-container { padding-left: 18px; }
+
+/* Homepage: tighten the vertical rhythm and reduce empty canvas. */
+main.page-home {
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+.page-home .home-shell {
+    width: min(100%, 1600px);
+    min-height: 100%;
+    padding: clamp(28px, 3vw, 44px) clamp(24px, 3vw, 46px) 38px;
+    gap: clamp(24px, 2.6vw, 36px);
+}
+.page-home .home-intro {
+    min-height: 205px;
+    padding: 0 0 24px;
+    align-items: center;
+}
+.page-home .home-intro h1 {
+    margin: 10px 0 12px;
+    font-size: clamp(46px, 5.8vw, 82px);
+}
+.page-home .home-description {
+    max-width: 520px;
+    line-height: 1.6;
+}
+.page-home .home-actions { margin-top: 19px; }
+.page-home .home-intro-mark {
+    width: clamp(116px, 13vw, 176px);
+    height: clamp(116px, 13vw, 176px);
+    margin-right: clamp(8px, 2vw, 26px);
+}
+.page-home .home-content { gap: clamp(24px, 2.6vw, 36px); }
+.page-home .home-feature-grid {
+    border-top: 0;
+    border-bottom: 1px solid var(--gvdL-line);
+}
+.page-home .home-feature-card {
+    min-height: 190px;
+    padding-top: 18px;
+    padding-bottom: 18px;
+}
+.page-home .home-feature-card + .home-feature-card {
+    border-left: 0;
+    padding-left: clamp(22px, 2.5vw, 36px);
+}
+.page-home .home-feature-body { margin-top: 20px; }
+.page-home .home-feature-rank { font-size: clamp(44px, 5vw, 66px); }
+.page-home .home-feature-bottom { padding-top: 13px; }
+.page-home .home-lower-grid {
+    grid-template-columns: minmax(0, 1.25fr) minmax(260px, .75fr);
+    gap: clamp(28px, 3vw, 44px);
+}
+.page-home .home-update-item {
+    padding: 12px 0;
+    border-top-color: rgba(139,187,146,.08);
+}
+.page-home .home-victory {
+    padding-left: clamp(20px, 2.4vw, 34px);
+    border-left: 0;
+}
+.page-home .home-victory .home-section-heading { border: 0; }
+.page-home .home-victory-rank {
+    padding: 11px 0;
+    border-color: rgba(139,187,146,.1);
+}
+
+/* Account page now uses the same open canvas, restrained rules and compact
+   hierarchy as the rest of the site instead of retaining its old card UI. */
+main.page-account {
+    min-height: 100%;
+    padding: clamp(28px, 3vw, 44px) var(--gvdL-gutter) 48px;
+    overflow-y: auto;
+}
+.page-account > .account-dashboard {
+    width: min(100%, 1500px);
+    grid-template-columns: minmax(190px, 220px) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(28px, 3.2vw, 48px);
+}
+.page-account .account-sidebar {
+    position: sticky;
+    top: 28px;
+    margin: 0;
+    padding: 0 18px 0 0;
+    border: 0;
+    border-right: 1px solid var(--gvdL-line);
+    background: transparent;
+}
+.page-account .account-sidebar-heading {
+    padding: 0 0 18px;
+    border-bottom: 1px solid var(--gvdL-line);
+}
+.page-account .account-sidebar-heading h1 {
+    color: var(--gvdL-white);
+    font-size: 21px;
+    letter-spacing: -.055em;
+}
+.page-account .account-sidebar-heading p {
+    color: var(--gvdL-muted);
+    font-size: 11px;
+}
+.page-account .account-navigation {
+    gap: 3px;
+    padding: 14px 0;
+}
+.page-account .account-navigation button {
+    min-height: 46px;
+    padding: 8px 9px;
+    border: 0;
+    border-radius: 2px;
+    color: #A7BEB2;
+    background: transparent;
+}
+.page-account .account-navigation button:hover {
+    color: var(--gvdL-white);
+    background: rgba(139,187,146,.055);
+}
+.page-account .account-navigation button.active {
+    color: var(--gvdL-white);
+    background: #103B38;
+    box-shadow: inset 3px 0 var(--gvdL-sage);
+}
+.page-account .account-nav-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 2px;
+    color: var(--gvdL-sage);
+    background: rgba(139,187,146,.08);
+}
+.page-account .account-nav-text strong {
+    color: inherit;
+    font-size: 11px;
+}
+.page-account .account-nav-text small {
+    color: #88A99A;
+    font-size: 9px;
+}
+.page-account .account-admin-nav .admin-nav-role {
+    border: 0;
+    border-radius: 2px;
+    color: var(--gvdL-sage);
+    background: rgba(139,187,146,.1);
+}
+.page-account .account-sidebar-footer {
+    padding-top: 14px;
+    border-top: 1px solid var(--gvdL-line);
+}
+.page-account .sidebar-user-avatar,
+.page-account .account-avatar {
+    border: 1px solid var(--gvdL-line-strong);
+    border-radius: 2px;
+    color: var(--gvdL-white);
+    background: #174A43;
+}
+.page-account .sidebar-user strong { color: var(--gvdL-white); font-size: 11px; }
+.page-account .sidebar-user small { color: var(--gvdL-muted); }
+.page-account .account-logout {
+    min-height: 36px;
+    padding: 8px 10px;
+    border: 1px solid rgba(209,138,124,.22);
+    border-radius: 2px;
+    background: transparent;
+    font-size: 10px;
+}
+.page-account .account-content {
+    min-width: 0;
+    padding: 0 0 42px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+.page-account .content-heading {
+    align-items: flex-end;
+    margin: 0 0 22px;
+    padding: 0 0 17px;
+    border-bottom: 1px solid var(--gvdL-line);
+}
+.page-account .content-heading h1 {
+    color: var(--gvdL-white);
+    font-size: clamp(25px, 3vw, 36px);
+    line-height: 1.05;
+    letter-spacing: -.065em;
+}
+.page-account .content-heading p {
+    margin-top: 7px;
+    color: var(--gvdL-muted);
+    font-size: 11px;
+}
+.page-account .content-tag {
+    padding: 0;
+    border: 0;
+    color: var(--gvdL-sage);
+    font-size: 9px;
+    letter-spacing: .14em;
+}
+.page-account .account-content-section {
+    padding: 22px 0;
+    border-top: 1px solid var(--gvdL-line);
+    border-bottom: 0;
+}
+.page-account .content-section-heading { margin-bottom: 17px; }
+.page-account .content-section-heading h2 {
+    color: var(--gvdL-white);
+    font-size: 15px;
+    letter-spacing: -.025em;
+}
+.page-account .content-section-heading p {
+    color: var(--gvdL-muted);
+    font-size: 11px;
+}
+.page-account .player-profile-card {
+    overflow: hidden;
+    border: 1px solid var(--gvdL-line);
+    border-radius: 2px;
+    background: #0D3032;
+}
+.page-account .player-profile-banner {
+    height: 150px;
+    background: #123B3A;
+}
+.page-account .banner-pattern {
+    background:
+        linear-gradient(135deg, transparent 49.7%, rgba(139,187,146,.08) 50%, transparent 50.3%),
+        linear-gradient(45deg, transparent 49.7%, rgba(139,187,146,.06) 50%, transparent 50.3%),
+        #123B3A;
+}
+.page-account .player-profile-avatar {
+    border: 4px solid #0D3032;
+    border-radius: 2px;
+    background: #174A43;
+}
+.page-account .player-profile-name h2 { color: var(--gvdL-white); }
+.page-account .player-role {
+    border: 1px solid var(--gvdL-line-strong);
+    border-radius: 2px;
+    color: var(--gvdL-sage);
+    background: rgba(139,187,146,.08);
+}
+.page-account .player-joined,
+.page-account .player-profile-bio,
+.page-account .player-profile-bio p { color: #A7BEB2; }
+.page-account .player-profile-bio h3,
+.page-account .player-stats-heading h3 {
+    color: var(--gvdL-sage);
+    font-size: 9px;
+    letter-spacing: .13em;
+}
+.page-account .player-profile-divider { background: var(--gvdL-line); }
+.page-account .player-stats-heading {
+    border-top: 1px solid var(--gvdL-line);
+    padding-top: 17px;
+}
+.page-account .player-stat {
+    border-right: 1px solid var(--gvdL-line);
+    background: transparent;
+}
+.page-account .player-stat strong { color: var(--gvdL-sage); }
+.page-account .player-stat span { color: var(--gvdL-muted); }
+.page-account .account-form input,
+.page-account .account-form textarea,
+.page-account .account-content input:not([type=checkbox]):not([type=radio]),
+.page-account .account-content select,
+.page-account .account-content textarea {
+    border: 1px solid var(--gvdL-line-strong);
+    border-radius: 2px;
+    color: var(--gvdL-white);
+    background: #0A292C;
+}
+.page-account .account-submit,
+.page-account .account-secondary,
+.page-account .account-avatar-button,
+.page-account .account-banner-button {
+    min-height: 38px;
+    border: 1px solid var(--gvdL-line-strong);
+    border-radius: 2px;
+    font-size: 10px;
+    font-weight: 850;
+}
+.page-account .account-submit {
+    color: #092328;
+    background: var(--gvdL-sage);
+}
+.page-account .account-submit:hover:not(:disabled) { background: #A0CBA5; }
+.page-account .account-secondary,
+.page-account .account-avatar-button,
+.page-account .account-banner-button {
+    color: var(--gvdL-white);
+    background: #103B38;
+}
+.page-account .account-banner-editor,
+.page-account .settings-coming-soon,
+.page-account .admin-welcome,
+.page-account .admin-overview-card,
+.page-account .admin-stat-card,
+.page-account .submission-card,
+.page-account .account-card {
+    border: 1px solid var(--gvdL-line);
+    border-radius: 2px;
+    background: #0D3032;
+}
+.page-account .account-message,
+.page-account .account-restriction-banner {
+    border-radius: 2px;
+}
+.page-account button:focus-visible,
+.page-account a:focus-visible,
+.page-account input:focus-visible,
+.page-account textarea:focus-visible,
+.page-account label:focus-visible {
+    outline-color: var(--gvdL-sage);
+}
+.page-account .admin-tabs button,
+.page-account .submission-filters button {
+    border-radius: 2px;
+}
+.page-account .submission-filters button.active {
+    border-color: var(--gvdL-line-strong);
+    color: var(--gvdL-white);
+    background: #174A43;
+}
+
+@media (max-width: 900px) {
+    .page-account > .account-dashboard {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+    }
+    .page-account .account-sidebar {
+        position: static;
+        padding: 0 0 12px;
+        border: 0;
+        border-bottom: 1px solid var(--gvdL-line);
+    }
+    .page-account .account-sidebar-heading { display: none; }
+    .page-account .account-navigation {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        padding: 0;
+    }
+    .page-account .account-navigation button { flex: 1 1 180px; }
+    .page-account .account-sidebar-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding-top: 10px;
+        border: 0;
+    }
+    .page-account .sidebar-user { margin: 0; }
+    .page-account .account-logout { width: auto; }
+}
+@media (max-width: 600px) {
+    .page-home .home-shell { padding: 26px 18px 34px; gap: 24px; }
+    .page-home .home-intro { min-height: 0; padding-bottom: 20px; }
+    .page-home .home-feature-card,
+    .page-home .home-feature-card + .home-feature-card { min-height: 0; }
+    .page-home .home-lower-grid { gap: 24px; }
+    .page-home .home-victory { padding: 20px 0 0; }
+    main.page-account { padding: 24px 18px 36px; }
+    .page-account .account-content { padding-bottom: 28px; }
+    .page-account .content-heading { align-items: flex-start; }
+    .page-account .content-tag { display: none; }
+}

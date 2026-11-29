@@ -2426,3 +2426,68 @@
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+
+/* Account moderation and record review controls */
+.admin-account-actions {
+    display: grid;
+    grid-template-columns: minmax(160px, 1.4fr) minmax(110px, 0.8fr) repeat(3, auto);
+    align-items: end;
+    gap: 9px;
+    width: 100%;
+    padding-top: 13px;
+    margin-top: 12px;
+    border-top: 1px solid var(--border, #30343d);
+}
+.admin-account-actions label,
+.admin-review-note {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    color: var(--text-secondary, #a0a5b0);
+    font-size: 10px;
+    font-weight: 800;
+}
+.admin-account-actions input,
+.admin-account-actions select,
+.admin-review-note textarea,
+.admin-data-meta select {
+    width: 100%;
+    min-width: 0;
+    min-height: 38px;
+    padding: 8px 10px;
+    border: 1px solid var(--border, #30343d);
+    border-radius: 7px;
+    background: var(--background-primary, #101217);
+    color: var(--text-primary, inherit);
+    font: inherit;
+    font-size: 12px;
+}
+.admin-review-note {
+    flex: 1 1 100%;
+    width: 100%;
+    margin-top: 12px;
+}
+.admin-review-note textarea {
+    resize: vertical;
+    min-height: 64px;
+}
+.admin-account-actions button {
+    min-height: 38px;
+    white-space: nowrap;
+}
+.admin-data-meta select {
+    margin-top: 8px;
+}
+@media (max-width: 760px) {
+    .admin-account-actions {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .admin-account-actions label:first-child {
+        grid-column: 1 / -1;
+    }
+    .admin-account-actions button {
+        width: 100%;
+    }
+}

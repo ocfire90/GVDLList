@@ -1,43 +1,74 @@
-/* GVDL DESIGN SYSTEM
-   Official palette: deep teal, forest teal, emerald and sage.
-   Manrope remains the site's only typeface.
-*/
+/* =========================================================
+   GVDL DESIGN SYSTEM
+   Natural competition: calm, confident, community-focused.
+   Palette: deep teal / forest / emerald / sage.
+   Manrope is the single site typeface.
+   Loaded last so these shared foundations win over legacy rules.
+   ========================================================= */
+
 :root {
     color-scheme: dark;
 
+    /* Brand palette */
     --gvdL-deep: #092328;
     --gvdL-forest: #12544F;
     --gvdL-emerald: #2A835F;
     --gvdL-sage: #8BBB92;
 
-    --color-background: #092328;
+    /* Semantic colours */
+    --color-background: var(--gvdL-deep);
     --color-on-background: #F1F5F2;
-    --color-background-hover: #17383A;
+    --color-background-hover: #103A39;
     --color-on-background-hover: #FFFFFF;
-    --color-primary: #2A835F;
+    --color-primary: var(--gvdL-emerald);
     --color-primary-disabled: #174A3C;
     --color-on-primary: #FFFFFF;
-    --color-error: #C96D6D;
+    --color-error: #D77C78;
     --color-on-error: #FFFFFF;
 
+    /* Surfaces */
+    --gvdL-page: var(--gvdL-deep);
     --gvdL-surface: #0D3032;
-    --gvdL-surface-raised: #12544F;
-    --gvdL-surface-hover: #1A6257;
-    --gvdL-border: rgba(139, 187, 146, 0.2);
-    --gvdL-border-strong: rgba(139, 187, 146, 0.38);
+    --gvdL-surface-raised: #103D3B;
+    --gvdL-surface-hover: #174A43;
+    --gvdL-surface-active: #1B5749;
+    --gvdL-border: rgba(139, 187, 146, 0.17);
+    --gvdL-border-strong: rgba(139, 187, 146, 0.34);
+
+    /* Text */
     --gvdL-text: #F1F5F2;
     --gvdL-text-muted: #A9C0B3;
-    --gvdL-accent: #8BBB92;
-    --gvdL-focus: rgba(139, 187, 146, 0.34);
+    --gvdL-text-subtle: #829E91;
+    --gvdL-accent: var(--gvdL-sage);
+    --gvdL-focus: rgba(139, 187, 146, 0.32);
+
+    /* Layout rhythm */
+    --gvdL-space-1: 4px;
+    --gvdL-space-2: 8px;
+    --gvdL-space-3: 12px;
+    --gvdL-space-4: 16px;
+    --gvdL-space-5: 20px;
+    --gvdL-space-6: 24px;
+    --gvdL-space-8: 32px;
+    --gvdL-space-10: 40px;
+    --gvdL-content-width: 1440px;
+
+    /* Shape and motion */
+    --gvdL-radius-sm: 6px;
+    --gvdL-radius-md: 10px;
+    --gvdL-radius-lg: 14px;
+    --gvdL-shadow: 0 8px 24px rgba(0, 12, 13, 0.16);
+    --gvdL-transition: 150ms ease;
 
     --font-family: "Manrope", sans-serif;
 }
 
-html,
-body {
-    background: var(--gvdL-deep);
-    color: var(--gvdL-text);
-    font-family: var(--font-family);
+/* Global foundation */
+html {
+    color-scheme: dark;
+    background: var(--gvdL-page);
+    scroll-behavior: smooth;
+    scrollbar-gutter: stable;
 }
 
 body,
@@ -45,70 +76,124 @@ body * {
     font-family: var(--font-family);
 }
 
-header,
-header.dark {
-    color-scheme: dark;
-    background: var(--gvdL-forest);
+body {
+    min-height: 100%;
+    background: var(--gvdL-page);
     color: var(--gvdL-text);
-    border-bottom: 1px solid var(--gvdL-border);
-    box-shadow: none;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+#app {
+    min-height: 100%;
+    background: var(--gvdL-page);
 }
 
 main,
 main.dark,
 main.page-account {
     color-scheme: dark;
-    background: var(--gvdL-deep);
+    background: var(--gvdL-page);
     color: var(--gvdL-text);
+}
+
+h1, h2, h3, h4, h5, h6 {
+    color: var(--gvdL-text);
+    text-wrap: balance;
+}
+
+p {
+    color: inherit;
 }
 
 a {
-    color: var(--gvdL-sage);
+    color: var(--gvdL-accent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    transition: color var(--gvdL-transition);
 }
 
 a:hover {
-    color: #B5D8B9;
+    color: #B7D8B9;
 }
 
-button,
-input,
-textarea,
-select {
-    font-family: var(--font-family);
+::selection {
+    color: var(--gvdL-deep);
+    background: var(--gvdL-sage);
 }
 
-:where(button, input, textarea, select, a):focus-visible {
-    outline: 2px solid var(--gvdL-sage);
-    outline-offset: 3px;
+/* Main navigation: quiet, solid and unmistakably GVDL */
+body > header,
+body > header.dark {
+    position: relative;
+    z-index: 20;
+    min-height: 68px;
+    padding: 0 clamp(18px, 3vw, 44px);
+    gap: clamp(20px, 3vw, 42px);
+    color-scheme: dark;
+    color: var(--gvdL-text);
+    background: var(--gvdL-deep);
+    border-bottom: 1px solid var(--gvdL-border);
+    box-shadow: none;
+}
+
+header .logo {
+    gap: 10px;
+    align-items: baseline;
+}
+
+header .logo h2 {
+    color: var(--gvdL-sage);
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -1.2px;
+}
+
+header .logo p {
+    color: var(--gvdL-text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.035em;
+}
+
+header .nav {
+    gap: clamp(10px, 1.7vw, 26px);
 }
 
 .nav .nav__tab {
-    color: var(--gvdL-text);
-    border-bottom-color: transparent;
+    min-height: 68px;
+    padding: 0 5px;
+    border-bottom: 3px solid transparent;
+    color: var(--gvdL-text-muted);
+    transition: color var(--gvdL-transition), border-color var(--gvdL-transition);
 }
 
-.nav .nav__tab.router-link-active {
-    border-bottom-color: var(--gvdL-sage);
+.nav .nav__tab span {
+    font-size: 13px;
+    font-weight: 700;
 }
 
+.nav .nav__tab.router-link-active,
 .nav .nav__tab:hover {
+    color: var(--gvdL-text);
     border-bottom-color: var(--gvdL-sage);
 }
 
 .nav__dropdown {
+    min-height: 40px;
+    padding: 8px 38px 8px 13px;
     color: var(--gvdL-text);
-    background-color: var(--gvdL-deep);
-    border-color: var(--gvdL-border-strong);
-}
-
-.nav__dropdown:hover {
     background-color: var(--gvdL-surface);
-    border-color: var(--gvdL-sage);
+    border: 1px solid var(--gvdL-border-strong);
+    border-radius: var(--gvdL-radius-sm);
+    box-shadow: none;
 }
 
+.nav__dropdown:hover,
 .nav__dropdown:focus-visible {
+    background-color: var(--gvdL-surface-raised);
     border-color: var(--gvdL-sage);
-    box-shadow: 0 0 0 3px var(--gvdL-focus);
+    box-shadow: none;
 }
 
 .nav__dropdown option {
@@ -116,44 +201,315 @@ select {
     background: var(--gvdL-deep);
 }
 
-.nav .nav__actions .nav__cta,
-.btn {
-    color: #FFFFFF;
-    background: var(--gvdL-emerald);
-    border: 1px solid rgba(139, 187, 146, 0.28);
-    border-radius: 7px;
+.nav .nav__actions .nav__cta {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    justify-content: center;
+    margin-left: 8px;
+    padding: 0 17px;
+    color: var(--gvdL-deep);
+    background: var(--gvdL-sage);
+    border: 1px solid var(--gvdL-sage);
+    border-radius: var(--gvdL-radius-sm);
     box-shadow: none;
-    transition: background-color 150ms ease, border-color 150ms ease;
+    font-size: 13px;
+    font-weight: 800;
+    transition: background-color var(--gvdL-transition), border-color var(--gvdL-transition);
 }
 
-.nav .nav__actions .nav__cta:hover,
-.btn:not(:disabled):hover:not(:active) {
-    background: var(--gvdL-forest);
-    border-color: var(--gvdL-sage);
+.nav .nav__actions .nav__cta:hover {
+    color: var(--gvdL-deep);
+    background: #A5CBA9;
+    border-color: #A5CBA9;
     transform: none;
 }
 
-.btn:disabled {
+/* Shared controls */
+button,
+input,
+select,
+textarea {
+    font-family: var(--font-family);
+}
+
+button,
+.btn,
+.account-submit,
+.submit-record-button {
+    border-radius: var(--gvdL-radius-sm);
+    box-shadow: none;
+    transition:
+        color var(--gvdL-transition),
+        background-color var(--gvdL-transition),
+        border-color var(--gvdL-transition),
+        transform var(--gvdL-transition);
+}
+
+.btn,
+.account-submit,
+.submit-record-button {
+    color: #FFFFFF;
+    background: var(--gvdL-emerald);
+    border: 1px solid var(--gvdL-emerald);
+    font-weight: 750;
+}
+
+.btn:not(:disabled):hover,
+.account-submit:hover:not(:disabled),
+.submit-record-button:hover:not(:disabled) {
+    color: #FFFFFF;
+    background: #36966D;
+    border-color: #55A77E;
+    box-shadow: none;
+    transform: translateY(-1px);
+}
+
+.btn:active:not(:disabled),
+.account-submit:active:not(:disabled),
+.submit-record-button:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.btn:disabled,
+.account-submit:disabled,
+.submit-record-button:disabled {
+    color: var(--gvdL-text-muted);
     background: var(--gvdL-surface-raised);
-    opacity: 0.55;
+    border-color: var(--gvdL-border);
+    box-shadow: none;
+    opacity: 0.65;
+}
+
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+    color: var(--gvdL-text);
+    background-color: var(--gvdL-surface);
+    border: 1px solid var(--gvdL-border-strong);
+    border-radius: var(--gvdL-radius-sm);
+    box-shadow: none;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--gvdL-text-subtle);
+    opacity: 1;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--gvdL-sage);
+    outline: none;
+    box-shadow: 0 0 0 3px var(--gvdL-focus);
+}
+
+:where(button, input, textarea, select, a):focus-visible {
+    outline: 2px solid var(--gvdL-sage);
+    outline-offset: 3px;
+}
+
+/* Tabs and segmented navigation */
+.tabs {
+    gap: 4px;
+    border-bottom: 1px solid var(--gvdL-border);
 }
 
 .tabs .tab {
+    padding: 12px 16px;
     color: var(--gvdL-text-muted);
-}
-
-.tabs .tab.selected {
-    color: var(--gvdL-text);
-    border-bottom-color: var(--gvdL-sage);
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: var(--gvdL-radius-sm) var(--gvdL-radius-sm) 0 0;
+    font-weight: 700;
+    transition: color var(--gvdL-transition), background-color var(--gvdL-transition), border-color var(--gvdL-transition);
 }
 
 .tabs .tab:hover {
+    color: var(--gvdL-text);
     background: var(--gvdL-surface);
 }
 
-::selection {
+.tabs .tab.selected {
+    color: var(--gvdL-sage);
+    background: transparent;
+    border-bottom-color: var(--gvdL-sage);
+}
+
+/* Shared page surfaces: one surface per content group, not nested panels */
+.home-feature-card,
+.home-panel,
+.page-list .list-container,
+.page-list .level-container,
+.page-list .meta-container,
+.page-leaderboard .board-container,
+.page-leaderboard .player-container,
+.account-sidebar,
+.account-content,
+.submit-record-card,
+.submit-record-guidelines {
+    color: var(--gvdL-text);
+    background-color: var(--gvdL-surface);
+    border-color: var(--gvdL-border);
+    box-shadow: none;
+}
+
+.home-feature-card,
+.home-panel,
+.submit-record-card,
+.submit-record-guidelines {
+    border-radius: var(--gvdL-radius-lg);
+}
+
+.home-feature-card:hover {
+    border-color: var(--gvdL-border-strong);
+}
+
+.home-panel {
+    padding: clamp(18px, 2vw, 26px);
+}
+
+.account-sidebar {
+    background: #0B2B2E;
+    border-right: 1px solid var(--gvdL-border);
+}
+
+.account-content {
+    background: var(--gvdL-surface);
+}
+
+.account-navigation button {
+    color: var(--gvdL-text-muted);
+    border-radius: var(--gvdL-radius-sm);
+    transition: color var(--gvdL-transition), background-color var(--gvdL-transition);
+}
+
+.account-navigation button:hover,
+.account-navigation button.active {
+    color: var(--gvdL-text);
+    background: var(--gvdL-surface-raised);
+}
+
+.account-navigation button.active {
+    box-shadow: inset 3px 0 0 var(--gvdL-sage);
+}
+
+/* Main List: restrained row separation and clear selection */
+.page-list .list-container,
+.page-list .level-container,
+.page-list .meta-container {
+    border-color: var(--gvdL-border);
+}
+
+.page-list .list .level button {
+    color: var(--gvdL-text);
+    background: transparent;
+    border-radius: var(--gvdL-radius-sm);
+    transition: background-color var(--gvdL-transition), color var(--gvdL-transition);
+}
+
+.page-list .list .level button:hover {
+    color: var(--gvdL-text);
+    background: var(--gvdL-surface-raised);
+}
+
+.page-list .list .level.active button {
+    color: #FFFFFF;
+    background: var(--gvdL-forest);
+    box-shadow: inset 3px 0 0 var(--gvdL-sage);
+}
+
+.page-list .level-container .level .records .record {
+    border-color: var(--gvdL-border);
+    border-radius: var(--gvdL-radius-sm);
+    background: rgba(18, 84, 79, 0.2);
+}
+
+.page-list .placement-history-event:not(:last-child)::before {
+    background: var(--gvdL-border-strong);
+}
+
+.page-list .placement-history-marker.up,
+.page-list .placement-history-marker.added {
     color: var(--gvdL-deep);
     background: var(--gvdL-sage);
+}
+
+/* Leaderboard: make the ranking readable before making it loud */
+.page-leaderboard .board {
+    color: var(--gvdL-text);
+}
+
+.page-leaderboard .board tr {
+    border-bottom: 1px solid var(--gvdL-border);
+}
+
+.page-leaderboard .board .user button,
+.page-leaderboard .board .user .leaderboard-player-link {
+    color: var(--gvdL-text);
+    border-radius: var(--gvdL-radius-sm);
+}
+
+.page-leaderboard .board tr:hover .leaderboard-player-link,
+.page-leaderboard .board tr.active .leaderboard-player-link,
+.page-leaderboard .board .user.active .leaderboard-player-link {
+    color: var(--gvdL-sage);
+    background: var(--gvdL-surface-raised);
+}
+
+/* Status colours stay distinct from the brand palette */
+:where(.status-approved, .is-approved, .submission-approved) {
+    color: #A9D8B0;
+}
+
+:where(.status-pending, .is-pending, .submission-pending) {
+    color: #E4C78B;
+}
+
+:where(.status-rejected, .is-rejected, .submission-rejected) {
+    color: #E39A94;
+}
+
+.section-divider {
+    background: var(--gvdL-border);
+}
+
+/* No light-mode surface should reappear through OS preferences. */
+@media (prefers-color-scheme: light) {
+    :root,
+    html,
+    body {
+        color-scheme: dark;
+        background: var(--gvdL-deep);
+    }
+}
+
+/* Responsive foundation */
+@media (max-width: 760px) {
+    body > header,
+    body > header.dark {
+        gap: 8px 14px;
+        padding: 10px 14px;
+    }
+
+    body > header .nav {
+        gap: 6px 10px;
+    }
+
+    .nav .nav__tab {
+        min-height: 38px;
+        border-bottom-width: 2px;
+    }
+
+    .nav .nav__tab span {
+        font-size: 12px;
+    }
+
+    .nav .nav__actions .nav__cta {
+        min-height: 38px;
+        padding-inline: 13px;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -260,7 +260,7 @@ export default {
                                         :key="item.rank + '-' + item.percent"
                                         class="record-row progress-record"
                                     >
-                                        <td class="rank"><p>#{{ item.rank }}</p></td>
+                                        <td class="rank"><p>{{ levelPositionLabel(item.rank) }}</p></td>
                                         <td class="level">
                                             <a v-if="item.path" class="type-label-lg" :href="levelUrl(item)">{{ item.percent }}% {{ item.level }}</a>
                                             <span v-else class="type-label-lg">{{ item.percent }}% {{ item.level }}</span>

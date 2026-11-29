@@ -30,6 +30,8 @@ export default {
         submissions: [],
         levelSubmissions: [],
         submissionsLoading: false,
+        submissionFilter: 'all',
+        submissionView: 'records',
 
         adminLoading: false,
         adminError: '',
@@ -117,6 +119,11 @@ export default {
             return this.adminSubmissions.filter(
                 item => item.status === 'pending'
             );
+        },
+
+        filteredSubmissions() {
+            if (this.submissionFilter === 'all') return this.submissions;
+            return this.submissions.filter(item => item.status === this.submissionFilter);
         },
 
         previewUsername() {
@@ -1904,25 +1911,6 @@ export default {
                                 </button>
 
                                 <button
-                                    type="button"
-                                    :class="{ active: activeSection === 'customization' }"
-                                    @click="setSection('customization')"
-                                >
-                                    <span class="account-nav-icon">
-                                        <svg viewBox="0 0 24 24">
-                                            <path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 1.5-3.3 1.8 1.8 0 0 1 1.4-3h.6A4 4 0 0 0 21 10.6C21 6.4 17 3 12 3Z"></path>
-                                            <circle cx="7.5" cy="10" r="1"></circle>
-                                            <circle cx="11" cy="7" r="1"></circle>
-                                            <circle cx="15.5" cy="8" r="1"></circle>
-                                        </svg>
-                                    </span>
-                                    <span class="account-nav-text">
-                                        <strong>Website Customization</strong>
-                                        <small>Personalise your experience</small>
-                                    </span>
-                                </button>
-
-                                <button
                                     v-if="isAdmin"
                                     type="button"
                                     class="account-admin-nav"
@@ -2266,171 +2254,86 @@ export default {
 
                             </template>
 
-                            <!-- RECORD SUBMISSIONS -->
+                            <!-- RECORDS AND LEVEL PROPOSALS -->
                             <template v-else-if="activeSection === 'submissions'">
 
-                                <div class="content-heading">
+                                <div class="content-heading submissions-page-heading">
                                     <div>
-                                        <h1>Record Submissions</h1>
-                                        <p>Track the progress of your submitted records.</p>
+                                        <h1>My Submissions</h1>
+                                        <p>Track your record submissions and level proposals.</p>
+                                    </div>
+                                    <div class="submission-heading-actions">
+                                        <select v-model="submissionView" aria-label="Submission type">
+                                            <option value="records">Record Submissions</option>
+                                            <option value="proposals">Level Proposals</option>
+                                        </select>
+                                        <router-link v-if="submissionView === 'records'" class="account-submit" to="/submit-record">Submit Record</router-link>
+                                        <router-link v-else class="account-submit" to="/submit-level">Propose a Level</router-link>
                                     </div>
                                 </div>
 
-                                <div class="submission-summary">
-                                    <div>
-                                        <strong>{{ submissions.length }}</strong>
-                                        <span>Total Submissions</span>
+                                <template v-if="submissionView === 'records'">
+                                    <div class="submission-summary">
+                                        <div><strong>{{ submissions.length }}</strong><span>Total Submissions</span></div>
+                                        <div><strong>{{ submissions.filter(item => item.status === 'pending').length }}</strong><span>Pending</span></div>
+                                        <div><strong>{{ submissions.filter(item => item.status === 'approved').length }}</strong><span>Approved</span></div>
+                                        <div><strong>{{ submissions.filter(item => item.status === 'rejected').length }}</strong><span>Rejected</span></div>
                                     </div>
-                                    <div>
-                                        <strong>{{ submissions.filter(item => item.status === 'pending').length }}</strong>
-                                        <span>Pending</span>
-                                    </div>
-                                    <div>
-                                        <strong>{{ submissions.filter(item => item.status === 'approved').length }}</strong>
-                                        <span>Approved</span>
-                                    </div>
-                                    <div>
-                                        <strong>{{ submissions.filter(item => item.status === 'rejected').length }}</strong>
-                                        <span>Rejected</span>
-                                    </div>
-                                </div>
 
-                                <div v-if="submissionsLoading" class="empty-state">
-                                    Loading your submissions...
-                                </div>
+                                    <div class="submission-filters" role="group" aria-label="Filter record submissions">
+                                        <button type="button" :class="{ active: submissionFilter === 'all' }" @click="submissionFilter = 'all'">All</button>
+                                        <button type="button" :class="{ active: submissionFilter === 'pending' }" @click="submissionFilter = 'pending'">Pending</button>
+                                        <button type="button" :class="{ active: submissionFilter === 'approved' }" @click="submissionFilter = 'approved'">Accepted</button>
+                                        <button type="button" :class="{ active: submissionFilter === 'rejected' }" @click="submissionFilter = 'rejected'">Denied</button>
+                                    </div>
 
-                                <div v-else-if="submissions.length" class="submission-list">
-
-                                    <article
-                                        v-for="submission in submissions"
-                                        :key="submission.id"
-                                        class="submission-card"
-                                    >
-                                        <div class="submission-card-heading">
-                                            <div>
-                                                <h2>{{ submission.levels?.name || 'Level submission' }}</h2>
-                                                <p>Submitted {{ formatDate(submission.submitted_at) }}</p>
+                                    <div v-if="submissionsLoading" class="empty-state">Loading your submissions...</div>
+                                    <div v-else-if="filteredSubmissions.length" class="submission-list">
+                                        <article v-for="submission in filteredSubmissions" :key="submission.id" class="submission-card">
+                                            <div class="submission-card-heading">
+                                                <div>
+                                                    <h2>{{ submission.levels?.name || 'Level submission' }}</h2>
+                                                    <p>Submitted {{ formatDate(submission.submitted_at) }}</p>
+                                                </div>
+                                                <span class="submission-status" :class="submission.status">{{ submission.status }}</span>
                                             </div>
-
-                                            <span
-                                                class="submission-status"
-                                                :class="submission.status"
-                                            >
-                                                {{ submission.status }}
-                                            </span>
-                                        </div>
-
-                                        <div class="submission-details">
-                                            <span>Progress</span>
-                                            <strong>{{ submission.percentage }}%</strong>
-                                        </div>
-
-                                        <div
-                                            v-if="submission.moderator_note"
-                                            class="moderator-feedback"
-                                        >
-                                            <strong>Moderator feedback</strong>
-                                            <p>{{ submission.moderator_note }}</p>
-                                        </div>
-                                    </article>
-
-                                </div>
-
-                                <div v-else class="empty-state">
-                                    <div class="empty-state-icon">
-                                        <svg viewBox="0 0 24 24">
-                                            <path d="M8 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"></path>
-                                            <rect x="8" y="2" width="8" height="5" rx="1"></rect>
-                                            <path d="M8 13h8M8 17h5"></path>
-                                        </svg>
-                                    </div>
-                                    <h2>No submissions yet</h2>
-                                    <p>Your record submissions will appear here once you submit one.</p>
-                                </div>
-
-                                <div class="content-heading" style="margin-top: 38px;">
-                                    <div>
-                                        <h1>Level Proposals</h1>
-                                        <p>Track new levels you have suggested for the Main List.</p>
-                                    </div>
-                                    <router-link class="account-submit" to="/submit-level">Propose a Level</router-link>
-                                </div>
-
-                                <div v-if="levelSubmissions.length" class="submission-list">
-                                    <article v-for="proposal in levelSubmissions" :key="proposal.id" class="submission-card">
-                                        <div class="submission-card-heading">
-                                            <div>
-                                                <h2>{{ proposal.name }}</h2>
-                                                <p>Submitted {{ formatDate(proposal.submitted_at) }}</p>
+                                            <div class="submission-details">
+                                                <span>Progress</span><strong>{{ submission.percentage }}%</strong>
                                             </div>
-                                            <span class="submission-status" :class="proposal.status">{{ proposal.status }}</span>
-                                        </div>
-                                        <div class="submission-details">
-                                            <span>Verifier</span><strong>{{ proposal.verifier }}</strong>
-                                            <span>Suggested placement</span><strong>#{{ proposal.suggested_position }}</strong>
-                                            <span>Enjoyment</span><strong>{{ proposal.recommended_enjoyment }}</strong>
-                                        </div>
-                                        <div v-if="proposal.approved_level_id" class="submission-details">
-                                            <span>Added level</span><strong>{{ shortId(proposal.approved_level_id) }}</strong>
-                                        </div>
-                                        <div v-if="proposal.moderator_note" class="moderator-feedback">
-                                            <strong>Moderator feedback</strong><p>{{ proposal.moderator_note }}</p>
-                                        </div>
-                                    </article>
-                                </div>
-                                <div v-else class="empty-state">
-                                    <h2>No level proposals yet</h2>
-                                    <p>Propose a level when you have its verifier and details ready.</p>
-                                    <router-link class="account-submit" to="/submit-level">Propose a Level</router-link>
-                                </div>
-
-                            </template>
-
-                            <!-- WEBSITE CUSTOMIZATION -->
-                            <template v-else-if="activeSection === 'customization'">
-
-                                <div class="content-heading">
-                                    <div>
-                                        <h1>Website Customization</h1>
-                                        <p>Personalise how GVDL looks and feels.</p>
+                                            <div v-if="submission.moderator_note" class="moderator-feedback">
+                                                <strong>Moderator feedback</strong><p>{{ submission.moderator_note }}</p>
+                                            </div>
+                                        </article>
                                     </div>
-                                </div>
-
-                                <div class="account-content-section">
-                                    <div class="content-section-heading">
-                                        <h2>Appearance</h2>
-                                        <p>Choose the visual theme used across the website.</p>
+                                    <div v-else class="empty-state">
+                                        <h2>{{ submissions.length ? 'No matching submissions' : 'No submissions yet' }}</h2>
+                                        <p>{{ submissions.length ? 'There are no records in this status.' : 'Your record submissions will appear here once you submit one.' }}</p>
+                                        <router-link v-if="!submissions.length" class="account-submit" to="/submit-record">Submit Record</router-link>
                                     </div>
+                                </template>
 
-                                    <div class="customization-option">
-                                        <div class="customization-option-info">
-                                            <strong>Dark Mode</strong>
-                                            <p>Use the darker GVDL colour scheme.</p>
-                                        </div>
-
-                                        <button
-                                            type="button"
-                                            class="theme-toggle"
-                                            :class="{ enabled: store.dark }"
-                                            :aria-pressed="store.dark"
-                                            @click="store.toggleDark()"
-                                        >
-                                            <span></span>
-                                            {{ store.dark ? 'On' : 'Off' }}
-                                        </button>
+                                <template v-else>
+                                    <div v-if="levelSubmissions.length" class="submission-list">
+                                        <article v-for="proposal in levelSubmissions" :key="proposal.id" class="submission-card">
+                                            <div class="submission-card-heading">
+                                                <div><h2>{{ proposal.name }}</h2><p>Submitted {{ formatDate(proposal.submitted_at) }}</p></div>
+                                                <span class="submission-status" :class="proposal.status">{{ proposal.status }}</span>
+                                            </div>
+                                            <div class="submission-details">
+                                                <span>Verifier</span><strong>{{ proposal.verifier }}</strong>
+                                                <span>Suggested placement</span><strong>#{{ proposal.suggested_position }}</strong>
+                                                <span>Enjoyment</span><strong>{{ proposal.recommended_enjoyment }}</strong>
+                                            </div>
+                                            <div v-if="proposal.approved_level_id" class="submission-details"><span>Added level</span><strong>{{ shortId(proposal.approved_level_id) }}</strong></div>
+                                            <div v-if="proposal.moderator_note" class="moderator-feedback"><strong>Moderator feedback</strong><p>{{ proposal.moderator_note }}</p></div>
+                                        </article>
                                     </div>
-                                </div>
-
-                                <div class="account-content-section">
-                                    <div class="content-section-heading">
-                                        <h2>More Customization</h2>
-                                        <p>Additional personalisation options will be added here.</p>
+                                    <div v-else class="empty-state">
+                                        <h2>No level proposals yet</h2>
+                                        <p>Propose a level when you have its verifier and details ready.</p>
+                                        <router-link class="account-submit" to="/submit-level">Propose a Level</router-link>
                                     </div>
-
-                                    <div class="settings-coming-soon">
-                                        More display preferences and profile customisation options are planned for a future update.
-                                    </div>
-                                </div>
+                                </template>
 
                             </template>
 

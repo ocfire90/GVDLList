@@ -236,7 +236,7 @@ export default {
                                             'completion-record': item.type !== 'verifier' && item.type !== 'first-victor'
                                         }"
                                     >
-                                        <td class="rank"><p>#{{ item.rank }}</p></td>
+                                        <td class="rank"><p>{{ levelPositionLabel(item.rank) }}</p></td>
                                         <td class="level">
                                             <div class="level-name-group">
                                                 <a v-if="item.path" class="type-label-lg" :href="levelUrl(item)">{{ item.level }}</a>
@@ -282,6 +282,12 @@ export default {
 
     methods: {
         localize,
+
+        levelPositionLabel(position) {
+            return this.selectedList === 'main' && position > 150
+                ? 'Legacy'
+                : `#${position}`;
+        },
 
         displayName(username) {
             return this.displayNames[username] || username;

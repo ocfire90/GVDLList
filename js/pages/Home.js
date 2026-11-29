@@ -19,6 +19,48 @@ const changeLabel = action => ({
     moved: 'Position changed',
 }[action] || 'Main List updated');
 
+
+const primaryListUpdates = levels => {
+    const sorted = (levels || [])
+        .filter(item => item.main_list_change?.changed_at && item.main_list_change.is_primary_change !== false)
+        .sort((a, b) => new Date(b.main_list_change.changed_at) - new Date(a.main_list_change.changed_at));
+
+    // Older events predate the primary-change marker. Collapse rapid batches
+    // from one editor and keep the level with the largest actual rank change.
+    const legacy = sorted.filter(item => item.main_list_change.is_primary_change === undefined);
+    const marked = sorted.filter(item => item.main_list_change.is_primary_change === true);
+    const clusters = [];
+
+    for (const item of legacy) {
+        const change = item.main_list_change;
+        const timestamp = new Date(change.changed_at).getTime();
+        const actor = change.changed_by || 'unknown';
+        let cluster = clusters.find(group =>
+            group.actor === actor && Math.abs(group.timestamp - timestamp) <= 250
+        );
+
+        if (!cluster) {
+            cluster = { actor, timestamp, items: [] };
+            clusters.push(cluster);
+        }
+        cluster.items.push(item);
+    }
+
+    const legacyPrimaries = clusters.map(cluster =>
+        cluster.items.sort((a, b) => {
+            const distance = item => {
+                const change = item.main_list_change;
+                if (change.action === 'moved') return Math.abs(change.new_position - change.old_position);
+                return Number.MAX_SAFE_INTEGER;
+            };
+            return distance(b) - distance(a);
+        })[0]
+    );
+
+    return [...marked, ...legacyPrimaries]
+        .sort((a, b) => new Date(b.main_list_change.changed_at) - new Date(a.main_list_change.changed_at));
+};
+
 export default {
     components: { Spinner },
 
@@ -181,9 +223,7 @@ export default {
 
             if (changesError) throw changesError;
 
-            this.updates = (changedLevels || [])
-                .filter(item => item.main_list_change?.changed_at)
-                .sort((a, b) => new Date(b.main_list_change.changed_at) - new Date(a.main_list_change.changed_at))
+            this.updates = primaryListUpdates(changedLevels)
                 .slice(0, 6)
                 .map(item => ({
                     id: item.id,

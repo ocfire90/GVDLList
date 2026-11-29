@@ -63,24 +63,10 @@
                         <span class="type-label-lg">Overview</span>
                     </router-link>
 
-                    <label class="rail-list-label" for="list-selector">RANKED LISTS</label>
-                    <div class="nav__list-selector">
-                        <select
-                            id="list-selector"
-                            class="nav__dropdown"
-                            :value="['/leaderboard', '/roulette', '/account'].includes($route.path) ? '' : store.activeList"
-                            @change="store.setActiveList($event.target.value); $router.push(({ main: '/list', platformer: '/platformer', challenge: '/challenge', created: '/created', upcoming: '/upcoming' })[$event.target.value])"
-                        >
-                            <option value="" disabled hidden>
-                                {{ ({ main: 'Main List', platformer: 'Platformer', challenge: 'Challenge', created: 'Created', upcoming: 'Upcoming' })[store.activeList] || 'Main List' }}
-                            </option>
-                            <option value="main">Main List</option>
-                            <option value="platformer">Platformer</option>
-                            <option value="challenge">Challenge</option>
-                            <option value="created">Created</option>
-                            <option value="upcoming">Upcoming</option>
-                        </select>
-                    </div>
+                    <router-link class="nav__tab rail-link" to="/list">
+                        <span class="rail-icon">≡</span>
+                        <span class="type-label-lg">Main List</span>
+                    </router-link>
 
                     <router-link v-if="store.activeList !== 'upcoming'" class="nav__tab rail-link" to="/leaderboard">
                         <span class="rail-icon">↗</span>

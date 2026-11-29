@@ -20,6 +20,7 @@ export const store = Vue.reactive({
 
     user: null,
     profile: null,
+    accountRestriction: null,
     authReady: false,
 
     // Current user's permission level
@@ -78,6 +79,15 @@ async function loadProfile(userId) {
     }
 
     store.profile = data;
+
+    const { data: restrictionRows, error: restrictionError } = await supabase.rpc('get_my_account_restriction');
+    if (restrictionError) {
+        console.error('Failed to check account restrictions:', restrictionError);
+        store.accountRestriction = null;
+    } else {
+        const restriction = restrictionRows?.[0];
+        store.accountRestriction = restriction && restriction.status !== 'active' ? restriction : null;
+    }
 }
 
 // Restore an existing login session
@@ -89,6 +99,7 @@ async function restoreSession() {
     }
 
     store.user = data?.session?.user || null;
+    store.accountRestriction = null;
 
     if (store.user) {
         await loadProfile(store.user.id);
@@ -103,6 +114,7 @@ restoreSession();
 supabase.auth.onAuthStateChange((_event, session) => {
     store.user = session?.user || null;
     store.profile = null;
+    store.accountRestriction = null;
 
     if (store.user) {
         const userId = store.user.id;

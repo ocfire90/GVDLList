@@ -2521,3 +2521,91 @@
 .admin-data-row:has(.admin-account-actions) .admin-account-actions {
     flex: 1 1 100%;
 }
+
+
+/* Submission page controls */
+.submissions-page-heading {
+    align-items: center;
+    gap: 18px;
+}
+
+.submission-heading-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.submission-heading-actions select {
+    min-height: 38px;
+    padding: 0 12px;
+    border: 1px solid var(--border, #30343d);
+    border-radius: 7px;
+    background: var(--background-primary, #101217);
+    color: inherit;
+    font: inherit;
+    font-size: 11px;
+}
+
+.submission-heading-actions .account-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+.submission-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 16px;
+}
+
+.submission-filters button {
+    padding: 8px 14px;
+    border: 1px solid var(--border, #30343d);
+    border-radius: 7px;
+    background: var(--background-primary, #101217);
+    color: var(--text-secondary, #a0a5b0);
+    font: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.submission-filters button.active {
+    border-color: rgba(100, 125, 165, 0.5);
+    background: rgba(100, 125, 165, 0.2);
+    color: var(--text-primary, #fff);
+}
+
+@media (min-width: 901px) {
+    .account-sidebar {
+        margin-top: -19px;
+    }
+}
+
+@media (max-width: 900px) {
+    .account-sidebar {
+        margin-top: 0;
+    }
+
+    .submissions-page-heading {
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 560px) {
+    .submission-heading-actions {
+        width: 100%;
+        justify-content: stretch;
+    }
+
+    .submission-heading-actions select,
+    .submission-heading-actions .account-submit {
+        flex: 1 1 100%;
+    }
+}

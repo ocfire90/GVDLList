@@ -1179,9 +1179,20 @@ export default {
                     return;
                 }
 
+                const { data: linkedIdentity, error: identityError } = await supabase
+                    .from('leaderboard_players')
+                    .select('username')
+                    .eq('account_id', userId)
+                    .maybeSingle();
+
+                if (identityError) throw identityError;
+
+                // Legacy leaderboard data keeps its original player identity even when
+                // the account's display username changes.
+                const leaderboardUsername = linkedIdentity?.username || account.username;
                 const [leaderboard] = await fetchLeaderboard('_list.json');
                 const entry = leaderboard.find(item =>
-                    item.user.toLowerCase() === account.username.toLowerCase()
+                    item.user.toLowerCase() === leaderboardUsername.toLowerCase()
                 );
 
                 if (!entry) {

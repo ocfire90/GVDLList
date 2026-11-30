@@ -185,19 +185,9 @@ async function fetchDatabaseList(listKey) {
             return null;
         }
 
-        if (!data || data.length === 0) {
-            return null;
-        }
-
-        // Keep the legacy 150-level baseline protected from partial imports,
-        // while allowing admin-managed additions beyond the original 150.
-        if (listKey === 'main' && data.length < 150) {
-            console.warn(
-                'The database Main List is incomplete. Using the existing JSON list.'
-            );
-
-            return null;
-        }
+        // A successful database response is authoritative, including an empty
+        // list. Falling back to JSON here would resurrect intentionally deleted levels.
+        if (!data) return [];
 
         const levelIds = data
             .map(entry => entry.levels?.id)
@@ -322,6 +312,7 @@ export async function fetchLeaderboard(indexFile = '_list.json') {
         scoreMap[user] ??= {
             completed: [],
             progressed: [],
+            legacy: [],
         };
 
         return scoreMap[user];
@@ -341,8 +332,13 @@ export async function fetchLeaderboard(indexFile = '_list.json') {
             level.percentToQualify
         );
 
+        const addCompletion = (username, record) => {
+            const target = ensureUser(username);
+            (levelRank > 150 ? target.legacy : target.completed).push(record);
+        };
+
         if (level.verifier) {
-            ensureUser(level.verifier).completed.push({
+            addCompletion(level.verifier, {
                 rank: levelRank,
                 level: level.name,
                 path: level.path,
@@ -353,7 +349,7 @@ export async function fetchLeaderboard(indexFile = '_list.json') {
         }
 
         if (level.firstVictor) {
-            ensureUser(level.firstVictor).completed.push({
+            addCompletion(level.firstVictor, {
                 rank: levelRank,
                 level: level.name,
                 path: level.path,
@@ -365,7 +361,7 @@ export async function fetchLeaderboard(indexFile = '_list.json') {
 
         level.records.forEach(record => {
             if (typeof record === 'string') {
-                ensureUser(record).completed.push({
+                addCompletion(record, {
                     rank: levelRank,
                     level: level.name,
                     path: level.path,
@@ -377,7 +373,8 @@ export async function fetchLeaderboard(indexFile = '_list.json') {
                 return;
             }
 
-            ensureUser(record.user).progressed.push({
+            const target = ensureUser(record.user);
+            const progressRecord = {
                 rank: levelRank,
                 level: level.name,
                 path: level.path,
@@ -388,14 +385,16 @@ export async function fetchLeaderboard(indexFile = '_list.json') {
                     level.percentToQualify
                 ),
                 link: record.link,
-            });
+            };
+
+            (levelRank > 150 ? target.legacy : target.progressed).push(progressRecord);
         });
     });
 
     const res = Object.entries(scoreMap).map(([user, scores]) => {
         const { completed, progressed } = scores;
 
-        const total = [...completed, ...progressed].reduce(
+        const total = [...completed, ...progressed, ...scores.legacy].reduce(
             (previous, current) => previous + current.score,
             0
         );

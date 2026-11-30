@@ -1,4 +1,4 @@
-import { supabase, store } from '../main.js';
+import { normalizeDifficulty } from "../util.js";\nimport { supabase, store } from '../main.js';
 import { fetchLeaderboard } from '../content.js';
 
 export default {
@@ -394,7 +394,7 @@ export default {
             this.adminLevelSubmissions = (levelSubmissionsResult.data || []).map(submission => ({
                 ...submission,
                 reviewPosition: submission.suggested_position,
-                reviewDifficulty: submission.recommended_difficulty,
+                reviewDifficulty: normalizeDifficulty(submission.recommended_difficulty),
                 reviewEnjoyment: submission.recommended_enjoyment,
             }));
 
@@ -485,7 +485,7 @@ export default {
                 draft.showcase_url = level.showcase_url || '';
                 draft.percent_to_qualify = Number(level.percent_to_qualify ?? 100);
                 draft.password = level.password || '';
-                draft.difficulty = level.difficulty || '';
+                draft.difficulty = normalizeDifficulty(level.difficulty);
                 draft.enjoyment = level.enjoyment || '';
                 draft.points_reward = Number(level.points_reward ?? 0);
                 draft.listKeys = memberships.map(entry => entry.list_key);
@@ -1451,7 +1451,7 @@ export default {
                 p_decision: decision,
                 p_moderator_note: null,
                 p_final_position: decision === 'approved' ? Number(submission.reviewPosition) : null,
-                p_final_difficulty: decision === 'approved' ? submission.reviewDifficulty : null,
+                p_final_difficulty: decision === 'approved' ? normalizeDifficulty(submission.reviewDifficulty) : null,
                 p_final_enjoyment: decision === 'approved' ? submission.reviewEnjoyment : null,
             });
 
@@ -2665,7 +2665,7 @@ export default {
                                                 <div class="admin-submission-details">
                                                     <div><span>Creators</span><strong>{{ (submission.creators || []).join(', ') }}</strong></div>
                                                     <div><span>Verifier</span><strong>{{ submission.verifier }}</strong></div>
-                                                    <div><span>Recommended difficulty</span><strong>{{ submission.recommended_difficulty }}</strong></div>
+                                                    <div><span>Recommended difficulty</span><strong>{{ normalizeDifficulty(submission.recommended_difficulty) }}</strong></div>
                                                     <div><span>Recommended enjoyment</span><strong>{{ submission.recommended_enjoyment }}</strong></div>
                                                     <div><span>Suggested rank</span><strong>#{{ submission.suggested_position }}</strong></div>
                                                 </div>
@@ -2678,7 +2678,7 @@ export default {
                                                     <label>
                                                         Final difficulty
                                                         <select v-model="submission.reviewDifficulty">
-                                                            <option v-for="difficulty in ['Easy', 'Medium', 'Hard -', 'Hard', 'Hard +', 'Extreme -', 'Extreme', 'Extreme +', 'Insane -', 'Insane', 'Insane +']" :key="difficulty" :value="difficulty">{{ difficulty }}</option>
+                                                            <option v-for="difficulty in ['Extreme Demon', 'Insane Demon', 'Hard Demon', 'Medium Demon', 'Easy Demon', 'Non-demon']" :key="difficulty" :value="difficulty">{{ difficulty }}</option>
                                                         </select>
                                                     </label>
                                                     <label>
@@ -2779,7 +2779,7 @@ export default {
                                                             · Verifier: {{ level.verifier }}
                                                         </template>
                                                         <template v-if="level.difficulty">
-                                                            · {{ level.difficulty }}
+                                                            · {{ normalizeDifficulty(level.difficulty) }}
                                                         </template>
                                                     </small>
                                                     <button

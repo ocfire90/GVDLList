@@ -2877,9 +2877,6 @@ export default {
                                                     <label>Verification URL
                                                         <input v-model="levelEditorDraft.verification_url" type="url" />
                                                     </label>
-                                                    <label>Showcase URL
-                                                        <input v-model="levelEditorDraft.showcase_url" type="url" />
-                                                    </label>
                                                     <label>Percent to Qualify
                                                         <input v-model.number="levelEditorDraft.percent_to_qualify" type="number" min="0.01" max="100" step="0.01" required />
                                                     </label>

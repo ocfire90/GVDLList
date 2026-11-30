@@ -1087,3 +1087,140 @@ main.page-account {
         font-size: 1.6rem;
     }
 }
+
+/* Homepage return to a compact, box-led layout. The page keeps its editorial
+   typography, but feature areas are now distinct surfaces instead of long rules. */
+.page-home .home-feature-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(14px, 1.5vw, 22px);
+    border: 0;
+}
+
+.page-home .home-feature-card,
+.page-home .home-feature-card + .home-feature-card {
+    min-width: 0;
+    min-height: 218px;
+    padding: clamp(18px, 2vw, 26px);
+    border: 1px solid rgba(139, 187, 146, 0.2);
+    border-radius: 5px;
+    background: #0D3032;
+}
+
+.page-home .home-feature-card + .home-feature-card {
+    padding-left: clamp(18px, 2vw, 26px);
+}
+
+.page-home .home-feature-body {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    column-gap: clamp(14px, 1.5vw, 22px);
+    align-items: center;
+    margin-top: 22px;
+}
+
+.page-home .home-feature-rank {
+    grid-row: 1 / span 2;
+    align-self: center;
+    margin: 0;
+    font-size: clamp(3.6rem, 5vw, 4.8rem);
+}
+
+.page-home .home-feature-card h2 {
+    min-width: 0;
+    align-self: end;
+    margin: 0;
+    font-size: clamp(1.05rem, 2vw, 1.9rem);
+    line-height: 1.12;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.page-home .home-feature-meta {
+    min-width: 0;
+    align-self: start;
+    margin-top: 4px;
+    font-size: 0.88rem;
+}
+
+.page-home .home-feature-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 18px;
+    padding-top: 13px;
+    border-top: 1px solid rgba(139, 187, 146, 0.12);
+}
+
+.page-home .home-lower-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+    gap: clamp(14px, 1.5vw, 22px);
+}
+
+.page-home .home-panel {
+    min-width: 0;
+    padding: clamp(18px, 2vw, 26px);
+    border: 1px solid rgba(139, 187, 146, 0.2);
+    border-radius: 5px;
+    background: #0D3032;
+}
+
+.page-home .home-victory {
+    padding-left: clamp(18px, 2vw, 26px);
+    border-left: 1px solid rgba(139, 187, 146, 0.2);
+}
+
+.page-home .home-victory-rank {
+    margin-top: 14px;
+    padding: 12px 0;
+    border-top: 1px solid rgba(139, 187, 146, 0.12);
+    border-bottom: 1px solid rgba(139, 187, 146, 0.12);
+}
+
+.page-home .home-update-item {
+    border-top-color: rgba(139, 187, 146, 0.1);
+}
+
+@media (max-width: 900px) {
+    .page-home .home-feature-card,
+    .page-home .home-feature-card + .home-feature-card {
+        min-height: 205px;
+    }
+
+    .page-home .home-lower-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .page-home .home-feature-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .page-home .home-feature-card,
+    .page-home .home-feature-card + .home-feature-card {
+        min-height: 0;
+        padding: 18px;
+    }
+
+    .page-home .home-feature-card h2 {
+        font-size: clamp(1.15rem, 5.4vw, 1.65rem);
+    }
+
+    .page-home .home-feature-rank {
+        font-size: clamp(3.2rem, 15vw, 4.2rem);
+    }
+
+    .page-home .home-panel {
+        padding: 18px;
+    }
+
+    .page-home .home-victory {
+        padding-left: 18px;
+    }
+}

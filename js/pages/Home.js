@@ -186,7 +186,7 @@ export default {
         </main>
     `,
 
-    methods: {
+    methods: {\n        normalizeDifficulty,
         formatDate: dateLabel,
         changeText: changeLabel,
         formatScore(value) {

@@ -213,17 +213,16 @@ export default {
 
                 this.entry = entry || null;
                 this.rank = entry ? leaderboard.indexOf(entry) + 1 : null;
-                const allCompletions = [
+                const allRecords = [
                     ...(entry?.completed || []),
+                    ...(entry?.progressed || []),
                     ...(entry?.legacy || []),
                 ];
-                const firstVictories = allCompletions.filter(item => item.type === 'first-victor').length;
-                const normalCompletions = entry?.completed.filter(item => item.type === 'completion').length || 0;
                 this.stats = {
-                    records: (entry?.completed.length || 0) + (entry?.progressed.length || 0) + (entry?.legacy.length || 0),
-                    completed: normalCompletions,
-                    progress: entry?.progressed.length || 0,
-                    firstVictories,
+                    records: allRecords.length,
+                    completed: allRecords.filter(item => item.type === 'completion').length,
+                    progress: (entry?.progressed.length || 0) + (entry?.legacy.filter(item => item.percent != null).length || 0),
+                    firstVictories: allRecords.filter(item => item.type === 'first-victor').length,
                 };
             } catch (error) {
                 console.error('Could not load player statistics for selected list:', error);

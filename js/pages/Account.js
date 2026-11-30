@@ -710,6 +710,7 @@ export default {
                 }
 
                 await this.loadAdminData();
+                this.levelDeleting = false;
                 this.closeLevelEditor();
                 this.showImportMessage(`${level.name} was deleted and the affected lists were refreshed.`, 'success');
             } catch (error) {

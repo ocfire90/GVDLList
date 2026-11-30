@@ -249,7 +249,7 @@ export default {
         }
     },
 
-    methods: {
+    methods: {\n        normalizeDifficulty,
         setSection(section) {
             if (section === 'admin' && !this.isAdmin) return;
 

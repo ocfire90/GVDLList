@@ -63,5 +63,5 @@ export function getDifficultyFaceUrl(value) {
         'Easy Demon': 'EasyDemon.png',
     };
     const file = files[normalizeDifficulty(value)];
-    return file ? 'https://geometrydash.wiki.gg/wiki/Special:Redirect/file/' + file : '';
+    return file ? 'https://geometrydash.wiki.gg/wiki/Special:FilePath/' + encodeURIComponent(file) : '';
 }

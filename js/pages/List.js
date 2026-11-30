@@ -1,5 +1,5 @@
 import { store } from "../main.js";
-import { embed } from "../util.js";
+import { embed, normalizeDifficulty, getDifficultyFaceUrl } from "../util.js";
 import { score } from "../score.js";
 import { fetchEditors, fetchList } from "../content.js";
 
@@ -64,7 +64,7 @@ export default {
                     >
                         <span v-if="level.difficulty" class="level-rating-pill difficulty">
                             <strong>Difficulty</strong>
-                            <span>{{ level.difficulty }}</span>
+                            <span class="difficulty-value"><img v-if="difficultyFace" :src="difficultyFace" alt="Demon difficulty icon" />{{ normalizeDifficulty(level.difficulty) }}</span>
                         </span>
 
                         <span v-if="level.enjoyment" class="level-rating-pill enjoyment">
@@ -264,7 +264,7 @@ export default {
         level() {
             return this.list[this.selected]?.[0] || null;
         },
-        video() {
+        difficultyFace() {\n            return getDifficultyFaceUrl(this.level?.difficulty);\n        },\n        video() {
             if (!this.level.showcase) {
                 return embed(this.level.verification);
             }

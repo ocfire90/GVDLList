@@ -942,3 +942,15 @@ main.page-account {
 .page-leaderboard .leaderboard-legacy-section h2 {
     color: var(--gvdL-sage, #8BBB92);
 }
+
+/* The word "Legacy" needs more room than a numeric rank badge. */
+.page-leaderboard .player .records-table .legacy-rank {
+    width: 5.5rem;
+    min-width: 5.5rem;
+}
+
+.page-leaderboard .player .records-table .legacy-rank p {
+    min-width: 4.25rem;
+    justify-content: center;
+    text-align: center;
+}

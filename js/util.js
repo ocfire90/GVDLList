@@ -56,12 +56,14 @@ export function normalizeDifficulty(value) {
 
 export function getDifficultyFaceUrl(value) {
     const files = {
-        'Extreme Demon': 'ExtremeDemon.png',
-        'Insane Demon': 'InsaneDemon.png',
-        'Hard Demon': 'Demon.png',
-        'Medium Demon': 'MediumDemon.png',
-        'Easy Demon': 'EasyDemon.png',
+        'Extreme Demon': 'demon-extreme.png',
+        'Insane Demon': 'demon-insane.png',
+        'Hard Demon': 'demon-hard.png',
+        'Medium Demon': 'demon-medium.png',
+        'Easy Demon': 'demon-easy.png',
     };
     const file = files[normalizeDifficulty(value)];
-    return file ? 'https://geometrydash.wiki.gg/wiki/Special:FilePath/' + encodeURIComponent(file) : '';
+    return file
+        ? 'https://raw.githubusercontent.com/jozsefsallai/GDBrowser/master/assets/gdfaces/' + file
+        : '';
 }

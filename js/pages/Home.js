@@ -1,4 +1,4 @@
-import { supabase } from '../main.js';
+import { normalizeDifficulty } from "../util.js";\nimport { supabase } from '../main.js';
 import { fetchList, fetchLeaderboard } from '../content.js';
 import Spinner from '../components/Spinner.js';
 
@@ -106,7 +106,7 @@ export default {
                                     <p class="home-feature-meta">by {{ hardest.author || 'Unknown creator' }}</p>
                                 </div>
                                 <div class="home-feature-bottom">
-                                    <span class="home-difficulty">{{ hardest.difficulty || 'Main List #1' }}</span>
+                                    <span class="home-difficulty">{{ normalizeDifficulty(hardest.difficulty) || 'Main List #1' }}</span>
                                     <router-link :to="{ path: '/list', query: { level: hardest.path } }">View level <span>↗</span></router-link>
                                 </div>
                             </template>

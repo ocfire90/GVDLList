@@ -1,4 +1,5 @@
-import { normalizeDifficulty } from "../util.js";\nimport { supabase, store } from '../main.js';
+import { normalizeDifficulty } from "../util.js";
+import { supabase, store } from '../main.js';
 import { fetchLeaderboard } from '../content.js';
 
 export default {
@@ -249,7 +250,8 @@ export default {
         }
     },
 
-    methods: {\n        normalizeDifficulty,
+    methods: {
+        normalizeDifficulty,
         setSection(section) {
             if (section === 'admin' && !this.isAdmin) return;
 

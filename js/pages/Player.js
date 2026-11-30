@@ -39,7 +39,11 @@ export default {
                 const player = (this.playerLists[list.key] || []).find(item =>
                     item.user.toLowerCase() === username
                 );
-                return !!player && player.completed.length > 0;
+                return !!player && (
+                    player.completed.length > 0 ||
+                    player.progressed.length > 0 ||
+                    player.legacy.length > 0
+                );
             });
         },
 
@@ -209,10 +213,14 @@ export default {
 
                 this.entry = entry || null;
                 this.rank = entry ? leaderboard.indexOf(entry) + 1 : null;
-                const firstVictories = entry?.completed.filter(item => item.type === 'first-victor').length || 0;
+                const allCompletions = [
+                    ...(entry?.completed || []),
+                    ...(entry?.legacy || []),
+                ];
+                const firstVictories = allCompletions.filter(item => item.type === 'first-victor').length;
                 const normalCompletions = entry?.completed.filter(item => item.type === 'completion').length || 0;
                 this.stats = {
-                    records: (entry?.completed.length || 0) + (entry?.progressed.length || 0),
+                    records: (entry?.completed.length || 0) + (entry?.progressed.length || 0) + (entry?.legacy.length || 0),
                     completed: normalCompletions,
                     progress: entry?.progressed.length || 0,
                     firstVictories,

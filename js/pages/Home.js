@@ -1,4 +1,5 @@
-import { normalizeDifficulty } from "../util.js";\nimport { supabase } from '../main.js';
+import { normalizeDifficulty } from "../util.js";
+import { supabase } from '../main.js';
 import { fetchList, fetchLeaderboard } from '../content.js';
 import Spinner from '../components/Spinner.js';
 
@@ -186,7 +187,8 @@ export default {
         </main>
     `,
 
-    methods: {\n        normalizeDifficulty,
+    methods: {
+        normalizeDifficulty,
         formatDate: dateLabel,
         changeText: changeLabel,
         formatScore(value) {

@@ -68,16 +68,16 @@ export default {
             if (!this.entry) {
                 return { records: 0, completed: 0, progress: 0, firstVictories: 0 };
             }
-            const completed = this.entry.completed.filter(item => item.type === 'completion').length;
-            const firstVictories = [
+            const allRecords = [
                 ...this.entry.completed,
+                ...this.entry.progressed,
                 ...this.entry.legacy,
-            ].filter(item => item.type === 'first-victor').length;
+            ];
             return {
-                records: this.entry.completed.length + this.entry.progressed.length + this.entry.legacy.length,
-                completed,
-                progress: this.entry.progressed.length,
-                firstVictories,
+                records: allRecords.length,
+                completed: allRecords.filter(item => item.type === 'completion').length,
+                progress: this.entry.progressed.length + this.entry.legacy.filter(item => item.percent != null).length,
+                firstVictories: allRecords.filter(item => item.type === 'first-victor').length,
             };
         },
 

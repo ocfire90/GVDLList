@@ -36,3 +36,31 @@ export function shuffle(array) {
 
     return array;
 }
+
+
+const DIFFICULTY_MAP = [
+    [/^extreme(?:\\s*[+-])?$/i, 'Extreme Demon'],
+    [/^insane(?:\\s*[+-])?$/i, 'Insane Demon'],
+    [/^hard(?:\\s*[+-])?$/i, 'Hard Demon'],
+    [/^medium$/i, 'Medium Demon'],
+    [/^easy$/i, 'Easy Demon'],
+    [/^non[ -]?demon$/i, 'Non-demon'],
+];
+
+export function normalizeDifficulty(value) {
+    const difficulty = String(value || '').trim();
+    if (!difficulty) return '';
+    return DIFFICULTY_MAP.find(([pattern]) => pattern.test(difficulty))?.[1] || difficulty;
+}
+
+export function getDifficultyFaceUrl(value) {
+    const files = {
+        'Extreme Demon': 'ExtremeDemon.png',
+        'Insane Demon': 'InsaneDemon.png',
+        'Hard Demon': 'Demon.png',
+        'Medium Demon': 'MediumDemon.png',
+        'Easy Demon': 'EasyDemon.png',
+    };
+    const file = files[normalizeDifficulty(value)];
+    return file ? 'https://geometrydash.wiki.gg/wiki/Special:Redirect/file/' + file : '';
+}

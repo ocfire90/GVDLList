@@ -308,3 +308,118 @@ main.page-home {
     margin: .15rem 0 .85rem;
     line-height: 1.4;
 }
+
+
+/* Latest achievement: one clear event, with the level and rank as supporting details. */
+.page-home .home-victory {
+    align-self: start;
+    height: fit-content;
+    min-width: 0;
+    padding: clamp(1.1rem, 1.8vw, 1.45rem);
+    background: linear-gradient(150deg, rgba(220,174,73,.10), rgba(220,174,73,.025));
+}
+
+.page-home .home-achievement-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.page-home .home-achievement-heading h2 {
+    display: block;
+    margin: .28rem 0 0;
+    font-size: clamp(1.05rem, 1.55vw, 1.3rem);
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: -.035em;
+    text-transform: capitalize;
+}
+
+.page-home .home-achievement-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-width: 0;
+    margin: 1.25rem 0 1.1rem;
+}
+
+.page-home .home-achievement-copy { min-width: 0; }
+
+.page-home .home-achievement-copy h3 {
+    display: block;
+    margin: 0;
+    font-size: clamp(1.35rem, 2vw, 1.75rem);
+    line-height: 1.14;
+    font-weight: 800;
+    letter-spacing: -.045em;
+    overflow-wrap: anywhere;
+}
+
+.page-home .home-achievement-copy p {
+    margin: .3rem 0 0;
+    color: var(--color-on-background);
+    opacity: .72;
+    font-size: .78rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.page-home .home-achievement-rank {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: .2rem;
+    padding-left: .75rem;
+    border-left: 1px solid rgba(128,128,128,.2);
+}
+
+.page-home .home-achievement-rank strong {
+    color: #8bbb92;
+    font-size: clamp(1.65rem, 2.5vw, 2.1rem);
+    line-height: 1;
+    font-weight: 900;
+    letter-spacing: -.05em;
+}
+
+.page-home .home-achievement-rank span {
+    color: var(--color-on-background);
+    opacity: .58;
+    font-size: .57rem;
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: .08em;
+}
+
+.page-home .home-achievement-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .8rem;
+    padding-top: .75rem;
+    border-top: 1px solid rgba(128,128,128,.17);
+}
+
+.page-home .home-achievement-footer time {
+    color: var(--color-on-background);
+    opacity: .52;
+    font-size: .65rem;
+    line-height: 1.3;
+}
+
+.page-home .home-achievement-footer a {
+    flex: 0 0 auto;
+    color: var(--color-primary);
+    font-size: .7rem;
+    line-height: 1.2;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.page-home .home-achievement-footer a span { margin-left: .3rem; }
+
+@media (max-width: 560px) {
+    .page-home .home-achievement-main { margin: 1rem 0; }
+}

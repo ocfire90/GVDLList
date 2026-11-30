@@ -954,3 +954,136 @@ main.page-account {
     justify-content: center;
     text-align: center;
 }
+
+/* Homepage readability pass: strengthen secondary text and give key content
+   more scale without changing the established editorial layout. */
+.page-home .home-kicker {
+    color: #8BBB92;
+    font-size: 0.72rem;
+    line-height: 1.35;
+    font-weight: 900;
+    letter-spacing: 0.16em;
+}
+
+.page-home .home-index {
+    color: #789B8C;
+    font-size: 0.7rem;
+    line-height: 1.35;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+}
+
+.page-home .home-feature-rank {
+    font-size: clamp(4.6rem, 5.4vw, 5.6rem);
+    line-height: 0.9;
+}
+
+.page-home .home-feature-card h2 {
+    font-size: clamp(2rem, 2.8vw, 2.65rem);
+    line-height: 1.08;
+    letter-spacing: -0.055em;
+}
+
+.page-home .home-feature-meta {
+    margin-top: 0.3rem;
+    color: #B2C9BE;
+    font-size: 0.92rem;
+    line-height: 1.4;
+}
+
+.page-home .home-feature-bottom {
+    min-height: 43px;
+    font-size: 0.83rem;
+}
+
+.page-home .home-difficulty,
+.page-home .home-player-score {
+    color: #C0D5CA;
+    font-size: 0.84rem;
+    font-weight: 750;
+}
+
+.page-home .home-feature-bottom a,
+.page-home .home-section-heading > a,
+.page-home .home-victory-footer a {
+    font-size: 0.82rem;
+    font-weight: 850;
+}
+
+.page-home .home-section-heading h2 {
+    font-size: clamp(1.65rem, 2.1vw, 1.95rem);
+    line-height: 1.14;
+    letter-spacing: -0.045em;
+}
+
+.page-home .home-empty-state {
+    padding-top: 1.35rem;
+}
+
+.page-home .home-empty-state strong {
+    color: #F0F5F1;
+    font-size: 1rem;
+    line-height: 1.4;
+    font-weight: 800;
+}
+
+.page-home .home-empty-state p {
+    max-width: 42rem;
+    margin-top: 0.35rem;
+    color: #AFC4BA;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    opacity: 1;
+}
+
+.page-home .home-victory-label {
+    margin-top: 1.1rem;
+    color: #8BBB92;
+    font-size: 0.72rem;
+    line-height: 1.4;
+    letter-spacing: 0.14em;
+}
+
+.page-home .home-victory h3 {
+    font-size: clamp(1.9rem, 2.5vw, 2.25rem);
+    line-height: 1.12;
+}
+
+.page-home .home-victory-description {
+    color: #B1C7BC;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    opacity: 1;
+}
+
+.page-home .home-victory-rank {
+    padding: 0.95rem 0;
+}
+
+.page-home .home-victory-rank span {
+    color: #9BB5A8;
+    font-size: 0.72rem;
+    line-height: 1.4;
+    letter-spacing: 0.1em;
+    opacity: 1;
+}
+
+.page-home .home-victory-rank strong {
+    font-size: 2rem;
+}
+
+.page-home .home-victory-footer time {
+    color: #AFC4BA;
+    font-size: 0.82rem;
+    line-height: 1.45;
+}
+
+@media (max-width: 760px) {
+    .page-home .home-feature-card h2 {
+        font-size: clamp(1.85rem, 7vw, 2.35rem);
+    }
+
+    .page-home .home-section-heading h2 {
+        font-size: 1.6rem;
+    }
+}

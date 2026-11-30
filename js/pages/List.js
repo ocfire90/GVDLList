@@ -264,7 +264,10 @@ export default {
         level() {
             return this.list[this.selected]?.[0] || null;
         },
-        difficultyFace() {\n            return getDifficultyFaceUrl(this.level?.difficulty);\n        },\n        video() {
+        difficultyFace() {
+            return getDifficultyFaceUrl(this.level?.difficulty);
+        },
+        video() {
             if (!this.level.showcase) {
                 return embed(this.level.verification);
             }
@@ -313,6 +316,7 @@ export default {
     methods: {
         embed,
         score,
+        normalizeDifficulty,
 
         playerUrl(player) {
             return `#/leaderboard?player=${encodeURIComponent(player)}`;

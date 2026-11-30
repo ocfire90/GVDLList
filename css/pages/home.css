@@ -410,12 +410,27 @@ main.page-home {
 }
 
 .page-home .home-achievement-footer a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     flex: 0 0 auto;
-    color: var(--color-primary);
+    min-height: 34px;
+    padding: 0 .8rem;
+    border: 1px solid rgba(139, 187, 146, .28);
+    border-radius: 6px;
+    color: #B7D8B9;
+    background: rgba(18, 84, 79, .42);
     font-size: .7rem;
     line-height: 1.2;
     font-weight: 800;
     text-decoration: none;
+    transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+
+.page-home .home-achievement-footer a:hover {
+    color: #092328;
+    background: #8BBB92;
+    border-color: #8BBB92;
 }
 
 .page-home .home-achievement-footer a span { margin-left: .3rem; }

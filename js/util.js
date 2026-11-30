@@ -38,19 +38,20 @@ export function shuffle(array) {
 }
 
 
-const DIFFICULTY_MAP = [
-    [/^extreme(?:\\s*[+-])?$/i, 'Extreme Demon'],
-    [/^insane(?:\\s*[+-])?$/i, 'Insane Demon'],
-    [/^hard(?:\\s*[+-])?$/i, 'Hard Demon'],
-    [/^medium$/i, 'Medium Demon'],
-    [/^easy$/i, 'Easy Demon'],
-    [/^non[ -]?demon$/i, 'Non-demon'],
-];
+const DIFFICULTY_MAP = {
+    extreme: 'Extreme Demon',
+    insane: 'Insane Demon',
+    hard: 'Hard Demon',
+    medium: 'Medium Demon',
+    easy: 'Easy Demon',
+    'non demon': 'Non-demon',
+};
 
 export function normalizeDifficulty(value) {
     const difficulty = String(value || '').trim();
     if (!difficulty) return '';
-    return DIFFICULTY_MAP.find(([pattern]) => pattern.test(difficulty))?.[1] || difficulty;
+    const key = difficulty.replaceAll('+', '').replaceAll('-', '').trim().toLowerCase();
+    return DIFFICULTY_MAP[key] || difficulty;
 }
 
 export function getDifficultyFaceUrl(value) {

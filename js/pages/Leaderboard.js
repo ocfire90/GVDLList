@@ -293,7 +293,7 @@ export default {
                                             'completion-record': item.percent == null && item.type !== 'verifier' && item.type !== 'first-victor'
                                         }"
                                     >
-                                        <td class="rank"><p>Legacy</p></td>
+                                        <td class="rank legacy-rank"><p>Legacy</p></td>
                                         <td class="level">
                                             <div class="level-name-group">
                                                 <a v-if="item.path" class="type-label-lg" :href="levelUrl(item)">{{ item.percent != null ? item.percent + '% ' : '' }}{{ item.level }}</a>

@@ -52,7 +52,11 @@ export default {
                 const player = (this.listLeaderboards[list.key] || []).find(item =>
                     item.user.toLowerCase() === username
                 );
-                return !!player && player.completed.length > 0;
+                return !!player && (
+                    player.completed.length > 0 ||
+                    player.progressed.length > 0 ||
+                    player.legacy.length > 0
+                );
             });
         },
 
@@ -65,9 +69,12 @@ export default {
                 return { records: 0, completed: 0, progress: 0, firstVictories: 0 };
             }
             const completed = this.entry.completed.filter(item => item.type === 'completion').length;
-            const firstVictories = this.entry.completed.filter(item => item.type === 'first-victor').length;
+            const firstVictories = [
+                ...this.entry.completed,
+                ...this.entry.legacy,
+            ].filter(item => item.type === 'first-victor').length;
             return {
-                records: this.entry.completed.length + this.entry.progressed.length,
+                records: this.entry.completed.length + this.entry.progressed.length + this.entry.legacy.length,
                 completed,
                 progress: this.entry.progressed.length,
                 firstVictories,
@@ -271,7 +278,37 @@ export default {
                             </table>
                         </section>
 
-                        <div v-if="!entry.completed.length && !entry.progressed.length" class="leaderboard-no-records">
+                        <section v-if="entry.legacy.length" class="leaderboard-record-section leaderboard-legacy-section">
+                            <h2>Legacy <span>({{ entry.legacy.length }})</span></h2>
+                            <table class="table records-table">
+                                <tbody>
+                                    <tr
+                                        v-for="(item, index) in entry.legacy"
+                                        :key="'legacy-' + item.rank + '-' + item.type + '-' + index"
+                                        class="record-row"
+                                        :class="{
+                                            'verification-record': item.type === 'verifier',
+                                            'first-victor-record': item.type === 'first-victor',
+                                            'progress-record': item.percent != null,
+                                            'completion-record': item.percent == null && item.type !== 'verifier' && item.type !== 'first-victor'
+                                        }"
+                                    >
+                                        <td class="rank"><p>Legacy</p></td>
+                                        <td class="level">
+                                            <div class="level-name-group">
+                                                <a v-if="item.path" class="type-label-lg" :href="levelUrl(item)">{{ item.percent != null ? item.percent + '% ' : '' }}{{ item.level }}</a>
+                                                <span v-else class="type-label-lg">{{ item.percent != null ? item.percent + '% ' : '' }}{{ item.level }}</span>
+                                                <span v-if="item.type === 'verifier'" class="achievement-label verifier-label">Verifier</span>
+                                                <span v-if="item.type === 'first-victor'" class="achievement-label first-victor-label">First Victor</span>
+                                            </div>
+                                        </td>
+                                        <td class="score"><p>+{{ localize(item.score) }}</p></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </section>
+
+                        <div v-if="!entry.completed.length && !entry.progressed.length && !entry.legacy.length" class="leaderboard-no-records">
                             <p>This player currently has no listed records.</p>
                         </div>
                     </div>

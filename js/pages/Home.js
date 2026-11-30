@@ -70,7 +70,7 @@ export default {
         error: '',
         hardest: null,
         bestPlayer: null,
-        latestVictory: null,
+        latestAchievement: null,
         updates: [],
         mainListCount: 0,
     }),
@@ -157,26 +157,32 @@ export default {
                         </article>
 
                         <article class="home-panel home-victory">
-                            <div class="home-section-heading">
-                                <div><p class="home-kicker">LATEST ACHIEVEMENT</p><h2>Top 10 victory</h2></div>
+                            <div class="home-achievement-heading">
+                                <div>
+                                    <p class="home-kicker">LATEST ACHIEVEMENT</p>
+                                    <h2>{{ latestAchievement?.eyebrow || 'Top 10 activity' }}</h2>
+                                </div>
                                 <span class="home-trophy" aria-hidden="true">✦</span>
                             </div>
-                            <template v-if="latestVictory">
-                                <p class="home-victory-label">{{ latestVictory.is_first_victor ? 'FIRST VICTORY' : 'NEW COMPLETION' }}</p>
-                                <h3>{{ latestVictory.player_name }}</h3>
-                                <p class="home-victory-description">completed <strong>{{ latestVictory.levelName }}</strong></p>
-                                <div class="home-victory-rank">
-                                    <span>MAIN LIST POSITION</span>
-                                    <strong>#{{ latestVictory.position }}</strong>
+                            <template v-if="latestAchievement">
+                                <div class="home-achievement-main">
+                                    <div class="home-achievement-copy">
+                                        <h3>{{ latestAchievement.levelName }}</h3>
+                                        <p>{{ latestAchievement.detail }}</p>
+                                    </div>
+                                    <div class="home-achievement-rank">
+                                        <strong>#{{ latestAchievement.position }}</strong>
+                                        <span>MAIN LIST</span>
+                                    </div>
                                 </div>
-                                <div class="home-victory-footer">
-                                    <time>{{ latestVictory.achieved_at ? 'Achieved ' : 'Record logged ' }}{{ formatDate(latestVictory.achieved_at || latestVictory.created_at) }}</time>
-                                    <router-link :to="{ path: '/list', query: { level: latestVictory.levelPath } }">View level <span>↗</span></router-link>
+                                <div class="home-achievement-footer">
+                                    <time>{{ formatDate(latestAchievement.date) }}</time>
+                                    <router-link :to="{ path: '/list', query: { level: latestAchievement.levelPath } }">View level <span>↗</span></router-link>
                                 </div>
                             </template>
                             <div v-else class="home-empty-state">
-                                <strong>No tracked Top 10 victories yet</strong>
-                                <p>Verified Top 10 completions will be featured here as they enter the records database.</p>
+                                <strong>No recent Top 10 achievements yet</strong>
+                                <p>Top 10 completions, verifications, and new entries will appear here.</p>
                             </div>
                         </article>
                     </section>
@@ -234,7 +240,7 @@ export default {
 
             const { data: changedLevels, error: changesError } = await supabase
                 .from('levels')
-                .select('id, name, main_list_change')
+                .select('id, name, verifier, main_list_change')
                 .not('main_list_change', 'is', null);
 
             if (changesError) throw changesError;
@@ -252,7 +258,10 @@ export default {
                 .map(([level], index) => level ? { id: level.databaseId, position: index + 1, name: level.name, path: level.path } : null)
                 .filter(Boolean);
 
+            const topTenById = new Map(topTen.filter(level => level.id).map(level => [level.id, level]));
+            const achievementCandidates = [];
             const levelIds = topTen.map(level => level.id).filter(Boolean);
+
             if (levelIds.length) {
                 const { data: records, error: recordsError } = await supabase
                     .from('player_records')
@@ -266,17 +275,48 @@ export default {
                 if (recordsError) throw recordsError;
                 if (records?.length) {
                     const record = records[0];
-                    const level = topTen.find(item => item.id === record.level_id);
+                    const level = topTenById.get(record.level_id);
                     if (level) {
-                        this.latestVictory = {
-                            ...record,
+                        achievementCandidates.push({
+                            eyebrow: 'Top 10 completion',
+                            detail: 'Completed by ' + record.player_name + (record.is_first_victor ? ' · First victory' : ''),
                             levelName: level.name,
                             levelPath: level.path,
                             position: level.position,
-                        };
+                            date: record.achieved_at || record.created_at,
+                        });
                     }
                 }
             }
+
+            const topTenEvents = primaryListUpdates(changedLevels || []).filter(item => {
+                const change = item.main_list_change;
+                if (!change) return false;
+                const enteredByAddition = change.action === 'added' && Number(change.new_position) <= 10;
+                const movedIntoTopTen = change.action === 'moved'
+                    && Number(change.old_position) > 10
+                    && Number(change.new_position) <= 10;
+                return enteredByAddition || movedIntoTopTen;
+            });
+
+            for (const item of topTenEvents) {
+                const level = topTenById.get(item.id);
+                if (!level) continue;
+
+                const change = item.main_list_change;
+                const isVerification = change.action === 'added' && !!item.verifier;
+                achievementCandidates.push({
+                    eyebrow: isVerification ? 'Top 10 verification' : 'New Top 10 entry',
+                    detail: isVerification ? 'Verified by ' + item.verifier : 'Entered the Top 10',
+                    levelName: level.name,
+                    levelPath: level.path,
+                    position: level.position,
+                    date: change.changed_at,
+                });
+            }
+
+            achievementCandidates.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+            this.latestAchievement = achievementCandidates[0] || null;
         } catch (error) {
             console.error('Failed to load GVDL homepage:', error);
             this.error = 'Some homepage information could not be loaded. Please refresh to try again.';

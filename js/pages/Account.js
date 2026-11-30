@@ -2886,7 +2886,14 @@ export default {
                                                         <input v-model="levelEditorDraft.password" />
                                                     </label>
                                                     <label>Difficulty
-                                                        <input v-model="levelEditorDraft.difficulty" />
+                                                        <select v-model="levelEditorDraft.difficulty">
+                                                            <option value="Extreme Demon">Extreme Demon</option>
+                                                            <option value="Insane Demon">Insane Demon</option>
+                                                            <option value="Hard Demon">Hard Demon</option>
+                                                            <option value="Medium Demon">Medium Demon</option>
+                                                            <option value="Easy Demon">Easy Demon</option>
+                                                            <option value="Non-demon">Non-demon</option>
+                                                        </select>
                                                     </label>
                                                     <label>Enjoyment
                                                         <input v-model="levelEditorDraft.enjoyment" />

@@ -55,6 +55,7 @@ export default {
         adminListEntries: [],
         levelEditorOpen: false,
         levelEditorSaving: false,
+        levelDeleting: false,
         levelEditorRecordsLoading: false,
         levelEditorError: '',
         levelEditorMessage: '',
@@ -543,7 +544,7 @@ export default {
         },
 
         closeLevelEditor() {
-            if (this.levelEditorSaving) return;
+            if (this.levelEditorSaving || this.levelDeleting) return;
             this.levelEditorOpen = false;
             this.levelEditorDraft = null;
             this.levelEditorRecords = [];
@@ -684,8 +685,11 @@ export default {
         },
 
         async deleteLevel(level) {
-            if (!this.isAdmin || !level?.id) return;
+            if (!this.isAdmin || !level?.id || this.levelDeleting || this.levelEditorSaving) return;
             if (!window.confirm(`Delete "${level.name}" and all of its records and list placements? This cannot be undone.`)) return;
+
+            this.levelDeleting = true;
+            this.levelEditorError = '';
 
             try {
                 const { error } = await supabase.rpc('admin_delete_level', {
@@ -693,12 +697,26 @@ export default {
                 });
                 if (error) throw error;
 
+                // Confirm the database row is actually gone before refreshing the UI.
+                const { data: remainingLevel, error: verifyError } = await supabase
+                    .from('levels')
+                    .select('id')
+                    .eq('id', level.id)
+                    .maybeSingle();
+
+                if (verifyError) throw verifyError;
+                if (remainingLevel) {
+                    throw new Error('The database did not confirm that this level was deleted. Refresh and try again.');
+                }
+
                 await this.loadAdminData();
                 this.closeLevelEditor();
-                this.showImportMessage(`${level.name} was deleted.`, 'success');
+                this.showImportMessage(`${level.name} was deleted and the affected lists were refreshed.`, 'success');
             } catch (error) {
                 console.error('Level deletion failed:', error);
                 this.levelEditorError = error.message || 'Could not delete this level.';
+            } finally {
+                this.levelDeleting = false;
             }
         },
 
@@ -2934,9 +2952,9 @@ export default {
                                                         v-if="levelEditorDraft.id"
                                                         type="button"
                                                         class="admin-refresh-button"
-                                                        :disabled="levelEditorSaving"
+                                                        :disabled="levelEditorSaving || levelDeleting"
                                                         @click="deleteLevel(adminLevels.find(item => item.id === levelEditorDraft.id))"
-                                                    >Delete Level</button>
+                                                    >{{ levelDeleting ? 'Deleting...' : 'Delete Level' }}</button>
                                                     <div style="display:flex; gap:10px; margin-left:auto;">
                                                         <button type="button" class="admin-refresh-button" :disabled="levelEditorSaving" @click="closeLevelEditor">Cancel</button>
                                                         <button type="submit" class="account-submit" :disabled="levelEditorSaving">

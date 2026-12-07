@@ -115,6 +115,7 @@ export default {
                 { type: 'id', label: 'ID' },
                 { type: 'video', label: 'Video submission' },
                 { type: 'publisher', label: 'Creator' },
+                { type: 'minimum-percent', label: 'Minimum percent' },
             ];
 
             return fields.map(item => ({
@@ -370,6 +371,7 @@ export default {
                 id: 'game_id',
                 video: 'verification_url',
                 publisher: 'author',
+                'minimum-percent': 'percent_to_qualify',
             })[this.bulkUpdateType] || 'difficulty';
         },
 
@@ -386,11 +388,13 @@ export default {
                 id: 'game_id',
                 video: 'verification_url',
                 publisher: 'author',
+                'minimum-percent': 'percent_to_qualify',
             };
             const value = level?.[fields[type]];
             if (value === null || value === undefined) return true;
 
             const normalized = String(value).trim().toLowerCase();
+            if (type === 'minimum-percent') return normalized === '' || normalized === 'unknown';
             return normalized === '' || normalized === '0' || normalized === 'unknown';
         },
 
@@ -399,6 +403,7 @@ export default {
             if (value === null || value === undefined) return true;
 
              const normalized = String(value).trim().toLowerCase();
+            if (this.bulkUpdateType === 'minimum-percent') return normalized === '' || normalized === 'unknown';
             return normalized === '' || normalized === '0' || normalized === 'unknown';
         },
 
@@ -413,7 +418,7 @@ export default {
         },
 
         setBulkUpdateType(type) {
-            const allowed = ['difficulty', 'enjoyment', 'id', 'video', 'publisher'];
+            const allowed = ['difficulty', 'enjoyment', 'id', 'video', 'publisher', 'minimum-percent'];
             if (!allowed.includes(type)) return;
             this.bulkUpdateType = type;
             this.bulkUpdateDrafts = {};
@@ -444,6 +449,12 @@ export default {
                     let value = String(this.bulkUpdateDrafts[level.id] ?? '').trim();
                     if (this.bulkUpdateType === 'difficulty') {
                         value = normalizeDifficulty(value);
+                    } else if (this.bulkUpdateType === 'minimum-percent') {
+                        value = value === '' ? null : Number(value);
+                        if (value !== null && (!Number.isFinite(value) || value < 0 || value > 100)) {
+                            failures.push(level.name + ': minimum percent must be between 0 and 100.');
+                            continue;
+                        }
                     }
                     const { error } = await supabase
                         .from('levels')
@@ -2672,7 +2683,7 @@ export default {
                                         <div v-else-if="adminLevels.length" class="admin-missing-data-notice is-complete" role="status">
                                             <div>
                                                 <h2>All Level Data Complete</h2>
-                                                <p>All five Bulk Update data types have values for every level.</p>
+                                                <p>All six Bulk Update data types have values for every level.</p>
                                             </div>
                                         </div>
 
@@ -2959,6 +2970,7 @@ export default {
                                                 <option value="id">ID</option>
                                                 <option value="video">Video submission</option>
                                                 <option value="publisher">Creator</option>
+                                                <option value="minimum-percent">Minimum percent</option>
                                             </select>
                                             <span>{{ adminLevels.length }} levels</span>
                                             <label class="admin-bulk-sort">
@@ -3003,8 +3015,11 @@ export default {
                                                     v-else
                                                     :value="bulkUpdateValue(level)"
                                                     @input="bulkUpdateDrafts[level.id] = $event.target.value"
-                                                    :type="bulkUpdateType === 'video' ? 'url' : 'text'"
-                                                    :placeholder="bulkUpdateType === 'video' ? 'No video submission' : 'Missing'"
+                                                    :type="bulkUpdateType === 'video' ? 'url' : (bulkUpdateType === 'minimum-percent' ? 'number' : 'text')"
+                                                    :min="bulkUpdateType === 'minimum-percent' ? 0 : null"
+                                                    :max="bulkUpdateType === 'minimum-percent' ? 100 : null"
+                                                    :step="bulkUpdateType === 'minimum-percent' ? 1 : null"
+                                                    :placeholder="bulkUpdateType === 'video' ? 'No video submission' : (bulkUpdateType === 'minimum-percent' ? 'Enter percent (0–100)' : 'Missing')"
                                                     :disabled="bulkUpdateSaving"
                                                 />
                                             </div>

@@ -1506,3 +1506,10 @@ main.page-list {
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+/* Align the non-difficulty stats text with the difficulty column. */
+.page-list .level-container .level .stats li:nth-child(1),
+.page-list .level-container .level .stats li:nth-child(2),
+.page-list .level-container .level .stats li:nth-child(4) {
+    transform: translateY(-2px);
+}

@@ -147,7 +147,7 @@ export default {
         },
         isActive() {
             return (
-                this.progression.length > 0 &&
+                this.levels.length > 0 &&
                 !this.givenUp &&
                 !this.hasCompleted
             );

@@ -41,7 +41,7 @@ export default {
                 .filter(Boolean);
 
             if (!this.draft.name.trim() || !creators.length || !this.draft.verifier.trim()) {
-                this.errorMessage = 'Enter a level name, at least one creator, and the verifier.';
+                this.errorMessage = 'Enter a level name, a publisher, and the verifier.';
                 return;
             }
 
@@ -137,9 +137,9 @@ export default {
                         </label>
 
                         <label class="submit-record-field">
-                            <span>Creator(s)</span>
-                            <input v-model="draft.creators" required placeholder="Separate multiple creators with commas" />
-                            <small>Enter every creator credited for the level.</small>
+                            <span>Publisher(s)</span>
+                            <input v-model="draft.creators" required placeholder="Separate multiple publishers with commas" />
+                            <small>Enter the publisher or publishers credited for the level.</small>
                         </label>
 
                         <label class="submit-record-field">
@@ -198,7 +198,7 @@ export default {
                         <ul>
                             <li>A verifier is mandatory. They must have completed the level at 100% to prove it is possible.</li>
                             <li>The verifier is not the first victor. First-victor status is earned separately by the first player to beat the level after publication.</li>
-                            <li>Provide accurate creator credits and the correct level information.</li>
+                            <li>Provide accurate publisher details and the correct level information.</li>
                             <li>Enjoyment and placement are recommendations only. The GVDL team decides the final rating and rank.</li>
                             <li>Submitting a proposal does not automatically add it to the list.</li>
                         </ul>

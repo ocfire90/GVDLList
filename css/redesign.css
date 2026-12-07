@@ -434,7 +434,8 @@ main.page-roulette {
     max-width: 100%;
 }
 .page-roulette .levels .level {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: 260px minmax(0, 1fr);
+    column-gap: 20px;
     overflow: hidden;
 }
 .page-roulette .levels .level .video,
@@ -445,12 +446,27 @@ main.page-roulette {
 }
 .page-roulette .levels .level .video {
     display: block;
-    width: 320px;
+    width: 260px;
     min-width: 0;
     max-width: 100%;
     justify-self: start;
     aspect-ratio: 16 / 9;
     overflow: hidden;
+}
+@media (max-width: 900px) {
+    .page-roulette .levels .level {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 12px;
+    }
+
+    .page-roulette .levels .level .video {
+        width: 100%;
+        max-width: 260px;
+    }
+
+    .page-roulette .levels .level .actions {
+        grid-column: 1;
+    }
 }
 .page-roulette .levels .level .video img {
     display: block;

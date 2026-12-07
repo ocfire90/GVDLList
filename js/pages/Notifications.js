@@ -47,8 +47,7 @@ export default {
                 .from('notifications')
                 .select('id, recipient_id, category, event_type, title, message, actor_id, level_id, submission_id, link_path, metadata, created_at, read_at')
                 .eq('recipient_id', this.store.user.id)
-                .order('created_at', { ascending: false })
-                .limit(150);
+                .order('created_at', { ascending: false });
 
             if (error) {
                 console.error('Failed to load notifications:', error);

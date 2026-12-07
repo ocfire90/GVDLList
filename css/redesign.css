@@ -445,7 +445,8 @@ main.page-roulette {
 }
 .page-roulette .levels .level .video {
     display: block;
-    width: 100%;
+    width: min(100%, 560px);
+    max-width: 560px;
     min-width: 0;
     aspect-ratio: 16 / 9;
     overflow: hidden;

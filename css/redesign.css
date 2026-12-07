@@ -1278,3 +1278,85 @@ main.page-account {
         padding-left: 18px;
     }
 }
+
+
+/* Main List: remove the obsolete right information rail and give level details
+   the room it needs. The stats strip becomes a single intentional information panel. */
+main.page-list {
+    grid-template-columns: minmax(250px, .78fr) minmax(0, 2.2fr);
+    gap: clamp(22px, 3vw, 44px);
+}
+.page-list > .list-container,
+.page-list > .level-container {
+    min-width: 0;
+}
+.page-list > .level-container {
+    padding-inline: clamp(8px, 1.2vw, 18px);
+}
+.page-list .level-container .level {
+    width: 100%;
+    max-width: none;
+    gap: 22px;
+}
+.page-list .level-container .level .stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 0;
+    width: 100%;
+    margin: -2px 0 0;
+    padding: 18px 0;
+    border: 1px solid rgba(139, 187, 146, .18);
+    border-radius: 5px;
+    background: linear-gradient(135deg, rgba(18, 84, 79, .42), rgba(13, 48, 50, .72));
+    text-align: left;
+}
+.page-list .level-container .level .stats li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 7px;
+    min-width: 0;
+    padding: 2px clamp(12px, 1.5vw, 22px);
+}
+.page-list .level-container .level .stats li + li {
+    border-left: 1px solid rgba(139, 187, 146, .16);
+}
+.page-list .level-container .level .stats li .type-title-sm {
+    color: #8BBB92;
+    font-size: 10px;
+    line-height: 1.35;
+    font-weight: 850;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+.page-list .level-container .level .stats li p {
+    color: #F0F5F1;
+    font-size: clamp(15px, 1.35vw, 19px);
+    line-height: 1.3;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+@media (max-width: 900px) {
+    main.page-list {
+        display: block;
+        padding: 0 16px;
+    }
+    .page-list > .level-container {
+        padding: 18px 0 26px;
+    }
+}
+@media (max-width: 600px) {
+    .page-list .level-container .level .stats {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 4px 0;
+    }
+    .page-list .level-container .level .stats li {
+        padding: 13px 16px;
+    }
+    .page-list .level-container .level .stats li + li {
+        border-top: 1px solid rgba(139, 187, 146, .16);
+        border-left: 0;
+    }
+}

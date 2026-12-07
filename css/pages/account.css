@@ -2821,3 +2821,48 @@
     line-height: 1.3;
     font-weight: 600;
 }
+
+
+/* BULK UPDATE 100% DATA-POINT OVERRIDE */
+.admin-bulk-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.admin-bulk-input-wrap > input {
+    min-width: 0;
+    flex: 1 1 110px;
+}
+
+.admin-bulk-override-button {
+    flex: 0 0 auto;
+    padding: 8px 10px;
+    border: 1px solid rgba(220, 151, 75, 0.38);
+    border-radius: 6px;
+    background: rgba(220, 151, 75, 0.08);
+    color: #e6b06e;
+    font: inherit;
+    font-size: 10px;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+.admin-bulk-override-button.is-enabled {
+    border-color: rgba(139, 187, 146, 0.4);
+    background: rgba(139, 187, 146, 0.1);
+    color: #8bbb92;
+}
+
+.admin-bulk-override-button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+@media (max-width: 700px) {
+    .admin-bulk-input-wrap {
+        align-items: stretch;
+        flex-direction: column;
+    }
+}

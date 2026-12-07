@@ -1401,3 +1401,58 @@ main.page-list {
         align-items: flex-start;
     }
 }
+
+
+/* Four balanced columns: points, ID, difficulty and enjoyment. */
+.page-list .level-container .level .stats {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+}
+.page-list .level-container .level .stats li.stats-rating {
+    align-items: flex-start;
+    justify-content: center;
+}
+.page-list .level-container .level .stats li.stats-rating .level-rating-pill {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 6px;
+    min-height: 54px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+.page-list .level-container .level .stats li.stats-rating .level-rating-pill strong {
+    color: #8BBB92;
+    font-size: 10px;
+    line-height: 1.35;
+    font-weight: 850;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+.page-list .level-container .level .stats li.stats-rating .level-rating-pill > span {
+    color: #F0F5F1;
+    font-size: clamp(15px, 1.2vw, 18px);
+    line-height: 1.3;
+    font-weight: 750;
+}
+.page-list .level-container .level .stats li.stats-rating .difficulty-value {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.page-list .level-container .level .stats li.stats-rating .difficulty-value img {
+    width: 17px;
+    height: 17px;
+    object-fit: contain;
+}
+@media (max-width: 900px) {
+    .page-list .level-container .level .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 600px) {
+    .page-list .level-container .level .stats {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

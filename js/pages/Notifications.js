@@ -152,7 +152,13 @@ export default {
 
                 <div v-if="error" class="notifications-error" role="alert">{{ error }}</div>
 
-                <div v-if="loading" class="notifications-empty">
+                <div v-if="!store.user" class="notifications-empty">
+                    <h2>Sign in to view notifications</h2>
+                    <p>Your personal GVDL updates will appear here once you’re logged in.</p>
+                    <router-link class="account-submit" to="/account">Go to Login</router-link>
+                </div>
+
+                <div v-else-if="loading" class="notifications-empty">
                     <p>Loading notifications...</p>
                 </div>
 

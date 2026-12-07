@@ -24,6 +24,11 @@ export default {
         listErrors: {},
         search: '',
         profile: null,
+        playerIdentity: null,
+        isFollowing: false,
+        followBusy: false,
+        followError: '',
+        followerCount: 0,
         profileLoading: false,
         profileError: '',
         profileRequest: 0,
@@ -182,6 +187,21 @@ export default {
                                         <span class="player-role">{{ profile?.role || 'Player' }}</span>
                                     </div>
                                     <p class="player-joined">Member since {{ registrationDate }}</p>
+                                    <div class="player-social-row">
+                                        <button
+                                            v-if="playerIdentity?.id && store.user && store.user.id !== playerIdentity.account_id"
+                                            type="button"
+                                            class="player-follow-button"
+                                            :class="{ following: isFollowing }"
+                                            :disabled="followBusy"
+                                            @click="toggleLeaderboardFollow"
+                                        >{{ followBusy ? 'Please wait...' : (isFollowing ? 'Following' : 'Follow') }}</button>
+                                        <span v-else-if="playerIdentity?.id && !store.user" class="player-follow-signin">Sign in to follow</span>
+                                        <span v-if="playerIdentity?.id" class="player-follow-counts">
+                                            <span><strong>{{ followerCount }}</strong> Followers</span>
+                                        </span>
+                                    </div>
+                                    <span v-if="followError" class="player-follow-error" role="alert">{{ followError }}</span>
                                 </div>
 
                                 <div class="player-profile-bio">
@@ -394,6 +414,10 @@ export default {
             const request = ++this.profileRequest;
             const username = this.selectedUser;
             this.profile = null;
+            this.playerIdentity = null;
+            this.isFollowing = false;
+            this.followerCount = 0;
+            this.followError = '';
             this.profileError = '';
 
             if (!username) return;
@@ -402,11 +426,15 @@ export default {
             try {
                 const { data: identity, error: identityError } = await supabase
                     .from('leaderboard_players')
-                    .select('account_id')
+                    .select('id, account_id')
                     .eq('username', username)
                     .maybeSingle();
 
                 if (identityError) throw identityError;
+
+                if (request !== this.profileRequest) return;
+                this.playerIdentity = identity || null;
+                await this.loadLeaderboardFollowData();
 
                 let query = supabase
                     .from('profiles')
@@ -429,6 +457,59 @@ export default {
                 }
             } finally {
                 if (request === this.profileRequest) this.profileLoading = false;
+            }
+        },
+
+        async loadLeaderboardFollowData() {
+            const identityId = this.playerIdentity?.id;
+            if (!identityId) return;
+            const { count, error } = await supabase
+                .from('player_follows')
+                .select('id', { count: 'exact', head: true })
+                .eq('followed_player_id', identityId);
+            if (error) console.error('Could not load leaderboard follower count:', error);
+            this.followerCount = count || 0;
+
+            const userId = this.store.user?.id;
+            if (userId && userId !== this.playerIdentity.account_id) {
+                const { data, error: followError } = await supabase
+                    .from('player_follows')
+                    .select('id')
+                    .eq('follower_id', userId)
+                    .eq('followed_player_id', identityId)
+                    .maybeSingle();
+                if (followError) console.error('Could not check leaderboard follow status:', followError);
+                this.isFollowing = !!data;
+            } else {
+                this.isFollowing = false;
+            }
+        },
+
+        async toggleLeaderboardFollow() {
+            const identityId = this.playerIdentity?.id;
+            const userId = this.store.user?.id;
+            if (!identityId || !userId || userId === this.playerIdentity.account_id || this.followBusy) return;
+
+            this.followBusy = true;
+            this.followError = '';
+            const wasFollowing = this.isFollowing;
+            try {
+                const result = wasFollowing
+                    ? await supabase.from('player_follows').delete()
+                        .eq('follower_id', userId)
+                        .eq('followed_player_id', identityId)
+                    : await supabase.from('player_follows').insert({
+                        follower_id: userId,
+                        followed_player_id: identityId,
+                    });
+                if (result.error) throw result.error;
+                this.isFollowing = !wasFollowing;
+                this.followerCount = Math.max(0, this.followerCount + (wasFollowing ? -1 : 1));
+            } catch (error) {
+                console.error('Could not update leaderboard follow relationship:', error);
+                this.followError = `Could not ${wasFollowing ? 'unfollow' : 'follow'} this player: ${error?.message || 'Unknown database error'}`;
+            } finally {
+                this.followBusy = false;
             }
         },
 

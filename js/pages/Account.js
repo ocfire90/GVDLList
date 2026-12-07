@@ -2613,15 +2613,20 @@ export default {
                                             <span>{{ adminStats.rejected }} rejected</span>
                                         </div>
 
-                                        <div class="submission-filters admin-review-filters" role="group" aria-label="Filter record submissions by status">
-                                            <button type="button" :class="{ active: adminSubmissionFilter === 'all' }" @click="adminSubmissionFilter = 'all'">All</button>
-                                            <button type="button" :class="{ active: adminSubmissionFilter === 'pending' }" @click="adminSubmissionFilter = 'pending'">Pending</button>
-                                            <button type="button" :class="{ active: adminSubmissionFilter === 'approved' }" @click="adminSubmissionFilter = 'approved'">Accepted</button>
-                                            <button type="button" :class="{ active: adminSubmissionFilter === 'rejected' }" @click="adminSubmissionFilter = 'rejected'">Denied</button>
-                                        </div>
-                                        <div class="submission-filters admin-review-filters" role="group" aria-label="Sort record submissions">
-                                            <button type="button" :class="{ active: adminSubmissionSort === 'newest' }" @click="adminSubmissionSort = 'newest'">Most recently interacted</button>
-                                            <button type="button" :class="{ active: adminSubmissionSort === 'oldest' }" @click="adminSubmissionSort = 'oldest'">Least recently interacted</button>
+                                        <div class="admin-review-toolbar">
+                                            <div class="submission-filters admin-review-filters" role="group" aria-label="Filter record submissions by status">
+                                                <button type="button" :class="{ active: adminSubmissionFilter === 'all' }" @click="adminSubmissionFilter = 'all'">All</button>
+                                                <button type="button" :class="{ active: adminSubmissionFilter === 'pending' }" @click="adminSubmissionFilter = 'pending'">Pending</button>
+                                                <button type="button" :class="{ active: adminSubmissionFilter === 'approved' }" @click="adminSubmissionFilter = 'approved'">Accepted</button>
+                                                <button type="button" :class="{ active: adminSubmissionFilter === 'rejected' }" @click="adminSubmissionFilter = 'rejected'">Denied</button>
+                                            </div>
+                                            <label class="admin-review-sort">
+                                                <span>Sort by</span>
+                                                <select v-model="adminSubmissionSort" aria-label="Sort record submissions">
+                                                    <option value="newest">Most recently interacted</option>
+                                                    <option value="oldest">Least recently interacted</option>
+                                                </select>
+                                            </label>
                                         </div>
 
                                         <div v-if="filteredAdminSubmissions.length" class="admin-table-list">
@@ -2697,15 +2702,20 @@ export default {
                                         </div>
 
                                         <div v-if="adminError" class="admin-error" role="alert">{{ adminError }}</div>
-                                        <div class="submission-filters admin-review-filters" role="group" aria-label="Filter level proposals by status">
-                                            <button type="button" :class="{ active: adminLevelSubmissionFilter === 'all' }" @click="adminLevelSubmissionFilter = 'all'">All</button>
-                                            <button type="button" :class="{ active: adminLevelSubmissionFilter === 'pending' }" @click="adminLevelSubmissionFilter = 'pending'">Pending</button>
-                                            <button type="button" :class="{ active: adminLevelSubmissionFilter === 'approved' }" @click="adminLevelSubmissionFilter = 'approved'">Accepted</button>
-                                            <button type="button" :class="{ active: adminLevelSubmissionFilter === 'rejected' }" @click="adminLevelSubmissionFilter = 'rejected'">Denied</button>
-                                        </div>
-                                        <div class="submission-filters admin-review-filters" role="group" aria-label="Sort level proposals">
-                                            <button type="button" :class="{ active: adminLevelSubmissionSort === 'newest' }" @click="adminLevelSubmissionSort = 'newest'">Most recently interacted</button>
-                                            <button type="button" :class="{ active: adminLevelSubmissionSort === 'oldest' }" @click="adminLevelSubmissionSort = 'oldest'">Least recently interacted</button>
+                                        <div class="admin-review-toolbar">
+                                            <div class="submission-filters admin-review-filters" role="group" aria-label="Filter level proposals by status">
+                                                <button type="button" :class="{ active: adminLevelSubmissionFilter === 'all' }" @click="adminLevelSubmissionFilter = 'all'">All</button>
+                                                <button type="button" :class="{ active: adminLevelSubmissionFilter === 'pending' }" @click="adminLevelSubmissionFilter = 'pending'">Pending</button>
+                                                <button type="button" :class="{ active: adminLevelSubmissionFilter === 'approved' }" @click="adminLevelSubmissionFilter = 'approved'">Accepted</button>
+                                                <button type="button" :class="{ active: adminLevelSubmissionFilter === 'rejected' }" @click="adminLevelSubmissionFilter = 'rejected'">Denied</button>
+                                            </div>
+                                            <label class="admin-review-sort">
+                                                <span>Sort by</span>
+                                                <select v-model="adminLevelSubmissionSort" aria-label="Sort level proposals">
+                                                    <option value="newest">Most recently interacted</option>
+                                                    <option value="oldest">Least recently interacted</option>
+                                                </select>
+                                            </label>
                                         </div>
 
                                         <div v-if="filteredAdminLevelSubmissions.length" class="admin-table-list">

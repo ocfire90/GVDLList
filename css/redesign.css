@@ -1512,3 +1512,83 @@ main.page-list {
     position: relative;
     top: 4px;
 }
+
+
+/* Admin bulk update */
+.admin-bulk-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 18px 0;
+}
+.admin-bulk-toolbar label {
+    color: #8BBB92;
+    font-weight: 700;
+}
+.admin-bulk-toolbar select {
+    min-width: 190px;
+    padding: 10px 12px;
+    border: 1px solid rgba(139, 187, 146, .28);
+    border-radius: 8px;
+    background: #092328;
+    color: #f2f7f2;
+    font: inherit;
+}
+.admin-bulk-toolbar > span {
+    color: #8BBB92;
+    font-size: .9rem;
+}
+.admin-bulk-toolbar .admin-import-button {
+    margin-left: auto;
+}
+.admin-bulk-list {
+    display: grid;
+    gap: 7px;
+}
+.admin-bulk-row {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) minmax(220px, 1.2fr);
+    align-items: center;
+    gap: 16px;
+    padding: 11px 14px;
+    border: 1px solid rgba(139, 187, 146, .16);
+    border-radius: 8px;
+    background: rgba(18, 84, 79, .22);
+}
+.admin-bulk-row strong {
+    min-width: 0;
+    color: #f2f7f2;
+    overflow-wrap: anywhere;
+}
+.admin-bulk-row input {
+    width: 100%;
+    min-width: 0;
+    padding: 9px 11px;
+    border: 1px solid rgba(139, 187, 146, .25);
+    border-radius: 7px;
+    background: #092328;
+    color: #f2f7f2;
+    font: inherit;
+}
+.admin-bulk-row.is-missing {
+    border-color: rgba(220, 78, 78, .65);
+    background: rgba(150, 35, 35, .12);
+}
+.admin-bulk-row.is-missing input {
+    border-color: rgba(220, 78, 78, .65);
+}
+@media (max-width: 640px) {
+    .admin-bulk-toolbar {
+        align-items: stretch;
+    }
+    .admin-bulk-toolbar select,
+    .admin-bulk-toolbar .admin-import-button {
+        width: 100%;
+        margin-left: 0;
+    }
+    .admin-bulk-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+}

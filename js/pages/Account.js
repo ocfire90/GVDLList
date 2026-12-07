@@ -11,6 +11,8 @@ export default {
         activeAdminTab: 'overview',
         bulkUpdateType: 'difficulty',
         bulkUpdateSort: 'default',
+        bulkUpdateSearch: '',
+        bulkUpdatePercentView: 'top75',
         bulkUpdateDrafts: {},
         bulkUpdate100Overrides: {},
         bulkUpdateSaving: false,
@@ -140,7 +142,15 @@ export default {
         },
 
         sortedBulkUpdateLevels() {
-            const levels = [...this.adminLevels];
+            let levels = [...this.adminLevels];
+            if (this.bulkUpdateType === 'minimum-percent') {
+                levels = levels.filter(level => {
+                    const position = this.getMainListPosition(level);
+                    const isTop75 = position !== null && Number(position) >= 1 && Number(position) <= 75;
+                    return this.bulkUpdatePercentView === 'top75' ? isTop75 : !isTop75;
+                });
+            }
+            if (this.bulkUpdateType === 'minimum-percent' && this.bulkUpdatePercentView === 'other') return levels;
             if (this.bulkUpdateSort !== 'missing-first') return levels;
 
             const fixedDrafts = new Set(
@@ -447,8 +457,18 @@ export default {
             const allowed = ['difficulty', 'enjoyment', 'id', 'video', 'publisher', 'minimum-percent'];
             if (!allowed.includes(type)) return;
             this.bulkUpdateType = type;
+            this.bulkUpdatePercentView = 'top75';
+            this.bulkUpdateSearch = '';
             this.bulkUpdateDrafts = {};
             this.bulkUpdate100Overrides = {};
+            this.bulkUpdateMessage = '';
+            this.bulkUpdateError = '';
+        },
+
+        setBulkUpdatePercentView(view) {
+            if (!['top75', 'other'].includes(view)) return;
+            this.bulkUpdatePercentView = view;
+            if (view === 'other') this.bulkUpdateSort = 'default';
             this.bulkUpdateMessage = '';
             this.bulkUpdateError = '';
         },
@@ -3003,8 +3023,12 @@ export default {
                                                 <option value="publisher">Creator</option>
                                                 <option value="minimum-percent">Minimum percent</option>
                                             </select>
-                                            <span>{{ adminLevels.length }} levels</span>
-                                            <label class="admin-bulk-sort">
+                                            <span>{{ bulkUpdateType === 'minimum-percent' ? (bulkUpdatePercentView === 'top75' ? 'Top 75' : 'Other levels') : adminLevels.length + ' levels' }}</span>
+                                            <label class="admin-bulk-search">
+                                                <span>Search</span>
+                                                <input v-model.trim="bulkUpdateSearch" type="search" placeholder="Find a level..." aria-label="Search bulk update levels" />
+                                            </label>
+                                            <label v-if="bulkUpdateType !== 'minimum-percent' || bulkUpdatePercentView === 'top75'" class="admin-bulk-sort">
                                                 <span>Sort</span>
                                                 <select v-model="bulkUpdateSort" aria-label="Sort bulk update levels">
                                                     <option value="default">Default order</option>
@@ -3015,13 +3039,17 @@ export default {
                                                 {{ bulkUpdateSaving ? 'Saving...' : 'Save Changes' }}
                                             </button>
                                         </div>
+                                        <div v-if="bulkUpdateType === 'minimum-percent'" class="admin-bulk-percent-tabs" role="group" aria-label="Choose which levels to update">
+                                            <button type="button" :class="{ active: bulkUpdatePercentView === 'top75' }" @click="setBulkUpdatePercentView('top75')">Top 75</button>
+                                            <button type="button" :class="{ active: bulkUpdatePercentView === 'other' }" @click="setBulkUpdatePercentView('other')">Other Levels</button>
+                                        </div>
 
                                         <p v-if="bulkUpdateMessage" class="admin-import-message success">{{ bulkUpdateMessage }}</p>
                                         <p v-if="bulkUpdateError" class="admin-error">{{ bulkUpdateError }}</p>
 
                                         <div v-if="adminLevels.length" class="admin-bulk-list">
                                             <div
-                                                v-for="level in sortedBulkUpdateLevels"
+                                                v-for="level in sortedBulkUpdateLevels.filter(level => !bulkUpdateSearch || (level.name || '').toLowerCase().includes(bulkUpdateSearch.toLowerCase()))"
                                                 :key="level.id"
                                                 class="admin-bulk-row"
                                                 :class="{

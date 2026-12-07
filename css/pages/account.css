@@ -2866,3 +2866,57 @@
         flex-direction: column;
     }
 }
+
+
+/* BULK UPDATE SEARCH AND TOP-75 PERCENTAGE VIEWS */
+.admin-bulk-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-secondary, #a0a5b0);
+    font-size: 10px;
+    white-space: nowrap;
+}
+.admin-bulk-search input {
+    width: min(220px, 24vw);
+    min-width: 130px;
+    min-height: 34px;
+    padding: 7px 10px;
+    border: 1px solid var(--border, #30343d);
+    border-radius: 6px;
+    background: var(--background-primary, #101217);
+    color: var(--text-primary, inherit);
+    font: inherit;
+    font-size: 11px;
+}
+.admin-bulk-percent-tabs {
+    display: flex;
+    gap: 8px;
+    margin: 0 0 14px;
+}
+.admin-bulk-percent-tabs button {
+    padding: 8px 13px;
+    border: 1px solid var(--border, #30343d);
+    border-radius: 6px;
+    background: var(--background-primary, #101217);
+    color: var(--text-secondary, #a0a5b0);
+    font: inherit;
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+}
+.admin-bulk-percent-tabs button.active {
+    border-color: rgba(139, 187, 146, 0.45);
+    background: rgba(139, 187, 146, 0.1);
+    color: #8bbb92;
+}
+@media (max-width: 650px) {
+    .admin-bulk-search {
+        width: 100%;
+        justify-content: space-between;
+    }
+    .admin-bulk-search input {
+        width: auto;
+        flex: 1;
+    }
+}

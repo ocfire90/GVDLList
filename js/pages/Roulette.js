@@ -64,7 +64,7 @@ export default {
                             <form class="actions" v-if="!givenUp">
                                 <input type="number" v-model="percentage" :placeholder="placeholder" :min="currentPercentage + 1" max=100>
                                 <Btn @click.native.prevent="onDone">Done</Btn>
-                                <Btn @click.native.prevent="onGiveUp" style="background-color: #e91e63;">Give Up</Btn>
+                                <Btn @click.native.prevent="onGiveUp" style="background-color: #e91e63;">End Run</Btn>
                             </form>
                         </div>
                         <!-- Results -->
@@ -184,6 +184,7 @@ export default {
                 id: lvl.id,
                 name: lvl.name,
                 video: lvl.verification,
+                author: lvl.author || '',
             }));
             const list = [];
             if (this.useMainList) list.push(...fullListMapped.slice(0, 75));
@@ -197,6 +198,7 @@ export default {
             this.givenUp = false;
             this.progression = [];
             this.percentage = undefined;
+            this.save();
 
             this.loading = false;
         },

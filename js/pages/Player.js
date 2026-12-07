@@ -140,7 +140,7 @@ export default {
                                     <span v-else-if="identity.id && !store.user" class="player-follow-signin">Sign in to follow</span>
                                     <div class="player-follow-counts">
                                         <button type="button" @click="openFollowList('followers')"><strong>{{ followerCount }}</strong><span>Followers</span></button>
-                                        <button type="button" @click="openFollowList('following')"><strong>{{ followingCount }}</strong><span>Following</span></button>
+                                        <button v-if="identity.account_id" type="button" @click="openFollowList('following')"><strong>{{ followingCount }}</strong><span>Following</span></button>
                                     </div>
                                 </div>
                                 <span v-if="followError" class="player-follow-error" role="alert">{{ followError }}</span>

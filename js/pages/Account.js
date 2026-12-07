@@ -12,6 +12,7 @@ export default {
         bulkUpdateType: 'difficulty',
         bulkUpdateSort: 'default',
         bulkUpdateDrafts: {},
+        bulkUpdate100Overrides: {},
         bulkUpdateSaving: false,
         bulkUpdateMessage: '',
         bulkUpdateError: '',
@@ -407,6 +408,13 @@ export default {
             return normalized === '' || normalized === '0' || normalized === 'unknown';
         },
 
+        toggleBulkUpdate100Override(level) {
+            this.bulkUpdate100Overrides = {
+                ...this.bulkUpdate100Overrides,
+                [level.id]: !this.bulkUpdate100Overrides[level.id],
+            };
+        },
+
         isBulkUpdateDirty(level) {
             if (!Object.prototype.hasOwnProperty.call(this.bulkUpdateDrafts, level.id)) return false;
             const field = this.bulkUpdateField();
@@ -422,6 +430,7 @@ export default {
             if (!allowed.includes(type)) return;
             this.bulkUpdateType = type;
             this.bulkUpdateDrafts = {};
+            this.bulkUpdate100Overrides = {};
             this.bulkUpdateMessage = '';
             this.bulkUpdateError = '';
         },
@@ -455,6 +464,10 @@ export default {
                             failures.push(level.name + ': minimum percent must be between 0 and 100.');
                             continue;
                         }
+                        if (value === 100 && !this.bulkUpdate100Overrides[level.id]) {
+                            failures.push(level.name + ': 100% requires the incorrect data point override.');
+                            continue;
+                        }
                     }
                     const { error } = await supabase
                         .from('levels')
@@ -469,6 +482,7 @@ export default {
                 } else {
                     this.bulkUpdateMessage = changes.length + ' level' + (changes.length === 1 ? '' : 's') + ' updated successfully.';
                     this.bulkUpdateDrafts = {};
+                    this.bulkUpdate100Overrides = {};
                 }
             } catch (error) {
                 this.bulkUpdateError = error.message || 'Bulk update failed.';
@@ -3011,17 +3025,26 @@ export default {
                                                     placeholder="Missing"
                                                     :disabled="bulkUpdateSaving"
                                                 />
-                                                <input
-                                                    v-else
-                                                    :value="bulkUpdateValue(level)"
-                                                    @input="bulkUpdateDrafts[level.id] = $event.target.value"
-                                                    :type="bulkUpdateType === 'video' ? 'url' : (bulkUpdateType === 'minimum-percent' ? 'number' : 'text')"
-                                                    :min="bulkUpdateType === 'minimum-percent' ? 0 : null"
-                                                    :max="bulkUpdateType === 'minimum-percent' ? 100 : null"
-                                                    :step="bulkUpdateType === 'minimum-percent' ? 1 : null"
-                                                    :placeholder="bulkUpdateType === 'video' ? 'No video submission' : (bulkUpdateType === 'minimum-percent' ? 'Enter percent (0–100)' : 'Missing')"
-                                                    :disabled="bulkUpdateSaving"
-                                                />
+                                                <div v-else class="admin-bulk-input-wrap">
+                                                    <input
+                                                        :value="bulkUpdateValue(level)"
+                                                        @input="bulkUpdateDrafts[level.id] = $event.target.value; if (Number($event.target.value) !== 100) bulkUpdate100Overrides[level.id] = false"
+                                                        :type="bulkUpdateType === 'video' ? 'url' : (bulkUpdateType === 'minimum-percent' ? 'number' : 'text')"
+                                                        :min="bulkUpdateType === 'minimum-percent' ? 0 : null"
+                                                        :max="bulkUpdateType === 'minimum-percent' ? 100 : null"
+                                                        :step="bulkUpdateType === 'minimum-percent' ? 1 : null"
+                                                        :placeholder="bulkUpdateType === 'video' ? 'No video submission' : (bulkUpdateType === 'minimum-percent' ? 'Enter percent (0–100)' : 'Missing')"
+                                                        :disabled="bulkUpdateSaving"
+                                                    />
+                                                    <button
+                                                        v-if="bulkUpdateType === 'minimum-percent' && Number(bulkUpdateValue(level)) === 100"
+                                                        type="button"
+                                                        class="admin-bulk-override-button"
+                                                        :class="{ 'is-enabled': bulkUpdate100Overrides[level.id] }"
+                                                        :disabled="bulkUpdateSaving"
+                                                        @click="toggleBulkUpdate100Override(level)"
+                                                    >{{ bulkUpdate100Overrides[level.id] ? '100% override enabled' : 'Override incorrect data point' }}</button>
+                                                </div>
                                             </div>
                                             <datalist id="bulk-difficulty-options">
                                                 <option value="Extreme Demon"></option>

@@ -2800,3 +2800,24 @@
         padding: 14px;
     }
 }
+
+
+/* BULK UPDATE LEVEL CREATOR LABEL */
+.admin-bulk-level-heading {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+}
+
+.admin-bulk-level-heading strong {
+    line-height: 1.3;
+}
+
+.admin-bulk-creator {
+    color: var(--text-secondary, #a0a5b0);
+    font-size: 10px;
+    line-height: 1.3;
+    font-weight: 600;
+}

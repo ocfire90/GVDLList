@@ -429,7 +429,7 @@ export default {
         },
 
         async unfollowPlayer(player) {
-            if (!this.store.user || !player?.accountId) return;
+            if (!this.store.user || !player?.playerId) return;
             const { error } = await supabase
                 .from('player_follows')
                 .delete()
@@ -2715,7 +2715,7 @@ export default {
                                     <router-link class="account-submit" to="/leaderboard">Explore the Leaderboard</router-link>
                                 </div>
                                 <div v-else class="following-player-list">
-                                    <article v-for="player in followingPlayers" :key="player.accountId" class="following-player-row">
+                                    <article v-for="player in followingPlayers" :key="player.playerId" class="following-player-row">
                                         <router-link class="following-player-identity" :to="player.route">
                                             <span class="following-player-avatar"><img v-if="player.avatarUrl" :src="player.avatarUrl" alt="" /><span v-else>{{ player.username.charAt(0).toUpperCase() }}</span></span>
                                             <span><strong>{{ player.username }}</strong><small>{{ player.leaderboardUsername ? 'GVDL player' : 'Account profile' }}</small></span>

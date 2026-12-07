@@ -340,6 +340,16 @@ export default {
             return value === null || String(value).trim() === '';
         },
 
+        isBulkUpdateDirty(level) {
+            if (!Object.prototype.hasOwnProperty.call(this.bulkUpdateDrafts, level.id)) return false;
+            const field = this.bulkUpdateField();
+            return String(this.bulkUpdateDrafts[level.id] ?? '').trim() !== String(level[field] ?? '').trim();
+        },
+
+        isBulkUpdateSaved(level) {
+            return !this.isBulkUpdateMissing(level) && !this.isBulkUpdateDirty(level);
+        },
+
         setBulkUpdateType(type) {
             const allowed = ['difficulty', 'enjoyment', 'id', 'video', 'publisher'];
             if (!allowed.includes(type)) return;
@@ -2874,7 +2884,11 @@ export default {
                                                 v-for="level in adminLevels"
                                                 :key="level.id"
                                                 class="admin-bulk-row"
-                                                :class="{ 'is-missing': isBulkUpdateMissing(level) }"
+                                                :class="{
+                                                    'is-missing': isBulkUpdateMissing(level),
+                                                    'is-dirty': !isBulkUpdateMissing(level) && isBulkUpdateDirty(level),
+                                                    'is-saved': isBulkUpdateSaved(level)
+                                                }"
                                             >
                                                 <strong>{{ level.name || 'Unnamed level' }}</strong>
                                                 <input

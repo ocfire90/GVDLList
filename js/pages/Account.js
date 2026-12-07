@@ -458,7 +458,7 @@ export default {
                     }
                     const { error } = await supabase
                         .from('levels')
-                        .update({ [field]: value || null })
+                        .update({ [field]: value === '' || value === null ? null : value })
                         .eq('id', level.id);
                     if (error) failures.push(level.name + ': ' + error.message);
                     else level[field] = value || null;

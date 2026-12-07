@@ -99,7 +99,7 @@ main.page-home {
 /* Main list: three purposeful columns with independent scrolling. */
 main.page-list {
     display: grid;
-    grid-template-columns: minmax(245px, .78fr) minmax(0, 1.7fr) minmax(210px, .7fr);
+    grid-template-columns: minmax(245px, .78fr) minmax(0, 2.2fr);
     grid-template-rows: minmax(0, 1fr);
     align-items: stretch;
     gap: var(--gvdL-section-gap);
@@ -112,9 +112,8 @@ main.page-list {
     overflow: hidden;
 }
 
-.page-list > .list-container,
-.page-list > .level-container,
-.page-list > .meta-container {
+ .page-list > .list-container,
+.page-list > .level-container {
     min-width: 0;
     min-height: 0;
     max-width: none;
@@ -150,10 +149,6 @@ main.page-list {
     gap: 8px;
 }
 
-.page-list > .meta-container {
-    padding-left: 18px;
-    border-left: 1px solid var(--gvdL-border);
-}
 
 .page-list .meta {
     gap: 24px;
@@ -345,9 +340,6 @@ main.page-submit-level {
         gap: 18px;
     }
 
-    .page-list > .meta-container {
-        display: none;
-    }
 
     main.page-roulette {
         grid-template-columns: minmax(220px, .72fr) minmax(0, 1.6fr);

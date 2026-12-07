@@ -1578,6 +1578,21 @@ main.page-list {
 .admin-bulk-row.is-missing input {
     border-color: rgba(220, 78, 78, .65);
 }
+.admin-bulk-row.is-dirty {
+    border-color: rgba(235, 183, 74, .78);
+    background: rgba(190, 133, 28, .16);
+}
+.admin-bulk-row.is-dirty input {
+    border-color: rgba(235, 183, 74, .78);
+    background: rgba(60, 43, 15, .32);
+}
+.admin-bulk-row.is-saved {
+    border-color: rgba(91, 177, 119, .68);
+    background: rgba(42, 131, 95, .18);
+}
+.admin-bulk-row.is-saved input {
+    border-color: rgba(91, 177, 119, .58);
+}
 @media (max-width: 640px) {
     .admin-bulk-toolbar {
         align-items: stretch;

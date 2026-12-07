@@ -2606,13 +2606,6 @@ export default {
                                         <div v-if="adminError" class="admin-error" role="alert">{{ adminError }}</div>
                                         <p v-if="adminActionMessage" class="admin-import-message" :class="adminActionMessageType">{{ adminActionMessage }}</p>
 
-                                        <div class="admin-filter-summary">
-                                            <span>{{ adminSubmissions.length }} total</span>
-                                            <span>{{ adminStats.pending }} pending</span>
-                                            <span>{{ adminStats.approved }} approved</span>
-                                            <span>{{ adminStats.rejected }} rejected</span>
-                                        </div>
-
                                         <div class="admin-review-toolbar">
                                             <div class="submission-filters admin-review-filters" role="group" aria-label="Filter record submissions by status">
                                                 <button type="button" :class="{ active: adminSubmissionFilter === 'all' }" @click="adminSubmissionFilter = 'all'">All</button>

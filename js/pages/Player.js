@@ -10,10 +10,18 @@ const PROFILE_LISTS = [
 
 export default {
     data: () => ({
+        store,
         loading: true,
         error: '',
         identity: null,
         profile: null,
+        isFollowing: false,
+        followBusy: false,
+        followerCount: 0,
+        followingCount: 0,
+        followListType: '',
+        followList: [],
+        followListLoading: false,
         entry: null,
         rank: null,
         selectedList: ['main', 'created', 'challenge', 'platformer'].includes(store.activeList) ? store.activeList : 'main',
@@ -119,6 +127,21 @@ export default {
                                     <span class="player-role">{{ profile?.role || 'Player' }}</span>
                                 </div>
                                 <p class="player-joined">Member since {{ registrationDate }}</p>
+                                <div class="player-social-row">
+                                    <button
+                                        v-if="identity.account_id && store.user && store.user.id !== identity.account_id"
+                                        type="button"
+                                        class="player-follow-button"
+                                        :class="{ following: isFollowing }"
+                                        :disabled="followBusy"
+                                        @click="toggleFollow"
+                                    >{{ followBusy ? 'Please wait...' : (isFollowing ? 'Following' : 'Follow') }}</button>
+                                    <span v-else-if="identity.account_id && !store.user" class="player-follow-signin">Sign in to follow</span>
+                                    <div class="player-follow-counts">
+                                        <button type="button" @click="openFollowList('followers')"><strong>{{ followerCount }}</strong><span>Followers</span></button>
+                                        <button type="button" @click="openFollowList('following')"><strong>{{ followingCount }}</strong><span>Following</span></button>
+                                    </div>
+                                </div>
                             </div>
 
                             <div class="player-profile-bio">
@@ -167,12 +190,127 @@ export default {
                             </div>
                         </div>
                     </div>
+
+                    <div v-if="followListType" class="follow-list-backdrop" @click.self="followListType = ''">
+                        <section class="follow-list-dialog" role="dialog" aria-modal="true" :aria-label="followListType === 'followers' ? 'Followers' : 'Following'">
+                            <div class="follow-list-heading">
+                                <h3>{{ followListType === 'followers' ? 'Followers' : 'Following' }}</h3>
+                                <button type="button" aria-label="Close" @click="followListType = ''">×</button>
+                            </div>
+                            <p v-if="followListLoading" class="follow-list-empty">Loading players...</p>
+                            <p v-else-if="!followList.length" class="follow-list-empty">No players to show yet.</p>
+                            <div v-else class="follow-list-items">
+                                <router-link v-for="person in followList" :key="person.id" :to="person.route" class="follow-list-person" @click="followListType = ''">
+                                    <span class="follow-list-avatar"><img v-if="person.avatarUrl" :src="person.avatarUrl" alt="" /><span v-else>{{ person.username.charAt(0).toUpperCase() }}</span></span>
+                                    <strong>{{ person.username }}</strong>
+                                    <span class="follow-list-arrow">›</span>
+                                </router-link>
+                            </div>
+                        </section>
+                    </div>
                 </template>
             </div>
         </main>
     `,
 
+    watch: {
+        'store.user'() {
+            if (this.identity?.account_id) this.loadFollowData();
+        },
+    },
+
     methods: {
+        async loadFollowData() {
+            const accountId = this.identity?.account_id;
+            if (!accountId) {
+                this.isFollowing = false;
+                this.followerCount = 0;
+                this.followingCount = 0;
+                return;
+            }
+            const [followers, following] = await Promise.all([
+                supabase.from('player_follows').select('id', { count: 'exact', head: true }).eq('followed_id', accountId),
+                supabase.from('player_follows').select('id', { count: 'exact', head: true }).eq('follower_id', accountId),
+            ]);
+            if (followers.error) console.error('Could not load follower count:', followers.error);
+            if (following.error) console.error('Could not load following count:', following.error);
+            this.followerCount = followers.count || 0;
+            this.followingCount = following.count || 0;
+
+            if (store.user && store.user.id !== accountId) {
+                const { data, error } = await supabase
+                    .from('player_follows')
+                    .select('id')
+                    .eq('follower_id', store.user.id)
+                    .eq('followed_id', accountId)
+                    .maybeSingle();
+                if (error) console.error('Could not check follow status:', error);
+                this.isFollowing = !!data;
+            } else {
+                this.isFollowing = false;
+            }
+        },
+
+        async toggleFollow() {
+            const accountId = this.identity?.account_id;
+            if (!accountId || !store.user || store.user.id === accountId || this.followBusy) return;
+            this.followBusy = true;
+            const result = this.isFollowing
+                ? await supabase.from('player_follows').delete().eq('follower_id', store.user.id).eq('followed_id', accountId)
+                : await supabase.from('player_follows').insert({ follower_id: store.user.id, followed_id: accountId });
+            if (result.error) {
+                console.error('Could not update follow relationship:', result.error);
+                this.error = 'The follow action could not be completed. Please try again.';
+            } else {
+                await this.loadFollowData();
+            }
+            this.followBusy = false;
+        },
+
+        async openFollowList(type) {
+            const accountId = this.identity?.account_id;
+            if (!accountId) return;
+            this.followListType = type;
+            this.followListLoading = true;
+            this.followList = [];
+            const isFollowers = type === 'followers';
+            const relation = isFollowers
+                ? 'profiles!player_follows_follower_id_fkey(id, username, avatar_url)'
+                : 'profiles!player_follows_followed_id_fkey(id, username, avatar_url)';
+            const idField = isFollowers ? 'follower_id' : 'followed_id';
+            const filterField = isFollowers ? 'followed_id' : 'follower_id';
+            const { data, error } = await supabase
+                .from('player_follows')
+                .select(idField + ', created_at, ' + relation)
+                .eq(filterField, accountId)
+                .order('created_at', { ascending: false });
+            if (error) {
+                console.error('Could not load follow list:', error);
+                this.followListLoading = false;
+                return;
+            }
+            const rows = data || [];
+            const ids = rows.map(row => row[idField]).filter(Boolean);
+            let identities = [];
+            if (ids.length) {
+                const result = await supabase.from('leaderboard_players').select('account_id, username').in('account_id', ids);
+                if (result.error) console.error('Could not load follow-list identities:', result.error);
+                identities = result.data || [];
+            }
+            const identityByAccount = new Map(identities.map(item => [item.account_id, item.username]));
+            this.followList = rows.map(row => {
+                const profile = row.profiles || {};
+                const leaderboardUsername = identityByAccount.get(row[idField]);
+                return {
+                    id: row[idField],
+                    username: profile.username || leaderboardUsername || 'Player',
+                    avatarUrl: profile.avatar_url || '',
+                    route: leaderboardUsername ? '/player/' + encodeURIComponent(leaderboardUsername) : '/leaderboard',
+                };
+            });
+            this.followListLoading = false;
+        },
+
         async changeProfileList() {
             store.setActiveList(this.selectedList);
             const results = await Promise.all(PROFILE_LISTS.map(async list => {
@@ -263,7 +401,7 @@ export default {
             if (profileError) console.error('Could not load the player account profile:', profileError);
             this.profile = profile || null;
 
-            await this.loadPlayerStats(this.selectedList);
+            await Promise.all([this.loadPlayerStats(this.selectedList), this.loadFollowData()]);
         } catch (error) {
             console.error('Could not load player profile:', error);
             this.error = 'The player profile could not be loaded. Please try again.';

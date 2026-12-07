@@ -2650,3 +2650,25 @@
         flex: 1 1 100%;
     }
 }
+
+
+@media (max-width: 700px) {
+    .admin-review-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .admin-review-toolbar .submission-filters {
+        width: 100%;
+    }
+
+    .admin-review-sort {
+        justify-content: space-between;
+        margin-left: 0;
+    }
+
+    .admin-review-sort select {
+        flex: 1;
+        max-width: none;
+    }
+}

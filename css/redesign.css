@@ -445,28 +445,16 @@ main.page-roulette {
 }
 .page-roulette .levels .level .video {
     display: block;
-    width: 560px !important;
-    min-width: 560px;
-    max-width: 560px !important;
-    flex: 0 0 560px;
+    width: 320px;
+    min-width: 0;
+    max-width: 100%;
     justify-self: start;
     aspect-ratio: 16 / 9;
     overflow: hidden;
 }
-
-/* On narrow screens, use the available content width instead of overflowing. */
-@media (max-width: 900px) {
-    .page-roulette .levels .level .video {
-        width: 100% !important;
-        min-width: 0;
-        max-width: 100% !important;
-        flex: 0 1 auto;
-    }
-}
 .page-roulette .levels .level .video img {
     display: block;
     width: 100%;
-    max-width: 100%;
     height: 100%;
     object-fit: cover;
 }

@@ -1507,9 +1507,10 @@ main.page-list {
     }
 }
 
-/* Align the non-difficulty stats text with the difficulty column. */
-.page-list .level-container .level .stats li:nth-child(1),
-.page-list .level-container .level .stats li:nth-child(2),
-.page-list .level-container .level .stats li:nth-child(4) {
-    transform: translateY(-2px);
+/* Raise the Points, ID and Enjoyment text to align with Difficulty. */
+.page-list .level-container .level .stats li:nth-child(1) > *,
+.page-list .level-container .level .stats li:nth-child(2) > *,
+.page-list .level-container .level .stats li:nth-child(4) > * {
+    position: relative;
+    top: -4px;
 }

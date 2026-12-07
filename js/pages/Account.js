@@ -370,7 +370,7 @@ export default {
 
                 supabase
                     .from('levels')
-                    .select('id, legacy_path, name, author, creators, verifier, game_id, verification_url, percent_to_qualify, password, first_victor_name, spreadsheet_rank, difficulty, enjoyment, points_reward, created_at')
+                    .select('id, legacy_path, name, author, creators, verifier, game_id, verification_url, percent_to_qualify, first_victor_name, spreadsheet_rank, difficulty, enjoyment, points_reward, created_at')
                     .order('spreadsheet_rank', { ascending: true, nullsFirst: false }),
 
                 supabase
@@ -484,7 +484,6 @@ export default {
                 verification_url: '',
                 showcase_url: '',
                 percent_to_qualify: 100,
-                password: '',
                 difficulty: '',
                 enjoyment: '',
                 points_reward: 0,
@@ -514,7 +513,6 @@ export default {
                 draft.verification_url = level.verification_url || '';
                 draft.showcase_url = level.showcase_url || '';
                 draft.percent_to_qualify = Number(level.percent_to_qualify ?? 100);
-                draft.password = level.password || '';
                 draft.difficulty = normalizeDifficulty(level.difficulty);
                 draft.enjoyment = level.enjoyment || '';
                 draft.points_reward = Number(level.points_reward ?? 0);
@@ -684,7 +682,7 @@ export default {
                         p_verification_url: String(draft.verification_url || '').trim() || null,
                         p_showcase_url: String(draft.showcase_url || '').trim() || null,
                         p_percent_to_qualify: Number(draft.percent_to_qualify || 100),
-                        p_password: String(draft.password || '').trim() || null,
+                        p_password: null,
                         p_first_victor_name: firstVictor?.player_name || null,
                         p_difficulty: String(draft.difficulty || '').trim() || null,
                         p_enjoyment: String(draft.enjoyment || '').trim() || null,
@@ -936,7 +934,6 @@ export default {
                         verification_url: level.verification || null,
                         showcase_url: level.showcase || null,
                         percent_to_qualify: percentToQualify,
-                        password: level.password || null,
                         first_victor_name: level.firstVictor || null,
 
                         // The position in _list.json is the canonical rank.
@@ -2938,9 +2935,6 @@ export default {
                                                     </label>
                                                     <label>Percent to Qualify
                                                         <input v-model.number="levelEditorDraft.percent_to_qualify" type="number" min="0.01" max="100" step="0.01" required />
-                                                    </label>
-                                                    <label>Password
-                                                        <input v-model="levelEditorDraft.password" />
                                                     </label>
                                                     <label>Difficulty
                                                         <select v-model="levelEditorDraft.difficulty">

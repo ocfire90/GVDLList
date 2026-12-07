@@ -67,17 +67,13 @@ export default {
                             <div class="type-title-sm">ID</div>
                             <p>{{ level.id }}</p>
                         </li>
-                        <li v-if="level.difficulty" class="stats-rating">
-                            <span class="level-rating-pill difficulty">
-                                <strong>Difficulty</strong>
-                                <span class="difficulty-value"><img v-if="difficultyFace" :src="difficultyFace" alt="Demon difficulty icon" />{{ normalizeDifficulty(level.difficulty) }}</span>
-                            </span>
+                        <li v-if="level.difficulty">
+                            <div class="type-title-sm">Difficulty</div>
+                            <p class="stats-difficulty-value"><img v-if="difficultyFace" :src="difficultyFace" alt="Demon difficulty icon" />{{ normalizeDifficulty(level.difficulty) }}</p>
                         </li>
-                        <li v-if="level.enjoyment" class="stats-rating">
-                            <span class="level-rating-pill enjoyment">
-                                <strong>Enjoyment</strong>
-                                <span>{{ level.enjoyment }}</span>
-                            </span>
+                        <li v-if="level.enjoyment">
+                            <div class="type-title-sm">Enjoyment</div>
+                            <p>{{ level.enjoyment }}</p>
                         </li>
                     </ul>
 

@@ -40,6 +40,9 @@ export default {
         submissions: [],
         levelSubmissions: [],
         submissionsLoading: false,
+        followingPlayers: [],
+        followingLoading: false,
+        followingError: '',
         submissionFilter: 'all',
         submissionView: 'records',
 
@@ -376,6 +379,66 @@ export default {
             if (section === 'admin') {
                 this.loadAdminData();
             }
+            if (section === 'following') {
+                this.loadFollowingPlayers();
+            }
+        },
+
+        async loadFollowingPlayers() {
+            if (!this.store.user) return;
+            this.followingLoading = true;
+            this.followingError = '';
+            const { data, error } = await supabase
+                .from('player_follows')
+                .select('followed_id, created_at, profiles!player_follows_followed_id_fkey(id, username, avatar_url)')
+                .eq('follower_id', this.store.user.id)
+                .order('created_at', { ascending: false });
+            if (error) {
+                console.error('Failed to load followed players:', error);
+                this.followingError = 'Your following list could not be loaded.';
+                this.followingPlayers = [];
+                this.followingLoading = false;
+                return;
+            }
+            const rows = data || [];
+            const ids = rows.map(row => row.followed_id).filter(Boolean);
+            let identities = [];
+            if (ids.length) {
+                const result = await supabase
+                    .from('leaderboard_players')
+                    .select('account_id, username')
+                    .in('account_id', ids);
+                if (result.error) console.error('Failed to load followed leaderboard identities:', result.error);
+                identities = result.data || [];
+            }
+            const identityByAccount = new Map(identities.map(item => [item.account_id, item.username]));
+            this.followingPlayers = rows.map(row => {
+                const profile = row.profiles || {};
+                const leaderboardUsername = identityByAccount.get(row.followed_id);
+                return {
+                    accountId: row.followed_id,
+                    username: profile.username || leaderboardUsername || 'Player',
+                    avatarUrl: profile.avatar_url || '',
+                    leaderboardUsername,
+                    route: leaderboardUsername ? '/player/' + encodeURIComponent(leaderboardUsername) : '/leaderboard',
+                };
+            });
+            this.followingLoading = false;
+        },
+
+        async unfollowPlayer(player) {
+            if (!this.store.user || !player?.accountId) return;
+            const { error } = await supabase
+                .from('player_follows')
+                .delete()
+                .eq('follower_id', this.store.user.id)
+                .eq('followed_id', player.accountId);
+            if (error) {
+                console.error('Failed to unfollow player:', error);
+                this.followingError = 'That player could not be unfollowed. Please try again.';
+                return;
+            }
+            await this.loadFollowingPlayers();
         },
 
         setAdminTab(tab) {
@@ -2187,6 +2250,26 @@ export default {
                                 </button>
 
                                 <button
+                                    type="button"
+                                    :class="{ active: activeSection === 'following' }"
+                                    @click="setSection('following')"
+                                >
+                                    <span class="account-nav-icon">
+                                        <svg viewBox="0 0 24 24">
+                                            <circle cx="9" cy="8" r="3"></circle>
+                                            <circle cx="17" cy="9" r="2.3"></circle>
+                                            <path d="M3.5 20c.4-3.5 2.3-5.3 5.5-5.3s5.1 1.8 5.5 5.3"></path>
+                                            <path d="M15 14.5c3.2-.3 5.1 1.4 5.5 4.5"></path>
+                                        </svg>
+                                    </span>
+                                    <span class="account-nav-text">
+                                        <strong>Following</strong>
+                                        <small>Players you follow</small>
+                                    </span>
+                                    <span v-if="followingPlayers.length" class="following-nav-count">{{ followingPlayers.length }}</span>
+                                </button>
+
+                                <button
                                     v-if="isAdmin"
                                     type="button"
                                     class="account-admin-nav"
@@ -2611,6 +2694,33 @@ export default {
                                     </div>
                                 </template>
 
+                            </template>
+
+                            <!-- FOLLOWING -->
+                            <template v-else-if="activeSection === 'following'">
+                                <div class="content-heading">
+                                    <div>
+                                        <h1>Following</h1>
+                                        <p>Keep up with the players whose progress you want to see.</p>
+                                    </div>
+                                    <button class="following-refresh-button" type="button" :disabled="followingLoading" @click="loadFollowingPlayers">{{ followingLoading ? 'Refreshing...' : 'Refresh' }}</button>
+                                </div>
+                                <div v-if="followingError" class="following-error" role="alert">{{ followingError }}</div>
+                                <div v-if="followingLoading" class="empty-state"><p>Loading followed players...</p></div>
+                                <div v-else-if="!followingPlayers.length" class="empty-state">
+                                    <h2>You aren’t following anyone yet</h2>
+                                    <p>Visit a player’s profile and follow them to see their new PBs, completions and verifications.</p>
+                                    <router-link class="account-submit" to="/leaderboard">Explore the Leaderboard</router-link>
+                                </div>
+                                <div v-else class="following-player-list">
+                                    <article v-for="player in followingPlayers" :key="player.accountId" class="following-player-row">
+                                        <router-link class="following-player-identity" :to="player.route">
+                                            <span class="following-player-avatar"><img v-if="player.avatarUrl" :src="player.avatarUrl" alt="" /><span v-else>{{ player.username.charAt(0).toUpperCase() }}</span></span>
+                                            <span><strong>{{ player.username }}</strong><small>{{ player.leaderboardUsername ? 'GVDL player' : 'Account profile' }}</small></span>
+                                        </router-link>
+                                        <button type="button" class="following-unfollow-button" @click="unfollowPlayer(player)">Unfollow</button>
+                                    </article>
+                                </div>
                             </template>
 
                             <!-- ADMIN PANEL -->

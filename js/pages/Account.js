@@ -114,7 +114,8 @@ export default {
                 { type: 'enjoyment', label: 'Enjoyment' },
                 { type: 'id', label: 'ID' },
                 { type: 'video', label: 'Video submission' },
-                { type: 'publisher', label: 'Publisher' },
+                { type: 'publisher', label: 'Creator' },
+                { type: 'creators', label: 'Creators' },
             ];
 
             return fields.map(item => ({
@@ -131,7 +132,11 @@ export default {
             const levels = [...this.adminLevels];
             if (this.bulkUpdateSort !== 'missing-first') return levels;
 
-            return levels
+            const fixedDrafts = new Set(
+                levels.filter(level => this.isBulkUpdateDirty(level)).map(level => level.id)
+            );
+            const sortable = levels
+                .filter(level => !fixedDrafts.has(level.id))
                 .map((level, index) => ({ level, index }))
                 .sort((a, b) => {
                     const missingDifference =
@@ -140,6 +145,11 @@ export default {
                     return missingDifference || a.index - b.index;
                 })
                 .map(item => item.level);
+
+            let nextSortableIndex = 0;
+            return levels.map(level => (
+                fixedDrafts.has(level.id) ? level : sortable[nextSortableIndex++]
+            ));
         },
 
         adminStats() {
@@ -361,13 +371,17 @@ export default {
                 id: 'game_id',
                 video: 'verification_url',
                 publisher: 'author',
+                creators: 'creators',
             })[this.bulkUpdateType] || 'difficulty';
         },
 
         bulkUpdateValue(level) {
             const field = this.bulkUpdateField();
             const draft = this.bulkUpdateDrafts[level.id];
-            return draft !== undefined ? draft : (level[field] ?? '');
+            const value = draft !== undefined ? draft : (level[field] ?? '');
+            return this.bulkUpdateType === 'creators'
+                ? (Array.isArray(value) ? value.join(', ') : String(value || ''))
+                : value;
         },
 
         isBulkUpdateFieldMissing(level, type) {
@@ -377,8 +391,15 @@ export default {
                 id: 'game_id',
                 video: 'verification_url',
                 publisher: 'author',
+                creators: 'creators',
             };
             const value = level?.[fields[type]];
+            if (type === 'creators') {
+                return !Array.isArray(value) || value.every(creator =>
+                    !String(creator ?? '').trim() ||
+                    ['0', 'unknown'].includes(String(creator).trim().toLowerCase())
+                );
+            }
             if (value === null || value === undefined) return true;
 
             const normalized = String(value).trim().toLowerCase();
@@ -389,6 +410,12 @@ export default {
             const value = this.bulkUpdateValue(level);
             if (value === null || value === undefined) return true;
 
+            if (this.bulkUpdateType === 'creators') {
+                return !String(value).split(',').some(creator => {
+                    const clean = creator.trim().toLowerCase();
+                    return clean && clean !== '0' && clean !== 'unknown';
+                });
+            }
             const normalized = String(value).trim().toLowerCase();
             return normalized === '' || normalized === '0' || normalized === 'unknown';
         },
@@ -396,6 +423,12 @@ export default {
         isBulkUpdateDirty(level) {
             if (!Object.prototype.hasOwnProperty.call(this.bulkUpdateDrafts, level.id)) return false;
             const field = this.bulkUpdateField();
+            if (this.bulkUpdateType === 'creators') {
+                const draft = String(this.bulkUpdateDrafts[level.id] ?? '')
+                    .split(',').map(value => value.trim()).filter(Boolean);
+                const original = Array.isArray(level[field]) ? level[field] : [];
+                return JSON.stringify(draft) !== JSON.stringify(original);
+            }
             return String(this.bulkUpdateDrafts[level.id] ?? '').trim() !== String(level[field] ?? '').trim();
         },
 
@@ -404,7 +437,7 @@ export default {
         },
 
         setBulkUpdateType(type) {
-            const allowed = ['difficulty', 'enjoyment', 'id', 'video', 'publisher'];
+            const allowed = ['difficulty', 'enjoyment', 'id', 'video', 'publisher', 'creators'];
             if (!allowed.includes(type)) return;
             this.bulkUpdateType = type;
             this.bulkUpdateDrafts = {};
@@ -417,7 +450,7 @@ export default {
             const field = this.bulkUpdateField();
             const changes = this.adminLevels
                 .filter(level => Object.prototype.hasOwnProperty.call(this.bulkUpdateDrafts, level.id))
-                .filter(level => String(this.bulkUpdateDrafts[level.id] ?? '').trim() !== String(level[field] ?? '').trim());
+                .filter(level => this.isBulkUpdateDirty(level));
 
             if (!changes.length) {
                 this.bulkUpdateMessage = 'There are no changes to save.';
@@ -432,16 +465,24 @@ export default {
 
             try {
                 for (const level of changes) {
-                    let value = String(this.bulkUpdateDrafts[level.id] ?? '').trim();
-                    if (this.bulkUpdateType === 'difficulty') {
-                        value = normalizeDifficulty(value);
+                    let value;
+                    if (this.bulkUpdateType === 'creators') {
+                        value = String(this.bulkUpdateDrafts[level.id] ?? '')
+                            .split(',')
+                            .map(creator => creator.trim())
+                            .filter(Boolean);
+                    } else {
+                        value = String(this.bulkUpdateDrafts[level.id] ?? '').trim();
+                        if (this.bulkUpdateType === 'difficulty') {
+                            value = normalizeDifficulty(value);
+                        }
                     }
                     const { error } = await supabase
                         .from('levels')
-                        .update({ [field]: value || null })
+                        .update({ [field]: this.bulkUpdateType === 'creators' ? value : (value || null) })
                         .eq('id', level.id);
                     if (error) failures.push(level.name + ': ' + error.message);
-                    else level[field] = value || null;
+                    else level[field] = this.bulkUpdateType === 'creators' ? value : (value || null);
                 }
 
                 if (failures.length) {
@@ -2949,7 +2990,8 @@ export default {
                                                 <option value="enjoyment">Enjoyment</option>
                                                 <option value="id">ID</option>
                                                 <option value="video">Video submission</option>
-                                                <option value="publisher">Creator</option>
+                                                <option value="publisher">Creator (Publisher)</option>
+                                                <option value="creators">Creators</option>
                                             </select>
                                             <span>{{ adminLevels.length }} levels</span>
                                             <label class="admin-bulk-sort">
@@ -2992,7 +3034,7 @@ export default {
                                                     :value="bulkUpdateValue(level)"
                                                     @input="bulkUpdateDrafts[level.id] = $event.target.value"
                                                     :type="bulkUpdateType === 'video' ? 'url' : 'text'"
-                                                    :placeholder="bulkUpdateType === 'video' ? 'No video submission' : 'Missing'"
+                                                    :placeholder="bulkUpdateType === 'video' ? 'No video submission' : (bulkUpdateType === 'creators' ? 'Creator: missing' : 'Missing')"
                                                     :disabled="bulkUpdateSaving"
                                                 />
                                             </div>

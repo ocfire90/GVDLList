@@ -119,7 +119,6 @@ async function formatDatabaseLevel(databaseLevel, rank, databaseRecords = null) 
                     ? 100
                     : String(databaseLevel.percent_to_qualify),
 
-            password: databaseLevel.password || '',
             records,
 
             firstVictor: databaseLevel.first_victor_name || '',
@@ -165,7 +164,6 @@ async function fetchDatabaseList(listKey) {
                     verification_url,
                     showcase_url,
                     percent_to_qualify,
-                    password,
                     first_victor_name,
                     spreadsheet_rank,
                     difficulty,

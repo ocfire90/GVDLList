@@ -10,6 +10,7 @@ export default {
         activeSection: 'profile',
         activeAdminTab: 'overview',
         bulkUpdateType: 'difficulty',
+        bulkUpdateSort: 'default',
         bulkUpdateDrafts: {},
         bulkUpdateSaving: false,
         bulkUpdateMessage: '',
@@ -105,6 +106,40 @@ export default {
 
         isOwner() {
             return this.profile?.role?.toLowerCase() === 'owner';
+        },
+
+        adminMissingDataNotifications() {
+            const fields = [
+                { type: 'difficulty', label: 'Difficulty' },
+                { type: 'enjoyment', label: 'Enjoyment' },
+                { type: 'id', label: 'ID' },
+                { type: 'video', label: 'Video submission' },
+                { type: 'publisher', label: 'Publisher' },
+            ];
+
+            return fields.map(item => ({
+                ...item,
+                count: this.adminLevels.filter(level => this.isBulkUpdateFieldMissing(level, item.type)).length,
+            })).filter(item => item.count > 0);
+        },
+
+        adminMissingDataTotal() {
+            return this.adminMissingDataNotifications.reduce((total, item) => total + item.count, 0);
+        },
+
+        sortedBulkUpdateLevels() {
+            const levels = [...this.adminLevels];
+            if (this.bulkUpdateSort !== 'missing-first') return levels;
+
+            return levels
+                .map((level, index) => ({ level, index }))
+                .sort((a, b) => {
+                    const missingDifference =
+                        Number(this.isBulkUpdateMissing(b.level)) -
+                        Number(this.isBulkUpdateMissing(a.level));
+                    return missingDifference || a.index - b.index;
+                })
+                .map(item => item.level);
         },
 
         adminStats() {
@@ -333,6 +368,21 @@ export default {
             const field = this.bulkUpdateField();
             const draft = this.bulkUpdateDrafts[level.id];
             return draft !== undefined ? draft : (level[field] ?? '');
+        },
+
+        isBulkUpdateFieldMissing(level, type) {
+            const fields = {
+                difficulty: 'difficulty',
+                enjoyment: 'enjoyment',
+                id: 'game_id',
+                video: 'verification_url',
+                publisher: 'author',
+            };
+            const value = level?.[fields[type]];
+            if (value === null || value === undefined) return true;
+
+            const normalized = String(value).trim().toLowerCase();
+            return normalized === '' || normalized === '0' || normalized === 'unknown';
         },
 
         isBulkUpdateMissing(level) {
@@ -2534,6 +2584,9 @@ export default {
                                         <span v-if="tab.id === 'level-submissions' && adminStats.pendingLevelSubmissions">
                                             {{ adminStats.pendingLevelSubmissions }}
                                         </span>
+                                        <span v-if="tab.id === 'bulk-update' && adminMissingDataTotal">
+                                            {{ adminMissingDataTotal }}
+                                        </span>
                                     </button>
                                 </div>
 
@@ -2586,6 +2639,31 @@ export default {
                                                 <span>Player Records</span>
                                                 <strong>{{ adminStats.records }}</strong>
                                                 <small>Stored records</small>
+                                            </div>
+                                        </div>
+
+                                        <div v-if="adminMissingDataNotifications.length" class="admin-missing-data-notice" role="status">
+                                            <div class="admin-missing-data-heading">
+                                                <div>
+                                                    <h2>Missing Level Data</h2>
+                                                    <p>{{ adminMissingDataTotal }} missing data entries across {{ adminMissingDataNotifications.length }} data type{{ adminMissingDataNotifications.length === 1 ? '' : 's' }}.</p>
+                                                </div>
+                                                <span>{{ adminMissingDataNotifications.length }} alerts</span>
+                                            </div>
+                                            <div class="admin-missing-data-list">
+                                                <div v-for="item in adminMissingDataNotifications" :key="item.type" class="admin-missing-data-row">
+                                                    <div>
+                                                        <strong>{{ item.label }}</strong>
+                                                        <small>{{ item.count }} level{{ item.count === 1 ? '' : 's' }} missing data</small>
+                                                    </div>
+                                                    <button type="button" @click="setBulkUpdateType(item.type); setAdminTab('bulk-update')">Review</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div v-else-if="adminLevels.length" class="admin-missing-data-notice is-complete" role="status">
+                                            <div>
+                                                <h2>All Level Data Complete</h2>
+                                                <p>All five Bulk Update data types have values for every level.</p>
                                             </div>
                                         </div>
 
@@ -2874,6 +2952,13 @@ export default {
                                                 <option value="publisher">Creator</option>
                                             </select>
                                             <span>{{ adminLevels.length }} levels</span>
+                                            <label class="admin-bulk-sort">
+                                                <span>Sort</span>
+                                                <select v-model="bulkUpdateSort" aria-label="Sort bulk update levels">
+                                                    <option value="default">Default order</option>
+                                                    <option value="missing-first">No Data First</option>
+                                                </select>
+                                            </label>
                                             <button type="button" class="account-submit admin-import-button" :disabled="bulkUpdateSaving || !isAdmin" @click="saveBulkUpdate">
                                                 {{ bulkUpdateSaving ? 'Saving...' : 'Save Changes' }}
                                             </button>
@@ -2884,7 +2969,7 @@ export default {
 
                                         <div v-if="adminLevels.length" class="admin-bulk-list">
                                             <div
-                                                v-for="level in adminLevels"
+                                                v-for="level in sortedBulkUpdateLevels"
                                                 :key="level.id"
                                                 class="admin-bulk-row"
                                                 :class="{

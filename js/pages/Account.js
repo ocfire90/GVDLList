@@ -404,7 +404,11 @@ export default {
             if (value === null || value === undefined) return true;
 
              const normalized = String(value).trim().toLowerCase();
-            if (this.bulkUpdateType === 'minimum-percent') return normalized === '' || normalized === 'unknown';
+            if (this.bulkUpdateType === 'minimum-percent') {
+                if (normalized === '' || normalized === 'unknown') return true;
+                if (Number(normalized) === 100) return !this.bulkUpdate100Overrides[level.id];
+                return false;
+            }
             return normalized === '' || normalized === '0' || normalized === 'unknown';
         },
 
@@ -482,7 +486,6 @@ export default {
                 } else {
                     this.bulkUpdateMessage = changes.length + ' level' + (changes.length === 1 ? '' : 's') + ' updated successfully.';
                     this.bulkUpdateDrafts = {};
-                    this.bulkUpdate100Overrides = {};
                 }
             } catch (error) {
                 this.bulkUpdateError = error.message || 'Bulk update failed.';
@@ -3030,7 +3033,7 @@ export default {
                                                         :value="bulkUpdateValue(level)"
                                                         @input="bulkUpdateDrafts[level.id] = $event.target.value; if (Number($event.target.value) !== 100) bulkUpdate100Overrides[level.id] = false"
                                                         :type="bulkUpdateType === 'video' ? 'url' : (bulkUpdateType === 'minimum-percent' ? 'number' : 'text')"
-                                                        :class="{ 'is-invalid-point': bulkUpdateType === 'minimum-percent' && Number(bulkUpdateValue(level)) === 100 }"
+                                                        :class="{ 'is-invalid-point': bulkUpdateType === 'minimum-percent' && Number(bulkUpdateValue(level)) === 100 && !bulkUpdate100Overrides[level.id] }"
                                                         :min="bulkUpdateType === 'minimum-percent' ? 0 : null"
                                                         :max="bulkUpdateType === 'minimum-percent' ? 100 : null"
                                                         :step="bulkUpdateType === 'minimum-percent' ? 1 : null"

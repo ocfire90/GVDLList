@@ -11,6 +11,24 @@ export const supabase = createClient(
     SUPABASE_PUBLISHABLE_KEY
 );
 
+let notificationChannel = null;
+function watchNotifications(userId) {
+    if (notificationChannel) {
+        supabase.removeChannel(notificationChannel);
+        notificationChannel = null;
+    }
+    if (!userId) return;
+    notificationChannel = supabase
+        .channel('notifications:' + userId)
+        .on('postgres_changes', {
+            event: '*',
+            schema: 'public',
+            table: 'notifications',
+            filter: 'recipient_id=eq.' + userId,
+        }, () => store.refreshNotificationCount())
+        .subscribe();
+}
+
 // Global website state
 export const store = Vue.reactive({
     dark: true,
@@ -116,9 +134,13 @@ async function restoreSession() {
     store.user = data?.session?.user || null;
     store.accountRestriction = null;
     store.unreadNotificationCount = 0;
+    watchNotifications(store.user?.id);
 
     if (store.user) {
         await loadProfile(store.user.id);
+        watchNotifications(store.user.id);
+    } else {
+        watchNotifications(null);
     }
 
     store.authReady = true;

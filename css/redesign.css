@@ -446,13 +446,16 @@ main.page-roulette {
 .page-roulette .levels .level .video {
     display: block;
     width: 100%;
+    min-width: 0;
+    aspect-ratio: 16 / 9;
     overflow: hidden;
 }
 .page-roulette .levels .level .video img {
     display: block;
     width: 100%;
     max-width: 100%;
-    height: auto;
+    height: 100%;
+    object-fit: cover;
 }
 .page-roulette .levels .level .meta h2 {
     min-width: 0;

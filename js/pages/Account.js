@@ -307,6 +307,7 @@ export default {
                 'submissions',
                 'level-submissions',
                 'levels',
+                'bulk-update',
                 'players',
                 'admins',
                 'logs',

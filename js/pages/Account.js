@@ -9,6 +9,11 @@ export default {
         activeTab: 'login',
         activeSection: 'profile',
         activeAdminTab: 'overview',
+        bulkUpdateType: 'difficulty',
+        bulkUpdateDrafts: {},
+        bulkUpdateSaving: false,
+        bulkUpdateMessage: '',
+        bulkUpdateError: '',
 
         username: '',
         email: '',
@@ -311,6 +316,81 @@ export default {
             if (tab === 'admins' && !this.isOwner) return;
 
             this.activeAdminTab = tab;
+        },
+
+        bulkUpdateField() {
+            return ({
+                difficulty: 'difficulty',
+                enjoyment: 'enjoyment',
+                id: 'game_id',
+                video: 'verification_url',
+                publisher: 'author',
+            })[this.bulkUpdateType] || 'difficulty';
+        },
+
+        bulkUpdateValue(level) {
+            const field = this.bulkUpdateField();
+            const draft = this.bulkUpdateDrafts[level.id];
+            return draft !== undefined ? draft : (level[field] ?? '');
+        },
+
+        isBulkUpdateMissing(level) {
+            const value = this.bulkUpdateValue(level);
+            return value === null || String(value).trim() === '';
+        },
+
+        setBulkUpdateType(type) {
+            const allowed = ['difficulty', 'enjoyment', 'id', 'video', 'publisher'];
+            if (!allowed.includes(type)) return;
+            this.bulkUpdateType = type;
+            this.bulkUpdateDrafts = {};
+            this.bulkUpdateMessage = '';
+            this.bulkUpdateError = '';
+        },
+
+        async saveBulkUpdate() {
+            if (!this.isAdmin || !this.store.user || this.bulkUpdateSaving) return;
+            const field = this.bulkUpdateField();
+            const changes = this.adminLevels
+                .filter(level => Object.prototype.hasOwnProperty.call(this.bulkUpdateDrafts, level.id))
+                .filter(level => String(this.bulkUpdateDrafts[level.id] ?? '').trim() !== String(level[field] ?? '').trim());
+
+            if (!changes.length) {
+                this.bulkUpdateMessage = 'There are no changes to save.';
+                this.bulkUpdateError = '';
+                return;
+            }
+
+            this.bulkUpdateSaving = true;
+            this.bulkUpdateMessage = '';
+            this.bulkUpdateError = '';
+            const failures = [];
+
+            try {
+                for (const level of changes) {
+                    let value = String(this.bulkUpdateDrafts[level.id] ?? '').trim();
+                    if (this.bulkUpdateType === 'difficulty') {
+                        value = normalizeDifficulty(value);
+                    }
+                    const { error } = await supabase
+                        .from('levels')
+                        .update({ [field]: value || null })
+                        .eq('id', level.id);
+                    if (error) failures.push(level.name + ': ' + error.message);
+                    else level[field] = value || null;
+                }
+
+                if (failures.length) {
+                    this.bulkUpdateError = 'Some updates could not be saved: ' + failures.join(' | ');
+                } else {
+                    this.bulkUpdateMessage = changes.length + ' level' + (changes.length === 1 ? '' : 's') + ' updated successfully.';
+                    this.bulkUpdateDrafts = {};
+                }
+            } catch (error) {
+                this.bulkUpdateError = error.message || 'Bulk update failed.';
+            } finally {
+                this.bulkUpdateSaving = false;
+            }
         },
 
         hasMainListPlacement(level) {
@@ -2423,6 +2503,7 @@ export default {
                                             { id: 'submissions', label: 'Submissions' },
                                             { id: 'level-submissions', label: 'Level Proposals' },
                                             { id: 'levels', label: 'Levels' },
+                                            { id: 'bulk-update', label: 'Bulk Update' },
                                             { id: 'players', label: 'Players' },
                                             ...(isOwner ? [{ id: 'admins', label: 'Admins' }] : []),
                                             { id: 'logs', label: 'Activity Logs' },
@@ -2759,6 +2840,71 @@ export default {
                                         <div v-else class="empty-state">
                                             <h2>No level proposals</h2>
                                             <p>New level proposals will appear here for review.</p>
+                                        </div>
+                                    </template>
+
+                                    <!-- ADMIN BULK UPDATE -->
+                                    <template v-else-if="activeAdminTab === 'bulk-update'">
+                                        <div class="admin-section-intro">
+                                            <h2>Bulk Update</h2>
+                                            <p>Choose a data type, edit any number of levels, then save all changes together.</p>
+                                        </div>
+
+                                        <div class="admin-bulk-toolbar">
+                                            <label for="bulk-update-type">Data type</label>
+                                            <select id="bulk-update-type" :value="bulkUpdateType" @change="setBulkUpdateType($event.target.value)">
+                                                <option value="difficulty">Difficulty</option>
+                                                <option value="enjoyment">Enjoyment</option>
+                                                <option value="id">ID</option>
+                                                <option value="video">Video submission</option>
+                                                <option value="publisher">Creator</option>
+                                            </select>
+                                            <span>{{ adminLevels.length }} levels</span>
+                                            <button type="button" class="account-submit admin-import-button" :disabled="bulkUpdateSaving || !isAdmin" @click="saveBulkUpdate">
+                                                {{ bulkUpdateSaving ? 'Saving...' : 'Save Changes' }}
+                                            </button>
+                                        </div>
+
+                                        <p v-if="bulkUpdateMessage" class="admin-import-message success">{{ bulkUpdateMessage }}</p>
+                                        <p v-if="bulkUpdateError" class="admin-error">{{ bulkUpdateError }}</p>
+
+                                        <div v-if="adminLevels.length" class="admin-bulk-list">
+                                            <div
+                                                v-for="level in adminLevels"
+                                                :key="level.id"
+                                                class="admin-bulk-row"
+                                                :class="{ 'is-missing': isBulkUpdateMissing(level) }"
+                                            >
+                                                <strong>{{ level.name || 'Unnamed level' }}</strong>
+                                                <input
+                                                    v-if="bulkUpdateType === 'difficulty'"
+                                                    :value="bulkUpdateValue(level)"
+                                                    @input="bulkUpdateDrafts[level.id] = $event.target.value"
+                                                    list="bulk-difficulty-options"
+                                                    placeholder="Missing"
+                                                    :disabled="bulkUpdateSaving"
+                                                />
+                                                <input
+                                                    v-else
+                                                    :value="bulkUpdateValue(level)"
+                                                    @input="bulkUpdateDrafts[level.id] = $event.target.value"
+                                                    :type="bulkUpdateType === 'video' ? 'url' : 'text'"
+                                                    :placeholder="bulkUpdateType === 'video' ? 'No video submission' : 'Missing'"
+                                                    :disabled="bulkUpdateSaving"
+                                                />
+                                            </div>
+                                            <datalist id="bulk-difficulty-options">
+                                                <option value="Extreme Demon"></option>
+                                                <option value="Insane Demon"></option>
+                                                <option value="Hard Demon"></option>
+                                                <option value="Medium Demon"></option>
+                                                <option value="Easy Demon"></option>
+                                                <option value="Non-demon"></option>
+                                            </datalist>
+                                        </div>
+                                        <div v-else class="empty-state">
+                                            <h2>No levels found</h2>
+                                            <p>Load the admin level list before using Bulk Update.</p>
                                         </div>
                                     </template>
 

@@ -117,11 +117,21 @@ export default {
                 { type: 'video', label: 'Video submission' },
                 { type: 'publisher', label: 'Creator' },
                 { type: 'minimum-percent', label: 'Minimum percent' },
+                {
+                    type: 'minimum-percent-100',
+                    bulkUpdateType: 'minimum-percent',
+                    label: '100% minimum percent',
+                    description: 'need the incorrect data point override',
+                    count: this.adminLevels.filter(level =>
+                        Number(level.percent_to_qualify) === 100 &&
+                        !this.bulkUpdate100Overrides[level.id]
+                    ).length,
+                },
             ];
 
             return fields.map(item => ({
                 ...item,
-                count: this.adminLevels.filter(level => this.isBulkUpdateFieldMissing(level, item.type)).length,
+                count: item.count ?? this.adminLevels.filter(level => this.isBulkUpdateFieldMissing(level, item.type)).length,
             })).filter(item => item.count > 0);
         },
 
@@ -2686,8 +2696,8 @@ export default {
                                         <div v-if="adminMissingDataNotifications.length" class="admin-missing-data-notice" role="status">
                                             <div class="admin-missing-data-heading">
                                                 <div>
-                                                    <h2>Missing Level Data</h2>
-                                                    <p>{{ adminMissingDataTotal }} missing data entries across {{ adminMissingDataNotifications.length }} data type{{ adminMissingDataNotifications.length === 1 ? '' : 's' }}.</p>
+                                                    <h2>Level Data Alerts</h2>
+                                                    <p>{{ adminMissingDataTotal }} entries need attention across {{ adminMissingDataNotifications.length }} alert{{ adminMissingDataNotifications.length === 1 ? '' : 's' }}.</p>
                                                 </div>
                                                 <span>{{ adminMissingDataNotifications.length }} alerts</span>
                                             </div>
@@ -2695,9 +2705,9 @@ export default {
                                                 <div v-for="item in adminMissingDataNotifications" :key="item.type" class="admin-missing-data-row">
                                                     <div>
                                                         <strong>{{ item.label }}</strong>
-                                                        <small>{{ item.count }} level{{ item.count === 1 ? '' : 's' }} missing data</small>
+                                                        <small>{{ item.count }} level{{ item.count === 1 ? '' : 's' }} {{ item.description || 'missing data' }}</small>
                                                     </div>
-                                                    <button type="button" @click="setBulkUpdateType(item.type); setAdminTab('bulk-update')">Review</button>
+                                                    <button type="button" @click="setBulkUpdateType(item.bulkUpdateType || item.type); setAdminTab('bulk-update')">Review</button>
                                                 </div>
                                             </div>
                                         </div>
@@ -3035,7 +3045,7 @@ export default {
                                                 <div v-else class="admin-bulk-input-wrap">
                                                     <input
                                                         :value="bulkUpdateValue(level)"
-                                                        @input="bulkUpdateDrafts[level.id] = $event.target.value; if (Number($event.target.value) !== 100) bulkUpdate100Overrides[level.id] = false"
+                                                        @input="bulkUpdateDrafts[level.id] = $event.target.value"
                                                         :type="bulkUpdateType === 'video' ? 'url' : (bulkUpdateType === 'minimum-percent' ? 'number' : 'text')"
                                                         :class="{ 'is-invalid-point': bulkUpdateType === 'minimum-percent' && Number(bulkUpdateValue(level)) === 100 && !bulkUpdate100Overrides[level.id] }"
                                                         :min="bulkUpdateType === 'minimum-percent' ? 0 : null"
@@ -3045,7 +3055,7 @@ export default {
                                                         :disabled="bulkUpdateSaving"
                                                     />
                                                     <button
-                                                        v-if="bulkUpdateType === 'minimum-percent' && Number(bulkUpdateValue(level)) === 100"
+                                                        v-if="bulkUpdateType === 'minimum-percent'"
                                                         type="button"
                                                         class="admin-bulk-override-button"
                                                         :class="{ 'is-enabled': bulkUpdate100Overrides[level.id] }"

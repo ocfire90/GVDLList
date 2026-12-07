@@ -337,7 +337,10 @@ export default {
 
         isBulkUpdateMissing(level) {
             const value = this.bulkUpdateValue(level);
-            return value === null || String(value).trim() === '';
+            if (value === null || value === undefined) return true;
+
+            const normalized = String(value).trim().toLowerCase();
+            return normalized === '' || normalized === '0' || normalized === 'unknown';
         },
 
         isBulkUpdateDirty(level) {

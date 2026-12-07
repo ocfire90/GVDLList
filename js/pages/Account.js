@@ -395,7 +395,11 @@ export default {
             if (value === null || value === undefined) return true;
 
             const normalized = String(value).trim().toLowerCase();
-            if (type === 'minimum-percent') return normalized === '' || normalized === 'unknown';
+            if (type === 'minimum-percent') {
+                if (normalized === '' || normalized === 'unknown') return true;
+                if (Number(normalized) === 100) return !this.bulkUpdate100Overrides[level.id];
+                return false;
+            }
             return normalized === '' || normalized === '0' || normalized === 'unknown';
         },
 

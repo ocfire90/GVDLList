@@ -1507,8 +1507,8 @@ main.page-list {
     }
 }
 
-/* Lower only the Difficulty heading to align all four mini headings. */
+/* Lower only the Difficulty heading to align it with the other three labels. */
 .page-list .level-container .level .stats li:nth-child(3) .type-title-sm {
     position: relative;
-    top: 2px;
+    top: 4px;
 }

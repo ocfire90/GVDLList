@@ -6,8 +6,10 @@
 }
 .notifications-content {
     width: 100%;
-    max-width: 1040px;
-    margin: 0 auto;
+    min-height: calc(100vh - 170px);
+    margin: 0;
+    display: flex;
+    flex-direction: column;
 }
 .notifications-heading {
     align-items: center;
@@ -63,7 +65,9 @@
     font-weight: 800;
 }
 .notifications-list {
+    width: 100%;
     display: flex;
+    flex: 1;
     flex-direction: column;
     gap: 7px;
 }
@@ -105,6 +109,7 @@
 .notification-open { color: #8bbb92; font-size: 24px; line-height: 1; }
 .notifications-empty {
     min-height: 250px;
+    flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;

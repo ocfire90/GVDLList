@@ -257,6 +257,7 @@ export default {
             const accountId = this.identity?.account_id;
             if (!accountId || !store.user || store.user.id === accountId || this.followBusy) return;
             this.followBusy = true;
+            this.followError = '';
             const result = this.isFollowing
                 ? await supabase.from('player_follows').delete().eq('follower_id', store.user.id).eq('followed_id', accountId)
                 : await supabase.from('player_follows').insert({ follower_id: store.user.id, followed_id: accountId });

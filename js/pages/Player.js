@@ -257,19 +257,36 @@ export default {
 
         async toggleFollow() {
             const identityId = this.identity?.id;
-            if (!identityId || !store.user || (this.identity.account_id && store.user.id === this.identity.account_id) || this.followBusy) return;
+            const userId = store.user?.id;
+            if (!identityId || !userId || (this.identity.account_id && userId === this.identity.account_id) || this.followBusy) return;
+
             this.followBusy = true;
             this.followError = '';
-            const result = this.isFollowing
-                ? await supabase.from('player_follows').delete().eq('follower_id', store.user.id).eq('followed_player_id', identityId)
-                : await supabase.from('player_follows').insert({ follower_id: store.user.id, followed_player_id: identityId });
-            if (result.error) {
-                console.error('Could not update follow relationship:', result.error);
-                this.followError = 'The follow action could not be completed. Please try again.';
-            } else {
-                await this.loadFollowData();
+            const wasFollowing = this.isFollowing;
+
+            try {
+                const result = wasFollowing
+                    ? await supabase.from('player_follows').delete()
+                        .eq('follower_id', userId)
+                        .eq('followed_player_id', identityId)
+                    : await supabase.from('player_follows').insert({
+                        follower_id: userId,
+                        followed_player_id: identityId,
+                    });
+
+                if (result.error) throw result.error;
+
+                // Update the profile immediately. A follow should not depend on a
+                // second SELECT request succeeding after the relationship is saved.
+                this.isFollowing = !wasFollowing;
+                this.followerCount = Math.max(0, this.followerCount + (wasFollowing ? -1 : 1));
+            } catch (error) {
+                console.error('Could not update follow relationship:', error);
+                const detail = error?.message || error?.details || 'Unknown database error';
+                this.followError = `Could not ${wasFollowing ? 'unfollow' : 'follow'} this player: ${detail}`;
+            } finally {
+                this.followBusy = false;
             }
-            this.followBusy = false;
         },
 
         async openFollowList(type) {

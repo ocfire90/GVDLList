@@ -131,6 +131,7 @@ supabase.auth.onAuthStateChange((_event, session) => {
     store.user = session?.user || null;
     store.profile = null;
     store.accountRestriction = null;
+    store.unreadNotificationCount = 0;
 
     if (store.user) {
         const userId = store.user.id;

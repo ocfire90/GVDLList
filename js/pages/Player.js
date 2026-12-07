@@ -130,14 +130,14 @@ export default {
                                 <p class="player-joined">Member since {{ registrationDate }}</p>
                                 <div class="player-social-row">
                                     <button
-                                        v-if="identity.account_id && store.user && store.user.id !== identity.account_id"
+                                        v-if="identity.id && store.user && store.user.id !== identity.account_id"
                                         type="button"
                                         class="player-follow-button"
                                         :class="{ following: isFollowing }"
                                         :disabled="followBusy"
                                         @click="toggleFollow"
                                     >{{ followBusy ? 'Please wait...' : (isFollowing ? 'Following' : 'Follow') }}</button>
-                                    <span v-else-if="identity.account_id && !store.user" class="player-follow-signin">Sign in to follow</span>
+                                    <span v-else-if="identity.id && !store.user" class="player-follow-signin">Sign in to follow</span>
                                     <div class="player-follow-counts">
                                         <button type="button" @click="openFollowList('followers')"><strong>{{ followerCount }}</strong><span>Followers</span></button>
                                         <button type="button" @click="openFollowList('following')"><strong>{{ followingCount }}</strong><span>Following</span></button>
@@ -223,28 +223,30 @@ export default {
 
     methods: {
         async loadFollowData() {
-            const accountId = this.identity?.account_id;
-            if (!accountId) {
+            const identityId = this.identity?.id;
+            if (!identityId) {
                 this.isFollowing = false;
                 this.followerCount = 0;
                 this.followingCount = 0;
                 return;
             }
             const [followers, following] = await Promise.all([
-                supabase.from('player_follows').select('id', { count: 'exact', head: true }).eq('followed_id', accountId),
-                supabase.from('player_follows').select('id', { count: 'exact', head: true }).eq('follower_id', accountId),
+                supabase.from('player_follows').select('id', { count: 'exact', head: true }).eq('followed_player_id', identityId),
+                this.identity.account_id
+                    ? supabase.from('player_follows').select('id', { count: 'exact', head: true }).eq('follower_id', this.identity.account_id)
+                    : Promise.resolve({ count: 0, error: null }),
             ]);
             if (followers.error) console.error('Could not load follower count:', followers.error);
             if (following.error) console.error('Could not load following count:', following.error);
             this.followerCount = followers.count || 0;
             this.followingCount = following.count || 0;
 
-            if (store.user && store.user.id !== accountId) {
+            if (store.user && store.user.id !== this.identity.account_id) {
                 const { data, error } = await supabase
                     .from('player_follows')
                     .select('id')
                     .eq('follower_id', store.user.id)
-                    .eq('followed_id', accountId)
+                    .eq('followed_player_id', identityId)
                     .maybeSingle();
                 if (error) console.error('Could not check follow status:', error);
                 this.isFollowing = !!data;
@@ -254,13 +256,13 @@ export default {
         },
 
         async toggleFollow() {
-            const accountId = this.identity?.account_id;
-            if (!accountId || !store.user || store.user.id === accountId || this.followBusy) return;
+            const identityId = this.identity?.id;
+            if (!identityId || !store.user || (this.identity.account_id && store.user.id === this.identity.account_id) || this.followBusy) return;
             this.followBusy = true;
             this.followError = '';
             const result = this.isFollowing
-                ? await supabase.from('player_follows').delete().eq('follower_id', store.user.id).eq('followed_id', accountId)
-                : await supabase.from('player_follows').insert({ follower_id: store.user.id, followed_id: accountId });
+                ? await supabase.from('player_follows').delete().eq('follower_id', store.user.id).eq('followed_player_id', identityId)
+                : await supabase.from('player_follows').insert({ follower_id: store.user.id, followed_player_id: identityId });
             if (result.error) {
                 console.error('Could not update follow relationship:', result.error);
                 this.followError = 'The follow action could not be completed. Please try again.';
@@ -271,44 +273,75 @@ export default {
         },
 
         async openFollowList(type) {
-            const accountId = this.identity?.account_id;
-            if (!accountId) return;
+            const identityId = this.identity?.id;
+            if (!identityId) return;
+            const isFollowers = type === 'followers';
+            if (!isFollowers && !this.identity.account_id) return;
             this.followListType = type;
             this.followListLoading = true;
             this.followList = [];
-            const isFollowers = type === 'followers';
+
             const relation = isFollowers
                 ? 'profiles!player_follows_follower_id_fkey(id, username, avatar_url)'
-                : 'profiles!player_follows_followed_id_fkey(id, username, avatar_url)';
-            const idField = isFollowers ? 'follower_id' : 'followed_id';
-            const filterField = isFollowers ? 'followed_id' : 'follower_id';
+                : 'leaderboard_players!player_follows_followed_player_id_fkey(id, username, account_id)';
+            const idField = isFollowers ? 'follower_id' : 'followed_player_id';
+            const filterField = isFollowers ? 'followed_player_id' : 'follower_id';
+            const filterValue = isFollowers ? identityId : this.identity.account_id;
             const { data, error } = await supabase
                 .from('player_follows')
                 .select(idField + ', created_at, ' + relation)
-                .eq(filterField, accountId)
+                .eq(filterField, filterValue)
                 .order('created_at', { ascending: false });
             if (error) {
                 console.error('Could not load follow list:', error);
                 this.followListLoading = false;
                 return;
             }
+
             const rows = data || [];
-            const ids = rows.map(row => row[idField]).filter(Boolean);
-            let identities = [];
-            if (ids.length) {
-                const result = await supabase.from('leaderboard_players').select('account_id, username').in('account_id', ids);
-                if (result.error) console.error('Could not load follow-list identities:', result.error);
-                identities = result.data || [];
+            let identityByAccount = new Map();
+            let profileByAccount = new Map();
+
+            if (isFollowers) {
+                const accountIds = rows.map(row => row.follower_id).filter(Boolean);
+                if (accountIds.length) {
+                    const result = await supabase
+                        .from('leaderboard_players')
+                        .select('account_id, username')
+                        .in('account_id', accountIds);
+                    if (result.error) console.error('Could not load follower identities:', result.error);
+                    identityByAccount = new Map((result.data || []).map(item => [item.account_id, item.username]));
+                }
+            } else {
+                const accountIds = rows.map(row => row.leaderboard_players?.account_id).filter(Boolean);
+                if (accountIds.length) {
+                    const result = await supabase
+                        .from('profiles')
+                        .select('id, avatar_url')
+                        .in('id', accountIds);
+                    if (result.error) console.error('Could not load followed player avatars:', result.error);
+                    profileByAccount = new Map((result.data || []).map(item => [item.id, item]));
+                }
             }
-            const identityByAccount = new Map(identities.map(item => [item.account_id, item.username]));
+
             this.followList = rows.map(row => {
-                const profile = row.profiles || {};
-                const leaderboardUsername = identityByAccount.get(row[idField]);
+                if (isFollowers) {
+                    const profile = row.profiles || {};
+                    const leaderboardUsername = identityByAccount.get(row.follower_id);
+                    return {
+                        id: row.follower_id,
+                        username: profile.username || leaderboardUsername || 'Player',
+                        avatarUrl: profile.avatar_url || '',
+                        route: leaderboardUsername ? '/player/' + encodeURIComponent(leaderboardUsername) : '/leaderboard',
+                    };
+                }
+                const identity = row.leaderboard_players || {};
+                const profile = identity.account_id ? profileByAccount.get(identity.account_id) : null;
                 return {
-                    id: row[idField],
-                    username: profile.username || leaderboardUsername || 'Player',
-                    avatarUrl: profile.avatar_url || '',
-                    route: leaderboardUsername ? '/player/' + encodeURIComponent(leaderboardUsername) : '/leaderboard',
+                    id: identity.id || row.followed_player_id,
+                    username: identity.username || 'Player',
+                    avatarUrl: profile?.avatar_url || '',
+                    route: identity.username ? '/player/' + encodeURIComponent(identity.username) : '/leaderboard',
                 };
             });
             this.followListLoading = false;

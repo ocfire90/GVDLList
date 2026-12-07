@@ -2672,3 +2672,131 @@
         max-width: none;
     }
 }
+
+
+/* BULK UPDATE SORTING */
+.admin-bulk-sort {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-secondary, #a0a5b0);
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.admin-bulk-sort select {
+    min-width: 130px;
+    padding: 8px 10px;
+    border: 1px solid var(--border, #30343d);
+    border-radius: 6px;
+    background: var(--background-primary, #101217);
+    color: var(--text-primary, #f2f3f5);
+    font: inherit;
+}
+
+/* MISSING DATA ADMIN NOTIFICATIONS */
+.admin-missing-data-notice {
+    padding: 17px 19px;
+    margin: 0 0 16px;
+    border: 1px solid rgba(220, 151, 75, 0.32);
+    border-radius: 9px;
+    background: rgba(220, 151, 75, 0.07);
+}
+
+.admin-missing-data-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.admin-missing-data-heading h2,
+.admin-missing-data-notice.is-complete h2 {
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.admin-missing-data-heading p,
+.admin-missing-data-notice.is-complete p {
+    margin-top: 5px;
+    color: var(--text-secondary, #a0a5b0);
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.admin-missing-data-heading > span {
+    flex-shrink: 0;
+    padding: 5px 8px;
+    border-radius: 5px;
+    background: rgba(220, 151, 75, 0.13);
+    color: #e6b06e;
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.admin-missing-data-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-top: 1px solid rgba(220, 151, 75, 0.16);
+}
+
+.admin-missing-data-row > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.admin-missing-data-row strong {
+    font-size: 11px;
+    font-weight: 750;
+}
+
+.admin-missing-data-row small {
+    color: var(--text-secondary, #a0a5b0);
+    font-size: 9px;
+}
+
+.admin-missing-data-row button {
+    flex-shrink: 0;
+    padding: 6px 10px;
+    border: 1px solid rgba(220, 151, 75, 0.3);
+    border-radius: 5px;
+    background: transparent;
+    color: #e6b06e;
+    font: inherit;
+    font-size: 9px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.admin-missing-data-row button:hover {
+    background: rgba(220, 151, 75, 0.1);
+}
+
+.admin-missing-data-notice.is-complete {
+    border-color: rgba(139, 187, 146, 0.25);
+    background: rgba(139, 187, 146, 0.06);
+}
+
+.admin-missing-data-notice.is-complete h2 {
+    color: #8bbb92;
+}
+
+@media (max-width: 650px) {
+    .admin-bulk-sort {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .admin-bulk-sort select {
+        flex: 1;
+    }
+
+    .admin-missing-data-notice {
+        padding: 14px;
+    }
+}

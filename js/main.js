@@ -21,6 +21,7 @@ export const store = Vue.reactive({
     user: null,
     profile: null,
     accountRestriction: null,
+    unreadNotificationCount: 0,
     authReady: false,
 
     // Current user's permission level
@@ -58,6 +59,23 @@ export const store = Vue.reactive({
         localStorage.setItem('activeList', list);
     },
 
+    async refreshNotificationCount() {
+        if (!this.user) {
+            this.unreadNotificationCount = 0;
+            return;
+        }
+        const { count, error } = await supabase
+            .from('notifications')
+            .select('id', { count: 'exact', head: true })
+            .eq('recipient_id', this.user.id)
+            .is('read_at', null);
+        if (error) {
+            console.error('Failed to refresh notification count:', error);
+            return;
+        }
+        this.unreadNotificationCount = count || 0;
+    },
+
 });
 
 // Load a user's GVDL profile
@@ -75,6 +93,7 @@ async function loadProfile(userId) {
     }
 
     store.profile = data;
+    await store.refreshNotificationCount();
 
     const { data: restrictionRows, error: restrictionError } = await supabase.rpc('get_my_account_restriction');
     if (restrictionError) {
@@ -96,6 +115,7 @@ async function restoreSession() {
 
     store.user = data?.session?.user || null;
     store.accountRestriction = null;
+    store.unreadNotificationCount = 0;
 
     if (store.user) {
         await loadProfile(store.user.id);

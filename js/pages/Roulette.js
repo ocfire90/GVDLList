@@ -128,6 +128,26 @@ export default {
 
         this.levels = roulette.levels;
         this.progression = roulette.progression;
+
+        // Older saved runs predate publisher data. Hydrate it without
+        // replacing the saved order or the player's progress.
+        fetchList().then(fullList => {
+            if (!Array.isArray(fullList)) return;
+
+            const publishersById = new Map(
+                fullList
+                    .filter(([level, error]) => level && !error)
+                    .map(([level]) => [level.id, level.author || ''])
+            );
+
+            this.levels = this.levels.map(level => ({
+                ...level,
+                author: level.author || publishersById.get(level.id) || '',
+            }));
+            this.save();
+        }).catch(error => {
+            console.error('Could not restore roulette publishers:', error);
+        });
     },
     computed: {
         currentLevel() {

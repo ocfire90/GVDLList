@@ -3030,6 +3030,7 @@ export default {
                                                         :value="bulkUpdateValue(level)"
                                                         @input="bulkUpdateDrafts[level.id] = $event.target.value; if (Number($event.target.value) !== 100) bulkUpdate100Overrides[level.id] = false"
                                                         :type="bulkUpdateType === 'video' ? 'url' : (bulkUpdateType === 'minimum-percent' ? 'number' : 'text')"
+                                                        :class="{ 'is-invalid-point': bulkUpdateType === 'minimum-percent' && Number(bulkUpdateValue(level)) === 100 }"
                                                         :min="bulkUpdateType === 'minimum-percent' ? 0 : null"
                                                         :max="bulkUpdateType === 'minimum-percent' ? 100 : null"
                                                         :step="bulkUpdateType === 'minimum-percent' ? 1 : null"

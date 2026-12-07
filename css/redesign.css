@@ -1507,22 +1507,8 @@ main.page-list {
     }
 }
 
-/* Give every stats column a fixed heading row. The difficulty face image
-   belongs to the value row and must not shift its heading vertically. */
-.page-list .level-container .level .stats li {
-    display: grid;
-    grid-template-rows: 14px auto;
-    align-content: center;
-    justify-items: start;
-    row-gap: 7px;
+/* Lower only the Difficulty heading to align all four mini headings. */
+.page-list .level-container .level .stats li:nth-child(3) .type-title-sm {
+    position: relative;
+    top: 2px;
 }
-.page-list .level-container .level .stats li .type-title-sm {
-    align-self: start;
-    line-height: 14px;
-    margin: 0;
-}
-.page-list .level-container .level .stats li p {
-    align-self: start;
-    margin: 0;
-}
-

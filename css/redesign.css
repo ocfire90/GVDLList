@@ -1371,3 +1371,33 @@ main.page-list {
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+
+/* Keep difficulty and enjoyment inside the same information bar as Points and ID. */
+.page-list .level-container .level .stats {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.35fr);
+}
+.page-list .level-container .level .stats li.stats-ratings {
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+}
+.page-list .level-container .level .stats .level-rating-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+}
+.page-list .level-container .level .stats .level-rating-pill {
+    padding: 7px 10px;
+    font-size: 11px;
+}
+@media (max-width: 600px) {
+    .page-list .level-container .level .stats {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .page-list .level-container .level .stats li.stats-ratings {
+        align-items: flex-start;
+    }
+}

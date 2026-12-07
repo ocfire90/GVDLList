@@ -69,7 +69,7 @@ export default {
                         </li>
                         <li v-if="level.difficulty">
                             <div class="type-title-sm">Difficulty</div>
-                            <p class="stats-difficulty-value"><img v-if="difficultyFace" :src="difficultyFace" alt="Demon difficulty icon" />{{ normalizeDifficulty(level.difficulty) }}</p>
+                            <p class="stats-difficulty-value"><img v-if="difficultyFace" :src="difficultyFace" alt="Difficulty face" />{{ normalizeDifficulty(level.difficulty).replace(' Demon', '') }}</p>
                         </li>
                         <li v-if="level.enjoyment">
                             <div class="type-title-sm">Enjoyment</div>

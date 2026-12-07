@@ -1507,10 +1507,8 @@ main.page-list {
     }
 }
 
-/* Raise the Points, ID and Enjoyment text to align with Difficulty. */
-.page-list .level-container .level .stats li:nth-child(1) > *,
-.page-list .level-container .level .stats li:nth-child(2) > *,
-.page-list .level-container .level .stats li:nth-child(4) > * {
+/* Lower only the Difficulty heading to align all four mini headings. */
+.page-list .level-container .level .stats li:nth-child(3) .type-title-sm {
     position: relative;
-    top: -4px;
+    top: 2px;
 }

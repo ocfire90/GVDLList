@@ -390,7 +390,7 @@ export default {
             this.followingError = '';
             const { data, error } = await supabase
                 .from('player_follows')
-                .select('followed_id, created_at, profiles!player_follows_followed_id_fkey(id, username, avatar_url)')
+                .select('followed_player_id, created_at, leaderboard_players!player_follows_followed_player_id_fkey(id, username, account_id)')
                 .eq('follower_id', this.store.user.id)
                 .order('created_at', { ascending: false });
             if (error) {
@@ -401,28 +401,30 @@ export default {
                 return;
             }
             const rows = data || [];
-            const ids = rows.map(row => row.followed_id).filter(Boolean);
-            let identities = [];
-            if (ids.length) {
+            const accountIds = rows.map(row => row.leaderboard_players?.account_id).filter(Boolean);
+            let profiles = [];
+            if (accountIds.length) {
                 const result = await supabase
-                    .from('leaderboard_players')
-                    .select('account_id, username')
-                    .in('account_id', ids);
-                if (result.error) console.error('Failed to load followed leaderboard identities:', result.error);
-                identities = result.data || [];
+                    .from('profiles')
+                    .select('id, avatar_url')
+                    .in('id', accountIds);
+                if (result.error) console.error('Failed to load followed player avatars:', result.error);
+                profiles = result.data || [];
             }
-            const identityByAccount = new Map(identities.map(item => [item.account_id, item.username]));
-            this.followingPlayers = rows.map(row => {
-                const profile = row.profiles || {};
-                const leaderboardUsername = identityByAccount.get(row.followed_id);
-                return {
-                    accountId: row.followed_id,
-                    username: profile.username || leaderboardUsername || 'Player',
-                    avatarUrl: profile.avatar_url || '',
-                    leaderboardUsername,
-                    route: leaderboardUsername ? '/player/' + encodeURIComponent(leaderboardUsername) : '/leaderboard',
-                };
-            });
+            const profileById = new Map(profiles.map(item => [item.id, item]));
+            this.followingPlayers = rows
+                .filter(row => row.leaderboard_players)
+                .map(row => {
+                    const identity = row.leaderboard_players;
+                    const profile = identity.account_id ? profileById.get(identity.account_id) : null;
+                    return {
+                        playerId: identity.id,
+                        username: identity.username,
+                        avatarUrl: profile?.avatar_url || '',
+                        leaderboardUsername: identity.username,
+                        route: '/player/' + encodeURIComponent(identity.username),
+                    };
+                });
             this.followingLoading = false;
         },
 
@@ -432,7 +434,7 @@ export default {
                 .from('player_follows')
                 .delete()
                 .eq('follower_id', this.store.user.id)
-                .eq('followed_id', player.accountId);
+                .eq('followed_player_id', player.playerId);
             if (error) {
                 console.error('Failed to unfollow player:', error);
                 this.followingError = 'That player could not be unfollowed. Please try again.';

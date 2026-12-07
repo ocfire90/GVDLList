@@ -104,7 +104,7 @@ export default {
                                 <div class="home-feature-body">
                                     <p class="home-feature-rank">#1</p>
                                     <h2>{{ hardest.name }}</h2>
-                                    <p class="home-feature-meta">by {{ hardest.author || 'Unknown creator' }}</p>
+                                    <p class="home-feature-meta">by {{ hardest.author || 'Unknown publisher' }}</p>
                                 </div>
                                 <div class="home-feature-bottom">
                                     <span class="home-difficulty">{{ normalizeDifficulty(hardest.difficulty) || 'Main List #1' }}</span>

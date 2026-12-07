@@ -26,6 +26,7 @@
         />
         <link rel="stylesheet" type="text/css" href="./css/pages/roulette.css" />
         <link rel="stylesheet" type="text/css" href="./css/pages/account.css" />
+        <link rel="stylesheet" type="text/css" href="./css/pages/notifications.css" />
         <link rel="stylesheet" type="text/css" href="./css/pages/submit-record.css" />
         <link rel="stylesheet" type="text/css" href="./css/pages/submit-level.css" />
         <link rel="stylesheet" type="text/css" href="./css/components/nav.css" />
@@ -84,6 +85,13 @@
                 <router-link class="nav__tab rail-link" to="/account">
                     <span class="rail-icon">◎</span>
                     <span class="type-label-lg">{{ store.user ? 'My Account' : 'Account / Login' }}</span>
+                </router-link>
+                <router-link v-if="store.user" class="nav__tab rail-link rail-notifications-link" to="/notifications">
+                    <span class="rail-icon">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg>
+                    </span>
+                    <span class="type-label-lg">Notifications</span>
+                    <span v-if="store.unreadNotificationCount" class="rail-notification-count">{{ store.unreadNotificationCount > 99 ? '99+' : store.unreadNotificationCount }}</span>
                 </router-link>
                 <a class="rail-discord" href="https://discord.gg/PzxyPEEQWh" target="_blank" rel="noopener noreferrer" aria-label="Discord">
                     <img src="./assets/discord.svg" alt="" />

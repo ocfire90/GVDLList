@@ -17,6 +17,7 @@ export default {
         profile: null,
         isFollowing: false,
         followBusy: false,
+        followError: '',
         followerCount: 0,
         followingCount: 0,
         followListType: '',
@@ -142,6 +143,7 @@ export default {
                                         <button type="button" @click="openFollowList('following')"><strong>{{ followingCount }}</strong><span>Following</span></button>
                                     </div>
                                 </div>
+                                <span v-if="followError" class="player-follow-error" role="alert">{{ followError }}</span>
                             </div>
 
                             <div class="player-profile-bio">
@@ -260,7 +262,7 @@ export default {
                 : await supabase.from('player_follows').insert({ follower_id: store.user.id, followed_id: accountId });
             if (result.error) {
                 console.error('Could not update follow relationship:', result.error);
-                this.error = 'The follow action could not be completed. Please try again.';
+                this.followError = 'The follow action could not be completed. Please try again.';
             } else {
                 await this.loadFollowData();
             }

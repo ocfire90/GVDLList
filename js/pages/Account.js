@@ -151,6 +151,9 @@ export default {
                 });
             }
             if (this.bulkUpdateType === 'minimum-percent' && this.bulkUpdatePercentView === 'other') return levels;
+            if (this.bulkUpdateType === 'minimum-percent') {
+                levels.sort((a, b) => Number(this.getMainListPosition(a) ?? Infinity) - Number(this.getMainListPosition(b) ?? Infinity));
+            }
             if (this.bulkUpdateSort !== 'missing-first') return levels;
 
             const fixedDrafts = new Set(
@@ -171,6 +174,14 @@ export default {
             return levels.map(level => (
                 fixedDrafts.has(level.id) ? level : sortable[nextSortableIndex++]
             ));
+        },
+
+        filteredBulkUpdateLevels() {
+            const query = this.bulkUpdateSearch.trim().toLowerCase();
+            if (!query) return this.sortedBulkUpdateLevels;
+            return this.sortedBulkUpdateLevels.filter(level =>
+                [level.name, level.author].some(value => String(value || '').toLowerCase().includes(query))
+            );
         },
 
         adminStats() {
@@ -3049,7 +3060,7 @@ export default {
 
                                         <div v-if="adminLevels.length" class="admin-bulk-list">
                                             <div
-                                                v-for="level in sortedBulkUpdateLevels.filter(level => !bulkUpdateSearch || (level.name || '').toLowerCase().includes(bulkUpdateSearch.toLowerCase()))"
+                                                v-for="level in filteredBulkUpdateLevels"
                                                 :key="level.id"
                                                 class="admin-bulk-row"
                                                 :class="{
@@ -3092,6 +3103,7 @@ export default {
                                                     >{{ bulkUpdate100Overrides[level.id] ? '100% override enabled' : 'Override incorrect data point' }}</button>
                                                 </div>
                                             </div>
+                                            <p v-if="!filteredBulkUpdateLevels.length" class="account-hint">No levels match your search in this section.</p>
                                             <datalist id="bulk-difficulty-options">
                                                 <option value="Extreme Demon"></option>
                                                 <option value="Insane Demon"></option>

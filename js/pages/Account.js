@@ -2722,7 +2722,7 @@ export default {
                                                 </div>
 
                                                 <div class="admin-submission-details">
-                                                    <div><span>Creators</span><strong>{{ (submission.creators || []).join(', ') }}</strong></div>
+                                                    <div><span>Publisher(s)</span><strong>{{ (submission.creators || []).join(', ') }}</strong></div>
                                                     <div><span>Verifier</span><strong>{{ submission.verifier }}</strong></div>
                                                     <div><span>Recommended difficulty</span><strong>{{ normalizeDifficulty(submission.recommended_difficulty) }}</strong></div>
                                                     <div><span>Recommended enjoyment</span><strong>{{ submission.recommended_enjoyment }}</strong></div>
@@ -2833,7 +2833,7 @@ export default {
                                                 <div class="admin-data-main">
                                                     <strong>{{ level.name || 'Unnamed level' }}</strong>
                                                     <small>
-                                                        Author: {{ level.author || 'Unknown' }}
+                                                        Publisher: {{ level.author || 'Unknown' }}
                                                         <template v-if="level.verifier">
                                                             · Verifier: {{ level.verifier }}
                                                         </template>
@@ -2921,7 +2921,7 @@ export default {
                                                     <label>Level Name
                                                         <input v-model="levelEditorDraft.name" required maxlength="200" />
                                                     </label>
-                                                    <label>Author
+                                                    <label>Publisher
                                                         <input v-model="levelEditorDraft.author" />
                                                     </label>
                                                     <label>Verifier

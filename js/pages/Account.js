@@ -41,6 +41,10 @@ export default {
 
         adminSubmissions: [],
         adminLevelSubmissions: [],
+        adminSubmissionFilter: 'all',
+        adminSubmissionSort: 'newest',
+        adminLevelSubmissionFilter: 'all',
+        adminLevelSubmissionSort: 'newest',
         adminLevels: [],
         adminPlayers: [],
         adminLogs: [],
@@ -121,6 +125,30 @@ export default {
             return this.adminSubmissions.filter(
                 item => item.status === 'pending'
             );
+        },
+
+        filteredAdminSubmissions() {
+            const filtered = this.adminSubmissionFilter === 'all'
+                ? this.adminSubmissions
+                : this.adminSubmissions.filter(item => item.status === this.adminSubmissionFilter);
+
+            return [...filtered].sort((a, b) => {
+                const timeA = new Date(this.getSubmissionInteractionDate(a) || 0).getTime();
+                const timeB = new Date(this.getSubmissionInteractionDate(b) || 0).getTime();
+                return this.adminSubmissionSort === 'oldest' ? timeA - timeB : timeB - timeA;
+            });
+        },
+
+        filteredAdminLevelSubmissions() {
+            const filtered = this.adminLevelSubmissionFilter === 'all'
+                ? this.adminLevelSubmissions
+                : this.adminLevelSubmissions.filter(item => item.status === this.adminLevelSubmissionFilter);
+
+            return [...filtered].sort((a, b) => {
+                const timeA = new Date(this.getSubmissionInteractionDate(a) || 0).getTime();
+                const timeB = new Date(this.getSubmissionInteractionDate(b) || 0).getTime();
+                return this.adminLevelSubmissionSort === 'oldest' ? timeA - timeB : timeB - timeA;
+            });
         },
 
         filteredSubmissions() {
@@ -1294,6 +1322,10 @@ export default {
             }
 
             this.submissionsLoading = false;
+        },
+
+        getSubmissionInteractionDate(submission) {
+            return submission?.reviewed_at || submission?.updated_at || submission?.submitted_at || null;
         },
 
         async reviewRecordSubmission(submission, decision) {
@@ -2581,16 +2613,27 @@ export default {
                                             <span>{{ adminStats.rejected }} rejected</span>
                                         </div>
 
-                                        <div v-if="adminSubmissions.length" class="admin-table-list">
+                                        <div class="submission-filters admin-review-filters" role="group" aria-label="Filter record submissions by status">
+                                            <button type="button" :class="{ active: adminSubmissionFilter === 'all' }" @click="adminSubmissionFilter = 'all'">All</button>
+                                            <button type="button" :class="{ active: adminSubmissionFilter === 'pending' }" @click="adminSubmissionFilter = 'pending'">Pending</button>
+                                            <button type="button" :class="{ active: adminSubmissionFilter === 'approved' }" @click="adminSubmissionFilter = 'approved'">Accepted</button>
+                                            <button type="button" :class="{ active: adminSubmissionFilter === 'rejected' }" @click="adminSubmissionFilter = 'rejected'">Denied</button>
+                                        </div>
+                                        <div class="submission-filters admin-review-filters" role="group" aria-label="Sort record submissions">
+                                            <button type="button" :class="{ active: adminSubmissionSort === 'newest' }" @click="adminSubmissionSort = 'newest'">Most recently interacted</button>
+                                            <button type="button" :class="{ active: adminSubmissionSort === 'oldest' }" @click="adminSubmissionSort = 'oldest'">Least recently interacted</button>
+                                        </div>
+
+                                        <div v-if="filteredAdminSubmissions.length" class="admin-table-list">
                                             <article
-                                                v-for="submission in adminSubmissions"
+                                                v-for="submission in filteredAdminSubmissions"
                                                 :key="submission.id"
                                                 class="admin-submission-card"
                                             >
                                                 <div class="admin-submission-top">
                                                     <div>
                                                         <strong>{{ shortId(submission.id) }}</strong>
-                                                        <small>Submitted {{ formatDateTime(submission.submitted_at) }}</small>
+                                                        <small>Last interacted {{ formatDateTime(getSubmissionInteractionDate(submission)) }}</small>
                                                     </div>
 
                                                     <span
@@ -2654,12 +2697,23 @@ export default {
                                         </div>
 
                                         <div v-if="adminError" class="admin-error" role="alert">{{ adminError }}</div>
-                                        <div v-if="adminLevelSubmissions.length" class="admin-table-list">
-                                            <article v-for="submission in adminLevelSubmissions" :key="submission.id" class="admin-submission-card">
+                                        <div class="submission-filters admin-review-filters" role="group" aria-label="Filter level proposals by status">
+                                            <button type="button" :class="{ active: adminLevelSubmissionFilter === 'all' }" @click="adminLevelSubmissionFilter = 'all'">All</button>
+                                            <button type="button" :class="{ active: adminLevelSubmissionFilter === 'pending' }" @click="adminLevelSubmissionFilter = 'pending'">Pending</button>
+                                            <button type="button" :class="{ active: adminLevelSubmissionFilter === 'approved' }" @click="adminLevelSubmissionFilter = 'approved'">Accepted</button>
+                                            <button type="button" :class="{ active: adminLevelSubmissionFilter === 'rejected' }" @click="adminLevelSubmissionFilter = 'rejected'">Denied</button>
+                                        </div>
+                                        <div class="submission-filters admin-review-filters" role="group" aria-label="Sort level proposals">
+                                            <button type="button" :class="{ active: adminLevelSubmissionSort === 'newest' }" @click="adminLevelSubmissionSort = 'newest'">Most recently interacted</button>
+                                            <button type="button" :class="{ active: adminLevelSubmissionSort === 'oldest' }" @click="adminLevelSubmissionSort = 'oldest'">Least recently interacted</button>
+                                        </div>
+
+                                        <div v-if="filteredAdminLevelSubmissions.length" class="admin-table-list">
+                                            <article v-for="submission in filteredAdminLevelSubmissions" :key="submission.id" class="admin-submission-card">
                                                 <div class="admin-submission-top">
                                                     <div>
                                                         <strong>{{ submission.name }}</strong>
-                                                        <small>Submitted {{ formatDateTime(submission.submitted_at) }}</small>
+                                                        <small>Last interacted {{ formatDateTime(getSubmissionInteractionDate(submission)) }}</small>
                                                     </div>
                                                     <span class="submission-status" :class="submission.status">{{ submission.status }}</span>
                                                 </div>

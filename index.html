@@ -94,6 +94,10 @@
                     <span class="type-label-lg">Notifications</span>
                     <span v-if="store.unreadNotificationCount" class="rail-notification-count">{{ store.unreadNotificationCount > 99 ? '99+' : store.unreadNotificationCount }}</span>
                 </router-link>
+                <router-link class="nav__tab rail-link rail-submit-record-link" to="/submit-record">
+                    <span class="rail-icon">＋</span>
+                    <span class="type-label-lg">Submit Record</span>
+                </router-link>
                 <a class="rail-discord" href="https://discord.gg/PzxyPEEQWh" target="_blank" rel="noopener noreferrer" aria-label="Discord">
                     <img src="./assets/discord.svg" alt="" />
                     <span>Community Discord</span>

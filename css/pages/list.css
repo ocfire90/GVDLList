@@ -446,10 +446,11 @@
 .page-list .list .list-section-divider:first-child td {
     padding-top: 0;
 }
-.page-list .list .list-section-divider td {
+.page-list .list-section-divider-content {
     display: flex;
     align-items: center;
     gap: 0.9rem;
+    width: 100%;
 }
 .page-list .list .list-section-divider span {
     flex: 0 0 auto;

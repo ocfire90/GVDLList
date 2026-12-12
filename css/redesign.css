@@ -1607,3 +1607,29 @@ main.page-list {
         gap: 8px;
     }
 }
+
+
+/* Primary player action in the Your Space rail section. */
+.app-rail .nav__tab.rail-submit-record-link {
+    margin-top: 3px;
+    color: #092328;
+    background: var(--gvdL-sage);
+    border: 1px solid var(--gvdL-sage);
+}
+.app-rail .nav__tab.rail-submit-record-link .rail-icon {
+    color: #092328;
+    font-size: 21px;
+    font-weight: 800;
+}
+.app-rail .nav__tab.rail-submit-record-link:hover {
+    color: #092328;
+    background: #A2CBA7;
+}
+.app-rail .nav__tab.rail-submit-record-link.router-link-active {
+    color: #092328;
+    background: #A2CBA7;
+    box-shadow: inset 3px 0 0 #092328;
+}
+.app-rail .nav__tab.rail-submit-record-link.router-link-active .rail-icon {
+    color: #092328;
+}

@@ -17,7 +17,15 @@ export default {
         <main v-else class="page-list" :class="{ 'mobile-level-open': mobileLevelOpen }">
             <div class="list-container">
                 <table class="list" v-if="list">
-                    <tr v-for="([level, err], i) in list">
+                    <template v-for="([level, err], i) in list" :key="level?.path || err || i">
+                        <tr v-if="i === 0 || i === 75 || i === 150" class="list-section-divider">
+                            <td colspan="2">
+                                <div class="list-section-divider-line"></div>
+                                <span>{{ i === 0 ? 'Main List' : i === 75 ? 'Extended List' : 'Legacy List' }}</span>
+                                <div class="list-section-divider-line"></div>
+                            </td>
+                        </tr>
+                        <tr>
                         <td class="rank">
                             <p v-if="i + 1 <= 150" class="type-label-lg">#{{ i + 1 }}</p>
                             <p v-else class="type-label-lg">Legacy</p>
@@ -27,7 +35,8 @@ export default {
                                 <span class="type-label-lg">{{ level?.name || \`Error (\${err}.json)\` }}</span>
                             </button>
                         </td>
-                    </tr>
+                        </tr>
+                    </template>
                 </table>
             </div>
 

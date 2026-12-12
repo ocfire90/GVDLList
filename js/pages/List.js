@@ -20,9 +20,11 @@ export default {
                     <template v-for="([level, err], i) in list" :key="level?.path || err || i">
                         <tr v-if="i === 0 || i === 75 || i === 150" class="list-section-divider">
                             <td colspan="2">
-                                <div class="list-section-divider-line"></div>
-                                <span>{{ i === 0 ? 'Main List' : i === 75 ? 'Extended List' : 'Legacy List' }}</span>
-                                <div class="list-section-divider-line"></div>
+                                <div class="list-section-divider-content">
+                                    <div class="list-section-divider-line"></div>
+                                    <span>{{ i === 0 ? 'Main List' : i === 75 ? 'Extended List' : 'Legacy List' }}</span>
+                                    <div class="list-section-divider-line"></div>
+                                </div>
                             </td>
                         </tr>
                         <tr>

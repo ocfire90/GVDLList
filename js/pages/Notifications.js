@@ -20,8 +20,13 @@ export default {
         followingUnread() {
             return this.notifications.filter(item => item.category === 'following' && !item.read_at).length;
         },
+        globalUnread() {
+            return this.notifications.filter(item => item.category === 'global' && !item.read_at).length;
+        },
         activeUnread() {
-            return this.activeCategory === 'for_you' ? this.forYouUnread : this.followingUnread;
+            if (this.activeCategory === 'for_you') return this.forYouUnread;
+            if (this.activeCategory === 'following') return this.followingUnread;
+            return this.globalUnread;
         },
     },
 
@@ -104,9 +109,26 @@ export default {
 
         async openNotification(notification) {
             await this.markNotificationRead(notification);
-            const destination = typeof notification.link_path === 'string' && notification.link_path.startsWith('/')
+            let destination = typeof notification.link_path === 'string' && notification.link_path.startsWith('/')
                 ? notification.link_path
                 : '/account';
+
+            // A level ID is the source of truth for level-specific notifications.
+            // Older notifications only linked to /list, which selected #1 by default.
+            if (notification.level_id && !destination.includes('?level=')) {
+                const { data, error } = await supabase
+                    .from('levels')
+                    .select('id, legacy_path')
+                    .eq('id', notification.level_id)
+                    .maybeSingle();
+                if (!error && data) {
+                    const levelPath = data.legacy_path || data.id;
+                    destination = '/list?level=' + encodeURIComponent(levelPath);
+                }
+            } else if (!notification.level_id && destination === '/list') {
+                destination = '/account';
+            }
+
             if (this.$route.fullPath !== destination) this.$router.push(destination);
         },
 
@@ -147,6 +169,10 @@ export default {
                         <span>Following</span>
                         <span v-if="followingUnread" class="notifications-tab-count">{{ followingUnread }}</span>
                     </button>
+                    <button type="button" role="tab" :aria-selected="activeCategory === 'global'" :class="{ active: activeCategory === 'global' }" @click="activeCategory = 'global'">
+                        <span>Global</span>
+                        <span v-if="globalUnread" class="notifications-tab-count">{{ globalUnread }}</span>
+                    </button>
                 </div>
 
                 <div v-if="error" class="notifications-error" role="alert">{{ error }}</div>
@@ -163,8 +189,8 @@ export default {
 
                 <div v-else-if="!activeNotifications.length" class="notifications-empty">
                     <div class="notifications-empty-icon">♧</div>
-                    <h2>{{ activeCategory === 'for_you' ? 'You’re all caught up' : 'No updates from followed players yet' }}</h2>
-                    <p>{{ activeCategory === 'for_you' ? 'Accepted submissions, level movements and future achievements will appear here.' : 'New personal bests, completions and verifications from players you follow will appear here.' }}</p>
+                    <h2>{{ activeCategory === 'for_you' ? 'You’re all caught up' : activeCategory === 'following' ? 'No updates from followed players yet' : 'No global announcements yet' }}</h2>
+                    <p>{{ activeCategory === 'for_you' ? 'Accepted submissions, level movements and future achievements will appear here.' : activeCategory === 'following' ? 'New personal bests, completions and verifications from players you follow will appear here.' : 'Top 20 placement updates and announcements from GVDL staff will appear here.' }}</p>
                 </div>
 
                 <div v-else class="notifications-list">

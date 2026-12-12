@@ -9,6 +9,10 @@ export default {
         activeTab: 'login',
         activeSection: 'profile',
         activeAdminTab: 'overview',
+        adminNotificationTitle: '',
+        adminNotificationMessage: '',
+        adminNotificationLevelId: '',
+        adminNotificationSending: false,
         bulkUpdateType: 'difficulty',
         bulkUpdateSort: 'default',
         bulkUpdateSearch: '',
@@ -453,6 +457,7 @@ export default {
                 'players',
                 'admins',
                 'logs',
+                'notifications',
             ];
 
             if (!allowedTabs.includes(tab)) return;
@@ -635,6 +640,32 @@ export default {
 
             if (this.activeSection === 'admin') {
                 this.activeSection = 'profile';
+            }
+        },
+
+        async sendAdminNotification() {
+            if (!this.isAdmin || this.adminNotificationSending) return;
+            this.adminNotificationSending = true;
+            this.adminActionMessage = '';
+            this.adminActionMessageType = '';
+            try {
+                const { data, error } = await supabase.rpc('publish_global_notification', {
+                    p_title: this.adminNotificationTitle,
+                    p_message: this.adminNotificationMessage,
+                    p_level_id: this.adminNotificationLevelId || null,
+                });
+                if (error) throw error;
+                this.adminActionMessage = `Global notification sent to ${data ?? 'all'} registered players.`;
+                this.adminActionMessageType = 'success';
+                this.adminNotificationTitle = '';
+                this.adminNotificationMessage = '';
+                this.adminNotificationLevelId = '';
+            } catch (error) {
+                console.error('Failed to publish global notification:', error);
+                this.adminActionMessage = error.message || 'The global notification could not be sent.';
+                this.adminActionMessageType = 'error';
+            } finally {
+                this.adminNotificationSending = false;
             }
         },
 
@@ -2765,6 +2796,7 @@ export default {
                                             { id: 'players', label: 'Players' },
                                             ...(isOwner ? [{ id: 'admins', label: 'Admins' }] : []),
                                             { id: 'logs', label: 'Activity Logs' },
+                                            { id: 'notifications', label: 'Notifications' },
                                         ]"
                                         :key="tab.id"
                                         type="button"
@@ -3597,6 +3629,37 @@ export default {
                                             </div>
                                         </div>
 
+                                    </template>
+
+                                    <!-- GLOBAL NOTIFICATION COMPOSER -->
+                                    <template v-else-if="activeAdminTab === 'notifications'">
+                                        <div class="admin-section-intro">
+                                            <h2>Global Notifications</h2>
+                                            <p>Send an announcement to every registered GVDL player. You can optionally attach a level so the notification opens that level.</p>
+                                        </div>
+
+                                        <form class="admin-global-notification-form" @submit.prevent="sendAdminNotification">
+                                            <label>
+                                                <span>Notification title</span>
+                                                <input v-model.trim="adminNotificationTitle" type="text" maxlength="120" placeholder="e.g. New update to the Main List" required />
+                                            </label>
+                                            <label>
+                                                <span>Message</span>
+                                                <textarea v-model.trim="adminNotificationMessage" rows="4" maxlength="1000" placeholder="Write your announcement..." required></textarea>
+                                            </label>
+                                            <label>
+                                                <span>Attach a level (optional)</span>
+                                                <select v-model="adminNotificationLevelId">
+                                                    <option value="">No level attached</option>
+                                                    <option v-for="level in adminLevels" :key="level.id" :value="level.id">{{ level.name }}</option>
+                                                </select>
+                                            </label>
+                                            <p class="admin-notification-hint">The announcement will appear in the Global tab for all registered accounts.</p>
+                                            <button class="account-submit" type="submit" :disabled="adminNotificationSending || !adminNotificationTitle || !adminNotificationMessage">
+                                                {{ adminNotificationSending ? 'Sending...' : 'Send global notification' }}
+                                            </button>
+                                        </form>
+                                        <p v-if="adminActionMessage" class="admin-import-message" :class="adminActionMessageType">{{ adminActionMessage }}</p>
                                     </template>
 
                                     <!-- MODERATION LOGS -->

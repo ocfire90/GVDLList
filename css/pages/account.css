@@ -2920,3 +2920,37 @@
         flex: 1;
     }
 }
+
+.admin-global-notification-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    max-width: 760px;
+    padding: 22px;
+    border: 1px solid var(--border, #31514e);
+    border-radius: 12px;
+    background: var(--background-secondary, #102b29);
+}
+.admin-global-notification-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: var(--text-primary, #e8f1ed);
+    font-size: 12px;
+    font-weight: 700;
+}
+.admin-global-notification-form input,
+.admin-global-notification-form textarea,
+.admin-global-notification-form select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 12px;
+    border: 1px solid var(--border, #31514e);
+    border-radius: 8px;
+    background: var(--background-primary, #092328);
+    color: var(--text-primary, #e8f1ed);
+    font: inherit;
+    font-size: 13px;
+}
+.admin-global-notification-form textarea { resize: vertical; min-height: 100px; }
+.admin-notification-hint { margin: 0; color: var(--text-secondary, #9eaaa5); font-size: 11px; }

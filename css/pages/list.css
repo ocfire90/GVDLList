@@ -437,3 +437,32 @@
     object-fit: contain;
     flex: 0 0 auto;
 }
+
+/* Single-page divisions between the Main, Extended and Legacy lists */
+.page-list .list .list-section-divider td {
+    padding: 1.4rem 0.75rem 0.65rem;
+    border: 0;
+}
+.page-list .list .list-section-divider:first-child td {
+    padding-top: 0;
+}
+.page-list .list .list-section-divider td {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+}
+.page-list .list .list-section-divider span {
+    flex: 0 0 auto;
+    color: var(--color-on-background);
+    font-family: "Manrope", sans-serif;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+.page-list .list .list-section-divider-line {
+    flex: 1 1 auto;
+    height: 1px;
+    background: var(--color-border, rgba(139, 187, 146, 0.35));
+}

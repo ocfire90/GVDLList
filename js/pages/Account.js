@@ -2511,61 +2511,66 @@ export default {
                                             </div>
                                         </div>
 
-                                        <template v-if="!statsLoading && profileEntry">
-                                            <section v-if="profileEntry.completed.length" class="leaderboard-record-section">
-                                                <h2>Completions <span>({{ profileEntry.completed.length }})</span></h2>
-                                                <table class="table records-table"><tbody>
-                                                    <tr v-for="(item, index) in profileEntry.completed" :key="item.rank + '-' + item.type + '-' + index" class="record-row" :class="{ 'verification-record': item.type === 'verifier', 'first-victor-record': item.type === 'first-victor', 'completion-record': item.type !== 'verifier' && item.type !== 'first-victor' }">
-                                                        <td class="rank"><p>{{ levelPositionLabel(item.rank) }}</p></td>
-                                                        <td class="level"><div class="level-name-group">
-                                                            <a v-if="item.path" class="type-label-lg" :href="levelUrl(item)">{{ item.level }}</a>
-                                                            <span v-else class="type-label-lg">{{ item.level }}</span>
-                                                            <span v-if="item.type === 'verifier'" class="achievement-label verifier-label">Verifier</span>
-                                                            <span v-if="item.type === 'first-victor'" class="achievement-label first-victor-label">First Victor</span>
-                                                        </div></td>
-                                                        <td class="score"><p>+{{ localize(item.score) }}</p></td>
-                                                    </tr>
-                                                </tbody></table>
-                                            </section>
-                                            <section v-if="profileEntry.progressed.length" class="leaderboard-record-section">
-                                                <h2>Progress <span>({{ profileEntry.progressed.length }})</span></h2>
-                                                <table class="table records-table"><tbody>
-                                                    <tr v-for="item in profileEntry.progressed" :key="item.rank + '-' + item.percent" class="record-row progress-record">
-                                                        <td class="rank"><p>{{ levelPositionLabel(item.rank) }}</p></td>
-                                                        <td class="level">
-                                                            <a v-if="item.path" class="type-label-lg" :href="levelUrl(item)">{{ item.percent }}% {{ item.level }}</a>
-                                                            <span v-else class="type-label-lg">{{ item.percent }}% {{ item.level }}</span>
-                                                        </td>
-                                                        <td class="score"><p>+{{ localize(item.score) }}</p></td>
-                                                    </tr>
-                                                </tbody></table>
-                                            </section>
-                                            <section v-if="profileEntry.legacy.length" class="leaderboard-record-section leaderboard-legacy-section">
-                                                <h2>Legacy <span>({{ profileEntry.legacy.length }})</span></h2>
-                                                <table class="table records-table"><tbody>
-                                                    <tr v-for="(item, index) in profileEntry.legacy" :key="'legacy-' + item.rank + '-' + item.type + '-' + index" class="record-row" :class="{ 'verification-record': item.type === 'verifier', 'first-victor-record': item.type === 'first-victor', 'progress-record': item.percent != null, 'completion-record': item.percent == null && item.type !== 'verifier' && item.type !== 'first-victor' }">
-                                                        <td class="rank legacy-rank"><p>Legacy</p></td>
-                                                        <td class="level"><div class="level-name-group">
-                                                            <a v-if="item.path" class="type-label-lg" :href="levelUrl(item)">{{ item.percent != null ? item.percent + '% ' : '' }}{{ item.level }}</a>
-                                                            <span v-else class="type-label-lg">{{ item.percent != null ? item.percent + '% ' : '' }}{{ item.level }}</span>
-                                                            <span v-if="item.type === 'verifier'" class="achievement-label verifier-label">Verifier</span>
-                                                            <span v-if="item.type === 'first-victor'" class="achievement-label first-victor-label">First Victor</span>
-                                                        </div></td>
-                                                        <td class="score"><p>+{{ localize(item.score) }}</p></td>
-                                                    </tr>
-                                                </tbody></table>
-                                            </section>
-                                            <div v-if="!profileEntry.completed.length && !profileEntry.progressed.length && !profileEntry.legacy.length" class="leaderboard-no-records">
-                                                <p>This player currently has no listed records.</p>
-                                            </div>
-                                        </template>
-
                                         <div class="player-profile-footer">
                                             <span>GRAB VR DEMON LIST</span>
                                             <span>PLAYER PROFILE</span>
                                         </div>
 
                                     </div>
+                                </div>
+
+                                <div class="page-leaderboard">
+                                    <div class="player">
+                                                                                <template v-if="!statsLoading && profileEntry">
+                                                                                    <section v-if="profileEntry.completed.length" class="leaderboard-record-section">
+                                                                                        <h2>Completions <span>({{ profileEntry.completed.length }})</span></h2>
+                                                                                        <table class="table records-table"><tbody>
+                                                                                            <tr v-for="(item, index) in profileEntry.completed" :key="item.rank + '-' + item.type + '-' + index" class="record-row" :class="{ 'verification-record': item.type === 'verifier', 'first-victor-record': item.type === 'first-victor', 'completion-record': item.type !== 'verifier' && item.type !== 'first-victor' }">
+                                                                                                <td class="rank"><p>{{ levelPositionLabel(item.rank) }}</p></td>
+                                                                                                <td class="level"><div class="level-name-group">
+                                                                                                    <a v-if="item.path" class="type-label-lg" :href="levelUrl(item)">{{ item.level }}</a>
+                                                                                                    <span v-else class="type-label-lg">{{ item.level }}</span>
+                                                                                                    <span v-if="item.type === 'verifier'" class="achievement-label verifier-label">Verifier</span>
+                                                                                                    <span v-if="item.type === 'first-victor'" class="achievement-label first-victor-label">First Victor</span>
+                                                                                                </div></td>
+                                                                                                <td class="score"><p>+{{ localize(item.score) }}</p></td>
+                                                                                            </tr>
+                                                                                        </tbody></table>
+                                                                                    </section>
+                                                                                    <section v-if="profileEntry.progressed.length" class="leaderboard-record-section">
+                                                                                        <h2>Progress <span>({{ profileEntry.progressed.length }})</span></h2>
+                                                                                        <table class="table records-table"><tbody>
+                                                                                            <tr v-for="item in profileEntry.progressed" :key="item.rank + '-' + item.percent" class="record-row progress-record">
+                                                                                                <td class="rank"><p>{{ levelPositionLabel(item.rank) }}</p></td>
+                                                                                                <td class="level">
+                                                                                                    <a v-if="item.path" class="type-label-lg" :href="levelUrl(item)">{{ item.percent }}% {{ item.level }}</a>
+                                                                                                    <span v-else class="type-label-lg">{{ item.percent }}% {{ item.level }}</span>
+                                                                                                </td>
+                                                                                                <td class="score"><p>+{{ localize(item.score) }}</p></td>
+                                                                                            </tr>
+                                                                                        </tbody></table>
+                                                                                    </section>
+                                                                                    <section v-if="profileEntry.legacy.length" class="leaderboard-record-section leaderboard-legacy-section">
+                                                                                        <h2>Legacy <span>({{ profileEntry.legacy.length }})</span></h2>
+                                                                                        <table class="table records-table"><tbody>
+                                                                                            <tr v-for="(item, index) in profileEntry.legacy" :key="'legacy-' + item.rank + '-' + item.type + '-' + index" class="record-row" :class="{ 'verification-record': item.type === 'verifier', 'first-victor-record': item.type === 'first-victor', 'progress-record': item.percent != null, 'completion-record': item.percent == null && item.type !== 'verifier' && item.type !== 'first-victor' }">
+                                                                                                <td class="rank legacy-rank"><p>Legacy</p></td>
+                                                                                                <td class="level"><div class="level-name-group">
+                                                                                                    <a v-if="item.path" class="type-label-lg" :href="levelUrl(item)">{{ item.percent != null ? item.percent + '% ' : '' }}{{ item.level }}</a>
+                                                                                                    <span v-else class="type-label-lg">{{ item.percent != null ? item.percent + '% ' : '' }}{{ item.level }}</span>
+                                                                                                    <span v-if="item.type === 'verifier'" class="achievement-label verifier-label">Verifier</span>
+                                                                                                    <span v-if="item.type === 'first-victor'" class="achievement-label first-victor-label">First Victor</span>
+                                                                                                </div></td>
+                                                                                                <td class="score"><p>+{{ localize(item.score) }}</p></td>
+                                                                                            </tr>
+                                                                                        </tbody></table>
+                                                                                    </section>
+                                                                                    <div v-if="!profileEntry.completed.length && !profileEntry.progressed.length && !profileEntry.legacy.length" class="leaderboard-no-records">
+                                                                                        <p>This player currently has no listed records.</p>
+                                                                                    </div>
+                                                                                </template>
+                                        
+                                                                            </div>
                                 </div>
 
                             </template>

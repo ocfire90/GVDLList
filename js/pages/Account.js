@@ -1,6 +1,13 @@
-import { normalizeDifficulty } from "../util.js";
+import { normalizeDifficulty, localize } from "../util.js";
 import { supabase, store } from '../main.js';
 import { fetchLeaderboard } from '../content.js';
+
+const PROFILE_LISTS = [
+    { key: 'main', label: 'Main List', file: '_list.json' },
+    { key: 'platformer', label: 'Platformer', file: '_platformer.json' },
+    { key: 'challenge', label: 'Challenge', file: '_challenge.json' },
+    { key: 'created', label: 'Created', file: '_created.json' },
+];
 
 export default {
     data: () => ({
@@ -96,9 +103,28 @@ export default {
             firstVictories: 0,
         },
         statsLoading: true,
+        profileEntry: null,
+        profileLists: {},
+        profileLeaderboardUsername: '',
+        selectedProfileList: ['main', 'created', 'challenge', 'platformer'].includes(store.activeList) ? store.activeList : 'main',
     }),
 
     computed: {
+        profileListOptions() {
+            const username = this.profileLeaderboardUsername.toLowerCase();
+            if (!username) return [];
+            return PROFILE_LISTS.filter(list => {
+                const player = (this.profileLists[list.key] || []).find(item =>
+                    item.user.toLowerCase() === username
+                );
+                return !!player && (
+                    player.completed.length > 0 ||
+                    player.progressed.length > 0 ||
+                    player.legacy.length > 0
+                );
+            });
+        },
+
         loggedIn() {
             return !!this.store.user;
         },
@@ -1538,19 +1564,63 @@ export default {
             return `${id.slice(0, 8)}...`;
         },
 
+        localize,
+        levelPositionLabel(position) {
+            return this.selectedProfileList === 'main' && position > 150
+                ? 'Legacy'
+                : `#${position}`;
+        },
+
+        levelUrl(item) {
+            const routes = {
+                main: '/list',
+                created: '/created',
+                challenge: '/challenge',
+                platformer: '/platformer',
+            };
+            const route = routes[this.selectedProfileList] || '/';
+            return `#${route}?level=${encodeURIComponent(item.path)}`;
+        },
+
+        async changeProfileList() {
+            this.store.setActiveList(this.selectedProfileList);
+            this.updateProfileLeaderboardEntry();
+        },
+
+        updateProfileLeaderboardEntry() {
+            const leaderboard = this.profileLists[this.selectedProfileList] || [];
+            this.profileEntry = leaderboard.find(item =>
+                item.user.toLowerCase() === this.profileLeaderboardUsername.toLowerCase()
+            ) || null;
+            const entry = this.profileEntry;
+            const allRecords = [
+                ...(entry?.completed || []),
+                ...(entry?.progressed || []),
+                ...(entry?.legacy || []),
+            ];
+            this.stats = {
+                records: allRecords.length,
+                completed: allRecords.filter(item => item.type === 'completion').length,
+                progress: (entry?.progressed.length || 0) + (entry?.legacy.filter(item => item.percent != null).length || 0),
+                firstVictories: allRecords.filter(item => item.type === 'first-victor').length,
+            };
+        },
+
         async loadPlayerStats(userId) {
             this.statsLoading = true;
+            this.profileEntry = null;
             try {
                 const { data: account, error: accountError } = await supabase
                     .from('profiles')
                     .select('username')
                     .eq('id', userId)
                     .maybeSingle();
-
                 if (accountError) throw accountError;
 
                 if (!account?.username) {
-                    this.stats = { records: 0, completed: 0, progress: 0, firstVictories: 0 };
+                    this.profileLeaderboardUsername = '';
+                    this.profileLists = {};
+                    this.updateProfileLeaderboardEntry();
                     return;
                 }
 
@@ -1559,32 +1629,25 @@ export default {
                     .select('username')
                     .eq('account_id', userId)
                     .maybeSingle();
-
                 if (identityError) throw identityError;
 
-                // Legacy leaderboard data keeps its original player identity even when
-                // the account's display username changes.
-                const leaderboardUsername = linkedIdentity?.username || account.username;
-                const [leaderboard] = await fetchLeaderboard('_list.json');
-                const entry = leaderboard.find(item =>
-                    item.user.toLowerCase() === leaderboardUsername.toLowerCase()
-                );
+                // Keep the original leaderboard identity when an account display name changes.
+                this.profileLeaderboardUsername = linkedIdentity?.username || account.username;
 
-                if (!entry) {
-                    this.stats = { records: 0, completed: 0, progress: 0, firstVictories: 0 };
-                    return;
+                const results = await Promise.all(PROFILE_LISTS.map(async list => {
+                    const [leaderboard] = await fetchLeaderboard(list.file);
+                    return { key: list.key, leaderboard };
+                }));
+                this.profileLists = Object.fromEntries(results.map(result => [result.key, result.leaderboard]));
+
+                const availableLists = this.profileListOptions;
+                if (availableLists.length && !availableLists.some(list => list.key === this.selectedProfileList)) {
+                    this.selectedProfileList = availableLists[0].key;
                 }
-
-                const firstVictories = entry.completed.filter(item => item.type === 'first-victor').length;
-                const normalCompletions = entry.completed.filter(item => item.type === 'completion').length;
-                this.stats = {
-                    records: entry.completed.length + entry.progressed.length,
-                    completed: normalCompletions,
-                    progress: entry.progressed.length,
-                    firstVictories,
-                };
+                this.updateProfileLeaderboardEntry();
             } catch (error) {
                 console.error('Failed to load player statistics:', error);
+                this.profileEntry = null;
                 this.stats = { records: 0, completed: 0, progress: 0, firstVictories: 0 };
             } finally {
                 this.statsLoading = false;
@@ -2409,9 +2472,17 @@ export default {
 
                                         <div class="player-profile-divider"></div>
 
-                                        <div class="player-stats-heading">
-                                            <h3>PLAYER STATISTICS</h3>
-                                            <span>GVDL RECORDS</span>
+                                        <div class="player-stats-heading leaderboard-profile-stats-heading">
+                                            <div>
+                                                <h3>PLAYER STATISTICS</h3>
+                                                <span>GVDL RECORDS</span>
+                                            </div>
+                                            <label v-if="profileListOptions.length >= 2" class="profile-list-picker">
+                                                <span>LIST</span>
+                                                <select v-model="selectedProfileList" @change="changeProfileList">
+                                                    <option v-for="list in profileListOptions" :key="list.key" :value="list.key">{{ list.label }}</option>
+                                                </select>
+                                            </label>
                                         </div>
 
                                         <div v-if="statsLoading" class="player-stats-loading">
@@ -2439,6 +2510,55 @@ export default {
                                                 <span>First Victories</span>
                                             </div>
                                         </div>
+
+                                        <template v-if="!statsLoading && profileEntry">
+                                            <section v-if="profileEntry.completed.length" class="leaderboard-record-section">
+                                                <h2>Completions <span>({{ profileEntry.completed.length }})</span></h2>
+                                                <table class="table records-table"><tbody>
+                                                    <tr v-for="(item, index) in profileEntry.completed" :key="item.rank + '-' + item.type + '-' + index" class="record-row" :class="{ 'verification-record': item.type === 'verifier', 'first-victor-record': item.type === 'first-victor', 'completion-record': item.type !== 'verifier' && item.type !== 'first-victor' }">
+                                                        <td class="rank"><p>{{ levelPositionLabel(item.rank) }}</p></td>
+                                                        <td class="level"><div class="level-name-group">
+                                                            <a v-if="item.path" class="type-label-lg" :href="levelUrl(item)">{{ item.level }}</a>
+                                                            <span v-else class="type-label-lg">{{ item.level }}</span>
+                                                            <span v-if="item.type === 'verifier'" class="achievement-label verifier-label">Verifier</span>
+                                                            <span v-if="item.type === 'first-victor'" class="achievement-label first-victor-label">First Victor</span>
+                                                        </div></td>
+                                                        <td class="score"><p>+{{ localize(item.score) }}</p></td>
+                                                    </tr>
+                                                </tbody></table>
+                                            </section>
+                                            <section v-if="profileEntry.progressed.length" class="leaderboard-record-section">
+                                                <h2>Progress <span>({{ profileEntry.progressed.length }})</span></h2>
+                                                <table class="table records-table"><tbody>
+                                                    <tr v-for="item in profileEntry.progressed" :key="item.rank + '-' + item.percent" class="record-row progress-record">
+                                                        <td class="rank"><p>{{ levelPositionLabel(item.rank) }}</p></td>
+                                                        <td class="level">
+                                                            <a v-if="item.path" class="type-label-lg" :href="levelUrl(item)">{{ item.percent }}% {{ item.level }}</a>
+                                                            <span v-else class="type-label-lg">{{ item.percent }}% {{ item.level }}</span>
+                                                        </td>
+                                                        <td class="score"><p>+{{ localize(item.score) }}</p></td>
+                                                    </tr>
+                                                </tbody></table>
+                                            </section>
+                                            <section v-if="profileEntry.legacy.length" class="leaderboard-record-section leaderboard-legacy-section">
+                                                <h2>Legacy <span>({{ profileEntry.legacy.length }})</span></h2>
+                                                <table class="table records-table"><tbody>
+                                                    <tr v-for="(item, index) in profileEntry.legacy" :key="'legacy-' + item.rank + '-' + item.type + '-' + index" class="record-row" :class="{ 'verification-record': item.type === 'verifier', 'first-victor-record': item.type === 'first-victor', 'progress-record': item.percent != null, 'completion-record': item.percent == null && item.type !== 'verifier' && item.type !== 'first-victor' }">
+                                                        <td class="rank legacy-rank"><p>Legacy</p></td>
+                                                        <td class="level"><div class="level-name-group">
+                                                            <a v-if="item.path" class="type-label-lg" :href="levelUrl(item)">{{ item.percent != null ? item.percent + '% ' : '' }}{{ item.level }}</a>
+                                                            <span v-else class="type-label-lg">{{ item.percent != null ? item.percent + '% ' : '' }}{{ item.level }}</span>
+                                                            <span v-if="item.type === 'verifier'" class="achievement-label verifier-label">Verifier</span>
+                                                            <span v-if="item.type === 'first-victor'" class="achievement-label first-victor-label">First Victor</span>
+                                                        </div></td>
+                                                        <td class="score"><p>+{{ localize(item.score) }}</p></td>
+                                                    </tr>
+                                                </tbody></table>
+                                            </section>
+                                            <div v-if="!profileEntry.completed.length && !profileEntry.progressed.length && !profileEntry.legacy.length" class="leaderboard-no-records">
+                                                <p>This player currently has no listed records.</p>
+                                            </div>
+                                        </template>
 
                                         <div class="player-profile-footer">
                                             <span>GRAB VR DEMON LIST</span>

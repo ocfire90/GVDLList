@@ -1105,3 +1105,62 @@ main.page-submit-record {
     background: transparent;
     box-shadow: none;
 }
+
+
+/* Search is one control: the wrapper owns the only visible surface. */
+.submit-record-level-modal .submit-record-level-search {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    width: min(700px, 62%) !important;
+    min-height: 48px !important;
+    padding: 0 14px !important;
+    overflow: hidden !important;
+    border: 1px solid #12544F !important;
+    border-radius: 8px !important;
+    background: #092328 !important;
+    box-shadow: none !important;
+}
+
+.submit-record-level-modal .submit-record-level-search > input,
+.submit-record-level-modal .submit-record-level-search > input[type="search"] {
+    all: unset !important;
+    display: block !important;
+    flex: 1 1 auto !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    height: 46px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    outline: 0 !important;
+    background: transparent !important;
+    color: #e8f0eb !important;
+    box-shadow: none !important;
+    font: inherit !important;
+    font-size: 14px !important;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+}
+
+.submit-record-level-modal .submit-record-level-search > input::placeholder {
+    color: rgba(187, 211, 190, 0.62) !important;
+    opacity: 1 !important;
+}
+
+.submit-record-level-modal .submit-record-level-search > input::-webkit-search-cancel-button,
+.submit-record-level-modal .submit-record-level-search > input::-webkit-search-decoration {
+    display: none !important;
+    -webkit-appearance: none !important;
+}
+
+.submit-record-level-modal .submit-record-level-search > button {
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    color: #8BBB92 !important;
+    box-shadow: none !important;
+}

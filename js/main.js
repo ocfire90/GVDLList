@@ -148,18 +148,28 @@ async function restoreSession() {
 
 restoreSession();
 
-// Listen for login, logout and session changes
+// Listen for login, logout and session changes.
 supabase.auth.onAuthStateChange((_event, session) => {
-    store.user = session?.user || null;
+    const nextUser = session?.user || null;
+    const currentUserId = store.user?.id || null;
+    const nextUserId = nextUser?.id || null;
+
+    // Token refreshes and other events for the same account are not new
+    // logins. Keep the existing profile and page data mounted.
+    if (currentUserId === nextUserId) {
+        store.authReady = true;
+        return;
+    }
+
+    store.user = nextUser;
     store.profile = null;
     store.accountRestriction = null;
     store.unreadNotificationCount = 0;
+    watchNotifications(nextUserId);
 
-    if (store.user) {
-        const userId = store.user.id;
-
+    if (nextUserId) {
         // Defer the profile request until the auth callback completes.
-        Promise.resolve().then(() => loadProfile(userId));
+        Promise.resolve().then(() => loadProfile(nextUserId));
     }
 
     store.authReady = true;

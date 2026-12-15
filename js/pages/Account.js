@@ -140,12 +140,10 @@ export default {
             let levels = [...this.adminLevels];
             if (this.bulkUpdateType === 'minimum-percent') {
                 levels = levels.filter(level => {
-                    const position = this.getMainListPosition(level);
-                    return position !== null && Number(position) >= 1 && Number(position) <= 75;
+                    const rank = Number(level.spreadsheet_rank);
+                    return Number.isFinite(rank) && rank >= 1 && rank <= 75;
                 });
-            }
-            if (this.bulkUpdateType === 'minimum-percent') {
-                levels.sort((a, b) => Number(this.getMainListPosition(a) ?? Infinity) - Number(this.getMainListPosition(b) ?? Infinity));
+                levels.sort((a, b) => Number(a.spreadsheet_rank) - Number(b.spreadsheet_rank));
             }
             if (this.bulkUpdateSort !== 'missing-first') return levels;
 

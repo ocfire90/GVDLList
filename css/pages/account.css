@@ -2954,3 +2954,84 @@
 }
 .admin-global-notification-form textarea { resize: vertical; min-height: 100px; }
 .admin-notification-hint { margin: 0; color: var(--text-secondary, #9eaaa5); font-size: 11px; }
+
+
+/* Account profile records mirror the leaderboard profile layout. */
+.account-profile-records {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 0 0.5rem 1.5rem;
+}
+.account-profile-records .leaderboard-record-section {
+    min-width: 0;
+}
+.account-profile-records .leaderboard-record-section h2 {
+    display: flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    margin: 0 0 0.65rem;
+    font-size: 1.15rem;
+}
+.account-profile-records .leaderboard-record-section h2 span {
+    font-size: 0.85rem;
+    opacity: 0.65;
+}
+.account-profile-records .records-table {
+    table-layout: fixed;
+    width: 100%;
+    margin-top: 0;
+    border-collapse: separate;
+    border-spacing: 0 0.45rem;
+}
+.account-profile-records .records-table .record-row td {
+    padding: 0.45rem 0.8rem;
+    vertical-align: middle;
+    background: rgba(156, 163, 175, 0.12);
+    line-height: 1.3;
+}
+.account-profile-records .records-table .record-row td:first-child { border-radius: 6px 0 0 6px; }
+.account-profile-records .records-table .record-row td:last-child { border-radius: 0 6px 6px 0; }
+.account-profile-records .records-table .rank { width: 3.5rem; text-align: center; white-space: nowrap; }
+.account-profile-records .records-table .level { width: 100%; overflow-wrap: anywhere; vertical-align: middle; }
+.account-profile-records .records-table .score { width: 6rem; text-align: right; white-space: nowrap; }
+.account-profile-records .records-table .rank p,
+.account-profile-records .records-table .score p { margin: 0; padding: 0; text-align: right; }
+.account-profile-records .records-table .rank p {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 2.5rem; height: 2rem; padding: 0 0.4rem;
+    border-radius: 6px; background: #454b55; color: #fff;
+    font-size: 0.85rem; font-weight: 700; text-align: center; line-height: 1;
+}
+.account-profile-records .records-table .level-name-group {
+    display: inline-flex; align-items: center; flex-wrap: wrap;
+    gap: 0.45rem; max-width: 100%; vertical-align: middle;
+}
+.account-profile-records .records-table .level-name-group a,
+.account-profile-records .records-table .level-name-group > span:not(.achievement-label) {
+    display: inline; padding: 0; min-width: 0; margin: 0;
+    line-height: inherit; overflow-wrap: anywhere;
+}
+.account-profile-records .records-table a:hover { text-decoration: underline; }
+.account-profile-records .records-table .completion-record td,
+.account-profile-records .records-table .progress-record td { background: rgba(156, 163, 175, 0.12); }
+.account-profile-records .records-table .completion-record .rank p,
+.account-profile-records .records-table .progress-record .rank p { background: #454b55; }
+.account-profile-records .records-table .verification-record td { background: rgba(229, 179, 65, 0.12); }
+.account-profile-records .records-table .verification-record .rank p,
+.account-profile-records .records-table .verification-record .achievement-label { background: #765414; color: #ffe5a0; }
+.account-profile-records .records-table .first-victor-record td { background: rgba(22, 163, 74, 0.12); }
+.account-profile-records .records-table .first-victor-record .rank p,
+.account-profile-records .records-table .first-victor-record .achievement-label { background: #176b36; color: #b9f6ca; }
+.account-profile-records .records-table .achievement-label {
+    display: inline-block; flex: 0 0 auto; position: relative; top: 1px;
+    padding: 2px 6px; margin: 0; border-radius: 4px;
+    font-family: "Manrope", sans-serif; font-size: 0.7rem;
+    font-weight: 700; line-height: 1.3; white-space: nowrap;
+}
+.account-profile-records .leaderboard-no-records { padding: 2rem 1rem; text-align: center; opacity: 0.75; }
+@media (max-width: 600px) {
+    .account-profile-records { padding-inline: 0; }
+    .account-profile-records .records-table .rank { width: 2.5rem; }
+    .account-profile-records .records-table .score { width: 5rem; }
+}

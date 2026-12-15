@@ -1642,6 +1642,9 @@ main.page-list {
 /* Mobile navigation: logo and quick actions on row one, three destinations below. */
 @media (max-width: 760px) {
     body > header.app-rail {
+        position: sticky;
+        top: 0;
+        z-index: 100;
         display: flex;
         flex-direction: column;
         align-items: stretch;

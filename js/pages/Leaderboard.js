@@ -18,6 +18,7 @@ export default {
         displayNames: {},
         loading: true,
         selectedUser: '',
+        mobilePlayerOpen: false,
         selectedList: ['main', 'created', 'challenge', 'platformer'].includes(store.activeList) ? store.activeList : 'main',
         listRequest: 0,
         listLeaderboards: {},
@@ -157,6 +158,7 @@ export default {
                 </section>
 
                 <section class="player-container">
+                    <button type="button" class="leaderboard-mobile-back" @click="backToLeaderboard">← Back to leaderboard</button>
                     <div v-if="!entry" class="player-empty">
                         <h2>Select a player</h2>
                         <p>Choose someone from the leaderboard to view their profile and records.</p>
@@ -353,6 +355,11 @@ export default {
         selectPlayer(username) {
             if (!this.leaderboard.some(item => item.user === username)) return;
             this.selectedUser = username;
+            this.mobilePlayerOpen = true;
+        },
+
+        backToLeaderboard() {
+            this.mobilePlayerOpen = false;
         },
 
         async changeProfileList() {

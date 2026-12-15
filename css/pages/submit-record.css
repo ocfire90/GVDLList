@@ -421,3 +421,101 @@ main.page-submit-record {
         width: 100%;
     }
 }
+
+
+/* Single-control searchable level dropdown. */
+.submit-record-level-picker {
+    position: relative;
+    z-index: 5;
+}
+
+.submit-record-level-combobox {
+    position: relative;
+}
+
+.submit-record-level-combobox > input {
+    padding-right: 42px;
+}
+
+.submit-record-level-chevron {
+    position: absolute;
+    top: 50%;
+    right: 15px;
+    z-index: 1;
+    transform: translateY(-50%);
+    color: color-mix(in srgb, var(--color-on-background) 58%, transparent);
+    pointer-events: none;
+    font-size: 18px;
+}
+
+.submit-record-level-combobox.open > input {
+    border-color: var(--color-primary);
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.submit-record-level-options {
+    position: absolute;
+    top: calc(100% - 1px);
+    left: 0;
+    right: 0;
+    z-index: 20;
+    max-height: 280px;
+    overflow-y: auto;
+    border: 1px solid var(--color-primary);
+    border-top: 0;
+    border-radius: 0 0 7px 7px;
+    background: var(--color-background);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
+}
+
+.submit-record-level-option {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 11px 13px;
+    border: 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-on-background) 7%, transparent);
+    background: transparent;
+    color: var(--color-on-background);
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+}
+
+.submit-record-level-option:last-child {
+    border-bottom: 0;
+}
+
+.submit-record-level-option:hover,
+.submit-record-level-option.selected {
+    background: color-mix(in srgb, var(--color-primary) 13%, transparent);
+}
+
+.submit-record-level-option-rank,
+.submit-record-level-option-difficulty {
+    color: color-mix(in srgb, var(--color-on-background) 55%, transparent);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.submit-record-level-option-name {
+    overflow: hidden;
+    font-size: 11px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.submit-record-level-option-difficulty {
+    text-align: right;
+}
+
+.submit-record-level-empty {
+    padding: 14px;
+    color: color-mix(in srgb, var(--color-on-background) 58%, transparent);
+    font-size: 11px;
+    font-weight: 500;
+}

@@ -9,7 +9,10 @@ export default {
         levelsLoading: true,
         levelsError: '',
         levelSearch: '',
-        levelDropdownOpen: false,
+        levelModalOpen: false,
+        modalSelectedLevelId: '',
+        levelPage: 1,
+        levelsPerPage: 6,
         draft: {
             levelId: '',
             percentage: '',
@@ -30,6 +33,19 @@ export default {
             const query = this.levelSearch.trim().toLocaleLowerCase();
             const matches = !query ? this.levels : this.levels.filter(level => String(level.position).includes(query) || level.name.toLocaleLowerCase().includes(query) || level.difficulty.toLocaleLowerCase().includes(query));
             return [...matches].sort((a, b) => a.position - b.position);
+        },
+
+        levelPageCount() {
+            return Math.max(1, Math.ceil(this.filteredLevels.length / this.levelsPerPage));
+        },
+
+        paginatedLevels() {
+            const start = (this.levelPage - 1) * this.levelsPerPage;
+            return this.filteredLevels.slice(start, start + this.levelsPerPage);
+        },
+
+        modalSelectedLevel() {
+            return this.levels.find(level => level.id === this.modalSelectedLevelId) || null;
         },
 
         qualifyingPercentage() {
@@ -75,17 +91,30 @@ export default {
     },
 
     methods: {
-        selectLevel(level) {
-            this.draft.levelId = level.id;
-            this.levelSearch = '#' + level.position + ' · ' + level.name;
-            this.levelDropdownOpen = false;
+        openLevelModal() {
+            this.modalSelectedLevelId = this.draft.levelId || '';
+            this.levelSearch = '';
+            this.levelPage = 1;
+            this.levelModalOpen = true;
         },
-        openLevelDropdown() { this.levelDropdownOpen = true; },
-        onLevelSearch() {
-            this.draft.levelId = '';
-            this.levelDropdownOpen = true;
+
+        closeLevelModal() {
+            this.levelModalOpen = false;
         },
-        closeLevelDropdown() { this.levelDropdownOpen = false; },
+
+        toggleModalLevel(level) {
+            this.modalSelectedLevelId = this.modalSelectedLevelId === level.id ? '' : level.id;
+        },
+
+        saveLevelSelection() {
+            if (!this.modalSelectedLevelId) return;
+            this.draft.levelId = this.modalSelectedLevelId;
+            this.levelModalOpen = false;
+        },
+
+        changeLevelPage(page) {
+            this.levelPage = Math.min(this.levelPageCount, Math.max(1, page));
+        },
 
         draftStorageKey() {
             return this.store.user?.id
@@ -285,21 +314,54 @@ export default {
                         </div>
                         <template v-else>
                             <div class="submit-record-field submit-record-level-picker">
-                                <label for="record-level-search">Level</label>
-                                <div class="submit-record-level-combobox" :class="{ open: levelDropdownOpen }">
-                                    <input id="record-level-search" v-model="levelSearch" type="search" placeholder="Search for a level..." autocomplete="off" role="combobox" aria-autocomplete="list" :aria-expanded="levelDropdownOpen" aria-controls="record-level-options" @focus="openLevelDropdown" @input="onLevelSearch" @blur="closeLevelDropdown" @keydown.esc.prevent="closeLevelDropdown" @keydown.down.prevent="openLevelDropdown" />
-                                    <span class="submit-record-level-chevron" aria-hidden="true">⌄</span>
-                                    <div v-if="levelDropdownOpen" id="record-level-options" class="submit-record-level-options" role="listbox">
-                                        <button v-for="level in filteredLevels" :key="level.id" type="button" class="submit-record-level-option" :class="{ selected: draft.levelId === level.id }" role="option" :aria-selected="draft.levelId === level.id" @mousedown.prevent="selectLevel(level)">
-                                            <span class="submit-record-level-option-rank">#{{ level.position }}</span>
-                                            <span class="submit-record-level-option-name">{{ level.name }}</span>
-                                            <span class="submit-record-level-option-difficulty">{{ level.difficulty }}</span>
-                                        </button>
-                                        <div v-if="!filteredLevels.length" class="submit-record-level-empty">No matching levels found.</div>
+                                <label>Level</label>
+                                <button type="button" class="submit-record-choose-level" @click="openLevelModal">
+                                    <span>{{ selectedLevel ? '#' + selectedLevel.position + ' · ' + selectedLevel.name : 'Choose a level' }}</span>
+                                    <span aria-hidden="true">⌄</span>
+                                </button>
+                                <small v-if="selectedLevel">Selected level: #{{ selectedLevel.position }} · {{ selectedLevel.name }}</small>
+                                <small v-else>Choose the level your record was achieved on.</small>
+                            </div>
+
+                            <div v-if="levelModalOpen" class="submit-record-level-modal-backdrop" @click.self="closeLevelModal" @keydown.esc="closeLevelModal">
+                                <section class="submit-record-level-modal" role="dialog" aria-modal="true" aria-labelledby="submit-record-level-modal-title">
+                                    <header class="submit-record-level-modal-header">
+                                        <h2 id="submit-record-level-modal-title">Select Level</h2>
+                                        <button type="button" class="submit-record-level-modal-close" aria-label="Close" @click="closeLevelModal">×</button>
+                                    </header>
+
+                                    <div class="submit-record-level-modal-toolbar">
+                                        <label class="submit-record-level-search">
+                                            <span aria-hidden="true">⌕</span>
+                                            <input v-model="levelSearch" type="search" placeholder="Search levels..." autocomplete="off" @input="levelPage = 1" />
+                                            <button v-if="levelSearch" type="button" aria-label="Clear search" @click="levelSearch = ''; levelPage = 1">×</button>
+                                        </label>
+                                        <div class="submit-record-level-pagination">
+                                            <button type="button" :disabled="levelPage <= 1" @click="changeLevelPage(levelPage - 1)">Previous</button>
+                                            <span>{{ levelPage }}</span>
+                                            <button type="button" :disabled="levelPage >= levelPageCount" @click="changeLevelPage(levelPage + 1)">Next</button>
+                                        </div>
                                     </div>
-                                </div>
-                                <small v-if="selectedLevel">Selected: #{{ selectedLevel.position }} · {{ selectedLevel.name }}</small>
-                                <small v-else>Search by level name, rank, or difficulty. Results are ordered by list position.</small>
+
+                                    <div class="submit-record-level-table-wrap">
+                                        <table class="submit-record-level-table">
+                                            <thead><tr><th></th><th>Level</th></tr></thead>
+                                            <tbody>
+                                                <tr v-for="level in paginatedLevels" :key="level.id" :class="{ selected: modalSelectedLevelId === level.id }" @click="toggleModalLevel(level)">
+                                                    <td><input type="checkbox" :checked="modalSelectedLevelId === level.id" :aria-label="'Select ' + level.name" @click.stop="toggleModalLevel(level)" /></td>
+                                                    <td><span class="submit-record-level-table-rank">#{{ level.position }}</span><span>{{ level.name }}</span></td>
+                                                </tr>
+                                                <tr v-if="!paginatedLevels.length"><td colspan="2" class="submit-record-level-table-empty">No matching levels found.</td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <div class="submit-record-level-modal-selection">Selected level: <strong>{{ modalSelectedLevel ? '#' + modalSelectedLevel.position + ' · ' + modalSelectedLevel.name : 'None' }}</strong></div>
+                                    <footer class="submit-record-level-modal-footer">
+                                        <button type="button" class="submit-record-level-cancel" @click="closeLevelModal">Cancel</button>
+                                        <button type="button" class="submit-record-level-save" :disabled="!modalSelectedLevel" @click="saveLevelSelection">Save</button>
+                                    </footer>
+                                </section>
                             </div>
 
                             <div class="submit-record-field">

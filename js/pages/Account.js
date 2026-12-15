@@ -3161,6 +3161,7 @@ export default {
                                         <div v-if="adminLevels.length" class="admin-bulk-list">
                                             <div
                                                 v-for="level in filteredBulkUpdateLevels"
+                                                v-if="bulkUpdateType !== 'minimum-percent' || (Number(level.spreadsheet_rank) >= 1 && Number(level.spreadsheet_rank) <= 75)"
                                                 :key="level.id"
                                                 class="admin-bulk-row"
                                                 :class="{

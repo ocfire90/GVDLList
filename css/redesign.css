@@ -1807,3 +1807,118 @@ main.page-list {
     .app-rail > .rail-brand { padding-right: 122px; }
     body > header.app-rail { padding-inline: 10px; }
 }
+
+
+/* Leaderboard mobile layout: keep these rules in redesign.css because it
+   loads after the page stylesheet and owns the final responsive cascade. */
+@media (max-width: 760px) {
+    main.page-leaderboard-container {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        padding: 0 12px 28px;
+        box-sizing: border-box;
+        overflow: visible;
+    }
+
+    main.page-leaderboard-container > .page-leaderboard {
+        display: block;
+        width: 100%;
+        max-width: none;
+        min-width: 0;
+        height: auto;
+        min-height: 0;
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        overflow: visible;
+    }
+
+    main.page-leaderboard-container > .page-leaderboard > .board-container {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        max-width: none;
+        min-width: 0;
+        max-height: none;
+        margin: 0;
+        padding: 12px 0 18px;
+        box-sizing: border-box;
+        border: 0;
+        overflow: visible;
+    }
+
+    .page-leaderboard .leaderboard-search {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+        padding: 0 0 14px;
+        box-sizing: border-box;
+    }
+
+    .page-leaderboard .leaderboard-search input {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    .page-leaderboard .leaderboard-list-scroll {
+        display: block;
+        width: 100%;
+        max-width: none;
+        min-width: 0;
+        overflow: visible;
+        box-sizing: border-box;
+    }
+
+    .page-leaderboard .board {
+        display: table;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        table-layout: fixed;
+        box-sizing: border-box;
+    }
+
+    .page-leaderboard .board .rank {
+        width: 3.25rem;
+        padding-inline: 0.35rem;
+    }
+
+    .page-leaderboard .board .total {
+        width: 4.5rem;
+        padding-inline: 0.35rem;
+    }
+
+    .page-leaderboard .board .user {
+        width: auto;
+        min-width: 0;
+    }
+
+    .page-leaderboard .board .user .leaderboard-player-link {
+        width: 100%;
+        min-width: 0;
+        min-height: 44px;
+        padding: 0.75rem 0.5rem;
+        box-sizing: border-box;
+        overflow-wrap: anywhere;
+        touch-action: manipulation;
+    }
+
+    .page-leaderboard .player-container {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    .page-leaderboard.mobile-player-open > .board-container {
+        display: none;
+    }
+
+    .page-leaderboard.mobile-player-open > .player-container {
+        display: block;
+    }
+}

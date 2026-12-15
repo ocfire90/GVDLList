@@ -1786,6 +1786,11 @@ main.page-list {
         box-shadow: inset 0 -2px 0 var(--gvdL-sage);
     }
 
+    /* Overview is opened from the logo on mobile, not shown as a tab. */
+    .app-rail .nav > a:first-child {
+        display: none !important;
+    }
+
     .app-main {
         min-height: calc(100vh - 112px);
         height: auto;

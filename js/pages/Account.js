@@ -123,7 +123,7 @@ export default {
                 { type: 'enjoyment', label: 'Enjoyment' },
                 { type: 'id', label: 'ID' },
                 { type: 'video', label: 'Video submission' },
-                { type: 'publisher', label: 'Creator' },
+                { type: 'publisher', label: 'Publisher' },
                 { type: 'minimum-percent', label: 'Minimum percent' },
             ];
 
@@ -3156,7 +3156,7 @@ export default {
                                                 <option value="enjoyment">Enjoyment</option>
                                                 <option value="id">ID</option>
                                                 <option value="video">Video submission</option>
-                                                <option value="publisher">Creator</option>
+                                                <option value="publisher">Publisher</option>
                                                 <option value="minimum-percent">Minimum percent</option>
                                             </select>
                                             <span>{{ bulkUpdateType === 'minimum-percent' ? 'Top 75' : adminLevels.length + ' levels' }}</span>
@@ -3191,7 +3191,7 @@ export default {
                                             >
                                                 <div class="admin-bulk-level-heading">
                                                     <strong>{{ level.name || 'Unnamed level' }}</strong>
-                                                    <span class="admin-bulk-creator">Creator: {{ level.author?.trim() || 'missing' }}</span>
+                                                    <span class="admin-bulk-publisher">Publisher: {{ level.author?.trim() || 'missing' }}</span>
                                                 </div>
                                                 <input
                                                     v-if="bulkUpdateType === 'difficulty'"

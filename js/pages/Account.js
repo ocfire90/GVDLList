@@ -3146,7 +3146,7 @@ export default {
                                                 <span>Search</span>
                                                 <input v-model.trim="bulkUpdateSearch" type="search" placeholder="Find a level..." aria-label="Search bulk update levels" />
                                             </label>
-                                            <label v-if="bulkUpdateType !== 'minimum-percent' || bulkUpdatePercentView === 'top75'" class="admin-bulk-sort">
+                                            <label class="admin-bulk-sort">
                                                 <span>Sort</span>
                                                 <select v-model="bulkUpdateSort" aria-label="Sort bulk update levels">
                                                     <option value="default">Default order</option>

@@ -605,3 +605,65 @@
     width: 100%;
     min-width: 0;
 }
+
+
+/* Mobile leaderboard: browse players first, then open a focused profile view. */
+.leaderboard-mobile-back {
+    display: none;
+}
+
+@media (max-width: 760px) {
+    .page-leaderboard {
+        display: block;
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        overflow: visible;
+    }
+
+    .page-leaderboard .board-container {
+        display: flex;
+        max-height: none;
+        overflow: visible;
+        padding: 0.5rem 0;
+    }
+
+    .page-leaderboard .leaderboard-list-scroll {
+        overflow: visible;
+    }
+
+    .page-leaderboard .player-container {
+        display: none;
+        overflow: visible;
+        padding: 0.5rem 0 2rem;
+    }
+
+    .page-leaderboard.mobile-player-open .board-container {
+        display: none;
+    }
+
+    .page-leaderboard.mobile-player-open .player-container {
+        display: block;
+    }
+
+    .page-leaderboard .leaderboard-mobile-back {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 42px;
+        margin: 0 0 1rem 0.5rem;
+        padding: 0.65rem 0.95rem;
+        border: 1px solid rgba(139, 187, 146, 0.35);
+        border-radius: 8px;
+        background: #12544F;
+        color: #e8f0eb;
+        font: inherit;
+        font-size: 0.88rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .page-leaderboard .leaderboard-mobile-back:active {
+        background: #2A835F;
+    }
+}

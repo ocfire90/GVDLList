@@ -1634,3 +1634,165 @@ main.page-list {
 .app-rail .nav__tab.rail-submit-record-link.router-link-active .rail-icon {
     color: #092328;
 }
+
+
+/* Mobile navigation: logo and quick actions on row one, three destinations below. */
+@media (max-width: 760px) {
+    body > header.app-rail {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        width: 100%;
+        min-height: 0;
+        padding: max(12px, env(safe-area-inset-top)) 14px 12px;
+        border-right: 0;
+        border-bottom: 1px solid var(--gvdL-line);
+    }
+
+    .app-rail > .rail-brand {
+        order: 0;
+        display: flex;
+        align-items: center;
+        width: 100%;
+        min-height: 42px;
+        padding: 0;
+        border: 0;
+    }
+
+    .rail-brand .brand-symbol {
+        width: 38px;
+        height: 38px;
+        flex-basis: 38px;
+        font-size: 20px;
+    }
+
+    .rail-brand .brand-wordmark strong { font-size: 19px; }
+    .rail-brand .brand-wordmark small { font-size: 8px; }
+
+    .mobile-header-actions {
+        position: absolute;
+        top: max(12px, env(safe-area-inset-top));
+        right: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 42px;
+    }
+
+    .mobile-header-action {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        flex: 0 0 38px;
+        border: 1px solid rgba(139,187,146,.18);
+        border-radius: 10px;
+        background: #0D3032;
+        color: #C6DCCB;
+        text-decoration: none;
+    }
+
+    .mobile-header-action svg {
+        width: 19px;
+        height: 19px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .mobile-header-action.mobile-submit-action {
+        color: #092328;
+        background: var(--gvdL-sage);
+        border-color: var(--gvdL-sage);
+    }
+
+    .mobile-header-action.mobile-submit-action svg { stroke-width: 2.4; }
+
+    .mobile-action-count {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        display: grid;
+        place-items: center;
+        min-width: 16px;
+        height: 16px;
+        padding: 0 4px;
+        border: 2px solid #092328;
+        border-radius: 999px;
+        background: #D97757;
+        color: white;
+        font-size: 9px;
+        font-weight: 800;
+        line-height: 1;
+    }
+
+    .app-rail > .rail-section {
+        order: 1;
+        display: block;
+        width: 100%;
+        padding: 11px 0 0;
+    }
+
+    .app-rail .rail-label,
+    .app-rail .rail-bottom {
+        display: none !important;
+    }
+
+    .app-rail .nav {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: stretch;
+        gap: 7px;
+        width: 100%;
+    }
+
+    .app-rail .nav__tab.rail-link {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        min-width: 0;
+        min-height: 43px;
+        padding: 7px 4px;
+        border: 1px solid rgba(139,187,146,.16);
+        border-radius: 9px;
+        background: #0D3032;
+        color: #A7BEB2;
+        box-shadow: none;
+        text-align: center;
+    }
+
+    .app-rail .nav__tab.rail-link .rail-icon { display: none; }
+
+    .app-rail .nav__tab.rail-link span:last-child {
+        overflow: hidden;
+        font-size: clamp(10px, 2.8vw, 12px);
+        font-weight: 800;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .app-rail .nav__tab.rail-link.router-link-active {
+        border-color: var(--gvdL-sage);
+        background: #12544F;
+        color: #F1F6F0;
+        box-shadow: inset 0 -2px 0 var(--gvdL-sage);
+    }
+
+    .app-main {
+        min-height: calc(100vh - 112px);
+        height: auto;
+        overflow: visible;
+    }
+}
+
+@media (max-width: 380px) {
+    .mobile-header-actions { right: 10px; gap: 5px; }
+    .mobile-header-action { width: 34px; height: 34px; flex-basis: 34px; }
+    .app-rail > .rail-brand { padding-right: 122px; }
+    body > header.app-rail { padding-inline: 10px; }
+}

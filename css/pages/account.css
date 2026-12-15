@@ -2802,7 +2802,7 @@
 }
 
 
-/* BULK UPDATE LEVEL CREATOR LABEL */
+/* BULK UPDATE LEVEL PUBLISHER LABEL */
 .admin-bulk-level-heading {
     display: flex;
     min-width: 0;
@@ -2815,7 +2815,7 @@
     line-height: 1.3;
 }
 
-.admin-bulk-creator {
+.admin-bulk-publisher {
     color: var(--text-secondary, #a0a5b0);
     font-size: 10px;
     line-height: 1.3;

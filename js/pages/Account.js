@@ -16,9 +16,7 @@ export default {
         bulkUpdateType: 'difficulty',
         bulkUpdateSort: 'default',
         bulkUpdateSearch: '',
-        bulkUpdatePercentView: 'top75',
         bulkUpdateDrafts: {},
-        bulkUpdate100Overrides: {},
         bulkUpdateSaving: false,
         bulkUpdateMessage: '',
         bulkUpdateError: '',
@@ -126,16 +124,6 @@ export default {
                 { type: 'video', label: 'Video submission' },
                 { type: 'publisher', label: 'Creator' },
                 { type: 'minimum-percent', label: 'Minimum percent' },
-                {
-                    type: 'minimum-percent-100',
-                    bulkUpdateType: 'minimum-percent',
-                    label: '100% minimum percent',
-                    description: 'need the incorrect data point override',
-                    count: this.adminLevels.filter(level =>
-                        Number(level.percent_to_qualify) === 100 &&
-                        !this.bulkUpdate100Overrides[level.id]
-                    ).length,
-                },
             ];
 
             return fields.map(item => ({
@@ -153,11 +141,9 @@ export default {
             if (this.bulkUpdateType === 'minimum-percent') {
                 levels = levels.filter(level => {
                     const position = this.getMainListPosition(level);
-                    const isTop75 = position !== null && Number(position) >= 1 && Number(position) <= 75;
-                    return this.bulkUpdatePercentView === 'top75' ? isTop75 : !isTop75;
+                    return position !== null && Number(position) >= 1 && Number(position) <= 75;
                 });
             }
-            if (this.bulkUpdateType === 'minimum-percent' && this.bulkUpdatePercentView === 'other') return levels;
             if (this.bulkUpdateType === 'minimum-percent') {
                 levels.sort((a, b) => Number(this.getMainListPosition(a) ?? Infinity) - Number(this.getMainListPosition(b) ?? Infinity));
             }
@@ -498,7 +484,6 @@ export default {
             const normalized = String(value).trim().toLowerCase();
             if (type === 'minimum-percent') {
                 if (normalized === '' || normalized === 'unknown') return true;
-                if (Number(normalized) === 100) return !this.bulkUpdate100Overrides[level.id];
                 return false;
             }
             return normalized === '' || normalized === '0' || normalized === 'unknown';
@@ -511,17 +496,9 @@ export default {
              const normalized = String(value).trim().toLowerCase();
             if (this.bulkUpdateType === 'minimum-percent') {
                 if (normalized === '' || normalized === 'unknown') return true;
-                if (Number(normalized) === 100) return !this.bulkUpdate100Overrides[level.id];
                 return false;
             }
             return normalized === '' || normalized === '0' || normalized === 'unknown';
-        },
-
-        toggleBulkUpdate100Override(level) {
-            this.bulkUpdate100Overrides = {
-                ...this.bulkUpdate100Overrides,
-                [level.id]: !this.bulkUpdate100Overrides[level.id],
-            };
         },
 
         isBulkUpdateDirty(level) {
@@ -538,18 +515,8 @@ export default {
             const allowed = ['difficulty', 'enjoyment', 'id', 'video', 'publisher', 'minimum-percent'];
             if (!allowed.includes(type)) return;
             this.bulkUpdateType = type;
-            this.bulkUpdatePercentView = 'top75';
             this.bulkUpdateSearch = '';
             this.bulkUpdateDrafts = {};
-            this.bulkUpdate100Overrides = {};
-            this.bulkUpdateMessage = '';
-            this.bulkUpdateError = '';
-        },
-
-        setBulkUpdatePercentView(view) {
-            if (!['top75', 'other'].includes(view)) return;
-            this.bulkUpdatePercentView = view;
-            if (view === 'other') this.bulkUpdateSort = 'default';
             this.bulkUpdateMessage = '';
             this.bulkUpdateError = '';
         },
@@ -581,10 +548,6 @@ export default {
                         value = value === '' ? null : Number(value);
                         if (value !== null && (!Number.isFinite(value) || value < 0 || value > 100)) {
                             failures.push(level.name + ': minimum percent must be between 0 and 100.');
-                            continue;
-                        }
-                        if (value === 100 && !this.bulkUpdate100Overrides[level.id]) {
-                            failures.push(level.name + ': 100% requires the incorrect data point override.');
                             continue;
                         }
                     }
@@ -3178,7 +3141,7 @@ export default {
                                                 <option value="publisher">Creator</option>
                                                 <option value="minimum-percent">Minimum percent</option>
                                             </select>
-                                            <span>{{ bulkUpdateType === 'minimum-percent' ? (bulkUpdatePercentView === 'top75' ? 'Top 75' : 'Other levels') : adminLevels.length + ' levels' }}</span>
+                                            <span>{{ bulkUpdateType === 'minimum-percent' ? 'Top 75' : adminLevels.length + ' levels' }}</span>
                                             <label class="admin-bulk-search">
                                                 <span>Search</span>
                                                 <input v-model.trim="bulkUpdateSearch" type="search" placeholder="Find a level..." aria-label="Search bulk update levels" />
@@ -3194,11 +3157,6 @@ export default {
                                                 {{ bulkUpdateSaving ? 'Saving...' : 'Save Changes' }}
                                             </button>
                                         </div>
-                                        <div v-if="bulkUpdateType === 'minimum-percent'" class="admin-bulk-percent-tabs" role="group" aria-label="Choose which levels to update">
-                                            <button type="button" :class="{ active: bulkUpdatePercentView === 'top75' }" @click="setBulkUpdatePercentView('top75')">Top 75</button>
-                                            <button type="button" :class="{ active: bulkUpdatePercentView === 'other' }" @click="setBulkUpdatePercentView('other')">Other Levels</button>
-                                        </div>
-
                                         <p v-if="bulkUpdateMessage" class="admin-import-message success">{{ bulkUpdateMessage }}</p>
                                         <p v-if="bulkUpdateError" class="admin-error">{{ bulkUpdateError }}</p>
 
@@ -3230,21 +3188,12 @@ export default {
                                                         :value="bulkUpdateValue(level)"
                                                         @input="bulkUpdateDrafts[level.id] = $event.target.value"
                                                         :type="bulkUpdateType === 'video' ? 'url' : (bulkUpdateType === 'minimum-percent' ? 'number' : 'text')"
-                                                        :class="{ 'is-invalid-point': bulkUpdateType === 'minimum-percent' && Number(bulkUpdateValue(level)) === 100 && !bulkUpdate100Overrides[level.id] }"
                                                         :min="bulkUpdateType === 'minimum-percent' ? 0 : null"
                                                         :max="bulkUpdateType === 'minimum-percent' ? 100 : null"
                                                         :step="bulkUpdateType === 'minimum-percent' ? 1 : null"
                                                         :placeholder="bulkUpdateType === 'video' ? 'No video submission' : (bulkUpdateType === 'minimum-percent' ? 'Enter percent (0–100)' : 'Missing')"
                                                         :disabled="bulkUpdateSaving"
                                                     />
-                                                    <button
-                                                        v-if="bulkUpdateType === 'minimum-percent'"
-                                                        type="button"
-                                                        class="admin-bulk-override-button"
-                                                        :class="{ 'is-enabled': bulkUpdate100Overrides[level.id] }"
-                                                        :disabled="bulkUpdateSaving"
-                                                        @click="toggleBulkUpdate100Override(level)"
-                                                    >{{ bulkUpdate100Overrides[level.id] ? '100% override enabled' : 'Override incorrect data point' }}</button>
                                                 </div>
                                             </div>
                                             <p v-if="!filteredBulkUpdateLevels.length" class="account-hint">No levels match your search in this section.</p>

@@ -2419,7 +2419,10 @@ export default {
                                     <span class="content-tag">PLAYER PROFILE</span>
                                 </div>
 
-                                <div class="player-profile-card">
+                                <div class="page-leaderboard">
+                                    <section class="player-container">
+                                        <div class="player">
+                                        <div class="player-profile-card">
 
                                     <div class="player-profile-banner">
                                         <img
@@ -2519,7 +2522,7 @@ export default {
                                     </div>
                                 </div>
 
-                                <div class="account-profile-records">
+                                
                                                                                 <template v-if="!statsLoading && profileEntry">
                                                                                     <section v-if="profileEntry.completed.length" class="leaderboard-record-section">
                                                                                         <h2>Completions <span>({{ profileEntry.completed.length }})</span></h2>
@@ -2569,7 +2572,9 @@ export default {
                                                                                     </div>
                                                                                 </template>
                                         
-                                                                        </div>
+                                                                                </div>
+                                    </section>
+                                </div>
 
                             </template>
 

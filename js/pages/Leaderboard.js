@@ -103,7 +103,7 @@ export default {
         </main>
 
         <main v-else class="page-leaderboard-container">
-            <div class="page-leaderboard">
+            <div class="page-leaderboard" :class="{ 'mobile-player-open': mobilePlayerOpen }">
                 <div class="error-container">
                     <p class="error" v-if="err.length > 0">
                         Leaderboard may be incorrect, as the following levels could not be loaded: {{ err.join(', ') }}
@@ -130,6 +130,7 @@ export default {
                                     v-for="(ientry, i) in filteredLeaderboard"
                                     :key="ientry.user"
                                     :class="{ 'active': selectedUser === ientry.user }"
+                                    @click="selectPlayer(ientry.user)"
                                 >
                                     <td class="rank">
                                         <p class="type-label-lg">#{{ leaderboard.indexOf(ientry) + 1 }}</p>

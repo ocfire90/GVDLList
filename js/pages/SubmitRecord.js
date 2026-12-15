@@ -9,6 +9,7 @@ export default {
         levelsLoading: true,
         levelsError: '',
         levelSearch: '',
+        levelDropdownOpen: false,
         draft: {
             levelId: '',
             percentage: '',
@@ -27,8 +28,8 @@ export default {
 
         filteredLevels() {
             const query = this.levelSearch.trim().toLocaleLowerCase();
-            if (!query) return this.levels;
-            return this.levels.filter(level => String(level.position).includes(query) || level.name.toLocaleLowerCase().includes(query) || level.difficulty.toLocaleLowerCase().includes(query));
+            const matches = !query ? this.levels : this.levels.filter(level => String(level.position).includes(query) || level.name.toLocaleLowerCase().includes(query) || level.difficulty.toLocaleLowerCase().includes(query));
+            return [...matches].sort((a, b) => a.position - b.position);
         },
 
         qualifyingPercentage() {
@@ -74,6 +75,14 @@ export default {
     },
 
     methods: {
+        selectLevel(level) {
+            this.draft.levelId = level.id;
+            this.levelSearch = '#' + level.position + ' · ' + level.name;
+            this.levelDropdownOpen = false;
+        },
+        openLevelDropdown() { this.levelDropdownOpen = true; },
+        closeLevelDropdown() { this.levelDropdownOpen = false; },
+
         draftStorageKey() {
             return this.store.user?.id
                 ? `${DRAFT_KEY_PREFIX}${this.store.user.id}`
@@ -271,18 +280,22 @@ export default {
                             {{ levelsError }}
                         </div>
                         <template v-else>
-                            <div class="submit-record-field">
-                                <label for="record-level-search">Search levels</label>
-                                <input id="record-level-search" v-model.trim="levelSearch" type="search" placeholder="Search by level name or rank..." autocomplete="off" />
-                                <small>{{ filteredLevels.length }} of {{ levels.length }} levels shown. Search by name, rank, or difficulty.</small>
-                                <label for="record-level-select">Level</label>
-                                <select id="record-level-select" v-model="draft.levelId" required>
-                                    <option value="" disabled>Select a level</option>
-                                    <option v-for="level in filteredLevels" :key="level.id" :value="level.id">
-                                        #{{ level.position }} · {{ level.name }}
-                                    </option>
-                                </select>
-                                <small v-if="levelSearch && !filteredLevels.length">No levels match that search. Try another name or rank.</small>
+                            <div class="submit-record-field submit-record-level-picker">
+                                <label for="record-level-search">Level</label>
+                                <div class="submit-record-level-combobox" :class="{ open: levelDropdownOpen }">
+                                    <input id="record-level-search" v-model="levelSearch" type="search" placeholder="Search for a level..." autocomplete="off" role="combobox" aria-autocomplete="list" :aria-expanded="levelDropdownOpen" aria-controls="record-level-options" @focus="openLevelDropdown" @input="openLevelDropdown" @keydown.esc.prevent="closeLevelDropdown" @keydown.down.prevent="openLevelDropdown" />
+                                    <span class="submit-record-level-chevron" aria-hidden="true">⌄</span>
+                                    <div v-if="levelDropdownOpen" id="record-level-options" class="submit-record-level-options" role="listbox">
+                                        <button v-for="level in filteredLevels" :key="level.id" type="button" class="submit-record-level-option" :class="{ selected: draft.levelId === level.id }" role="option" :aria-selected="draft.levelId === level.id" @mousedown.prevent="selectLevel(level)">
+                                            <span class="submit-record-level-option-rank">#{{ level.position }}</span>
+                                            <span class="submit-record-level-option-name">{{ level.name }}</span>
+                                            <span class="submit-record-level-option-difficulty">{{ level.difficulty }}</span>
+                                        </button>
+                                        <div v-if="!filteredLevels.length" class="submit-record-level-empty">No matching levels found.</div>
+                                    </div>
+                                </div>
+                                <small v-if="selectedLevel">Selected: #{{ selectedLevel.position }} · {{ selectedLevel.name }}</small>
+                                <small v-else>Search by level name, rank, or difficulty. Results are ordered by list position.</small>
                             </div>
 
                             <div class="submit-record-field">

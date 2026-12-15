@@ -667,3 +667,65 @@
         background: #2A835F;
     }
 }
+
+
+/* Mobile leaderboard sizing and reliable row interaction. */
+@media (max-width: 760px) {
+    .page-leaderboard-container {
+        display: block;
+        width: 100%;
+        max-width: none;
+        padding: 0.75rem;
+        box-sizing: border-box;
+    }
+
+    .page-leaderboard {
+        display: block;
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        box-sizing: border-box;
+    }
+
+    .page-leaderboard .board-container {
+        display: flex;
+        width: 100%;
+        max-width: none;
+        box-sizing: border-box;
+    }
+
+    .page-leaderboard .leaderboard-search,
+    .page-leaderboard .leaderboard-list-scroll {
+        width: 100%;
+        max-width: none;
+        box-sizing: border-box;
+    }
+
+    .page-leaderboard .board {
+        width: 100%;
+        min-width: 100%;
+        table-layout: fixed;
+    }
+
+    .page-leaderboard .board .user {
+        width: auto;
+    }
+
+    .page-leaderboard .board .user .leaderboard-player-link {
+        position: relative;
+        z-index: 1;
+        display: block;
+        width: 100%;
+        min-height: 44px;
+        pointer-events: auto;
+        touch-action: manipulation;
+    }
+
+    .page-leaderboard .board tr {
+        cursor: pointer;
+    }
+
+    .page-leaderboard .board tr > td {
+        pointer-events: auto;
+    }
+}

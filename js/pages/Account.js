@@ -128,7 +128,13 @@ export default {
 
             return fields.map(item => ({
                 ...item,
-                count: item.count ?? this.adminLevels.filter(level => this.isBulkUpdateFieldMissing(level, item.type)).length,
+                count: item.count ?? this.adminLevels.filter(level => {
+                    if (item.type === 'minimum-percent') {
+                        const rank = Number(level.spreadsheet_rank);
+                        if (!Number.isFinite(rank) || rank < 1 || rank > 75) return false;
+                    }
+                    return this.isBulkUpdateFieldMissing(level, item.type);
+                }).length,
             })).filter(item => item.count > 0);
         },
 
@@ -3161,7 +3167,6 @@ export default {
                                         <div v-if="adminLevels.length" class="admin-bulk-list">
                                             <div
                                                 v-for="level in filteredBulkUpdateLevels"
-                                                v-if="bulkUpdateType !== 'minimum-percent' || (Number(level.spreadsheet_rank) >= 1 && Number(level.spreadsheet_rank) <= 75)"
                                                 :key="level.id"
                                                 class="admin-bulk-row"
                                                 :class="{

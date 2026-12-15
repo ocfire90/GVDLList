@@ -8,6 +8,7 @@ export default {
         levels: [],
         levelsLoading: true,
         levelsError: '',
+        levelSearch: '',
         draft: {
             levelId: '',
             percentage: '',
@@ -22,6 +23,12 @@ export default {
     computed: {
         selectedLevel() {
             return this.levels.find(level => level.id === this.draft.levelId) || null;
+        },
+
+        filteredLevels() {
+            const query = this.levelSearch.trim().toLocaleLowerCase();
+            if (!query) return this.levels;
+            return this.levels.filter(level => String(level.position).includes(query) || level.name.toLocaleLowerCase().includes(query) || level.difficulty.toLocaleLowerCase().includes(query));
         },
 
         qualifyingPercentage() {
@@ -264,15 +271,19 @@ export default {
                             {{ levelsError }}
                         </div>
                         <template v-else>
-                            <label class="submit-record-field">
-                                <span>Level</span>
-                                <select v-model="draft.levelId" required>
+                            <div class="submit-record-field">
+                                <label for="record-level-search">Search levels</label>
+                                <input id="record-level-search" v-model.trim="levelSearch" type="search" placeholder="Search by level name or rank..." autocomplete="off" />
+                                <small>{{ filteredLevels.length }} of {{ levels.length }} levels shown. Search by name, rank, or difficulty.</small>
+                                <label for="record-level-select">Level</label>
+                                <select id="record-level-select" v-model="draft.levelId" required>
                                     <option value="" disabled>Select a level</option>
-                                    <option v-for="level in levels" :key="level.id" :value="level.id">
+                                    <option v-for="level in filteredLevels" :key="level.id" :value="level.id">
                                         #{{ level.position }} · {{ level.name }}
                                     </option>
                                 </select>
-                            </label>
+                                <small v-if="levelSearch && !filteredLevels.length">No levels match that search. Try another name or rank.</small>
+                            </div>
 
                             <div class="submit-record-field">
                                 <label for="record-percentage">Percentage</label>

@@ -492,7 +492,7 @@ main.page-account { padding: 30px var(--gvdL-gutter); overflow-y: auto; }
 .page-account .account-navigation button.active { background: #103B38; box-shadow: inset 3px 0 var(--gvdL-sage); }
 .page-account .account-content { padding: 0 0 40px; border: 0; border-radius: 0; background: transparent; }
 .page-account .content-heading { margin-bottom: 24px; }
-.page-account .player-profile-card { border: 1px solid var(--gvdL-line); border-radius: 0; background: #0D3032; }
+.page-account .player-profile-card { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .page-account .player-stats-grid { gap: 0; border-top: 1px solid var(--gvdL-line); }
 .page-account .player-stat { border-right: 1px solid var(--gvdL-line); background: transparent; }
 .page-account .account-content-section { padding: 22px 0; border-bottom: 1px solid var(--gvdL-line); }
@@ -849,8 +849,8 @@ main.page-account {
         #123B3A;
 }
 .page-account .player-profile-avatar {
-    border: 4px solid #0D3032;
-    border-radius: 2px;
+    border: 4px solid #092328;
+    border-radius: 50%;
     background: #174A43;
 }
 .page-account .player-profile-name h2 { color: var(--gvdL-white); }

@@ -4,6 +4,7 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>GVDL - GRAB VR Demon List</title>
+        <style>[v-cloak] { display: none !important; }</style>
 
         <link rel="icon" href="./list_icon.png" />
 
@@ -47,7 +48,7 @@
         <script type="module" src="./js/main.js"></script>
     </head>
 
-    <body id="app">
+    <body id="app" v-cloak>
         <header class="app-rail" :class="{ dark: store.dark }">
             <router-link class="logo rail-brand" to="/" aria-label="GVDL home">
                 <span class="brand-symbol">G</span>

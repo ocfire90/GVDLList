@@ -81,6 +81,10 @@ export default {
             this.levelDropdownOpen = false;
         },
         openLevelDropdown() { this.levelDropdownOpen = true; },
+        onLevelSearch() {
+            this.draft.levelId = '';
+            this.levelDropdownOpen = true;
+        },
         closeLevelDropdown() { this.levelDropdownOpen = false; },
 
         draftStorageKey() {
@@ -283,7 +287,7 @@ export default {
                             <div class="submit-record-field submit-record-level-picker">
                                 <label for="record-level-search">Level</label>
                                 <div class="submit-record-level-combobox" :class="{ open: levelDropdownOpen }">
-                                    <input id="record-level-search" v-model="levelSearch" type="search" placeholder="Search for a level..." autocomplete="off" role="combobox" aria-autocomplete="list" :aria-expanded="levelDropdownOpen" aria-controls="record-level-options" @focus="openLevelDropdown" @input="openLevelDropdown" @keydown.esc.prevent="closeLevelDropdown" @keydown.down.prevent="openLevelDropdown" />
+                                    <input id="record-level-search" v-model="levelSearch" type="search" placeholder="Search for a level..." autocomplete="off" role="combobox" aria-autocomplete="list" :aria-expanded="levelDropdownOpen" aria-controls="record-level-options" @focus="openLevelDropdown" @input="onLevelSearch" @blur="closeLevelDropdown" @keydown.esc.prevent="closeLevelDropdown" @keydown.down.prevent="openLevelDropdown" />
                                     <span class="submit-record-level-chevron" aria-hidden="true">⌄</span>
                                     <div v-if="levelDropdownOpen" id="record-level-options" class="submit-record-level-options" role="listbox">
                                         <button v-for="level in filteredLevels" :key="level.id" type="button" class="submit-record-level-option" :class="{ selected: draft.levelId === level.id }" role="option" :aria-selected="draft.levelId === level.id" @mousedown.prevent="selectLevel(level)">

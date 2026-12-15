@@ -17,6 +17,7 @@ export default {
         bulkUpdateSort: 'default',
         bulkUpdateSearch: '',
         bulkUpdateDrafts: {},
+        bulkUpdate100Overrides: {},
         bulkUpdateSaving: false,
         bulkUpdateMessage: '',
         bulkUpdateError: '',
@@ -500,9 +501,16 @@ export default {
              const normalized = String(value).trim().toLowerCase();
             if (this.bulkUpdateType === 'minimum-percent') {
                 if (normalized === '' || normalized === 'unknown') return true;
-                return false;
+                return Number(normalized) === 100 && !this.bulkUpdate100Overrides[level.id];
             }
             return normalized === '' || normalized === '0' || normalized === 'unknown';
+        },
+
+        toggleBulkUpdate100Override(level) {
+            this.bulkUpdate100Overrides = {
+                ...this.bulkUpdate100Overrides,
+                [level.id]: !this.bulkUpdate100Overrides[level.id],
+            };
         },
 
         isBulkUpdateDirty(level) {
@@ -521,6 +529,7 @@ export default {
             this.bulkUpdateType = type;
             this.bulkUpdateSearch = '';
             this.bulkUpdateDrafts = {};
+            this.bulkUpdate100Overrides = {};
             this.bulkUpdateMessage = '';
             this.bulkUpdateError = '';
         },
@@ -554,6 +563,10 @@ export default {
                             failures.push(level.name + ': minimum percent must be between 0 and 100.');
                             continue;
                         }
+                        if (value === 100 && !this.bulkUpdate100Overrides[level.id]) {
+                            failures.push(level.name + ': use the 100% override button to allow this value.');
+                            continue;
+                        }
                     }
                     const { error } = await supabase
                         .from('levels')
@@ -568,6 +581,7 @@ export default {
                 } else {
                     this.bulkUpdateMessage = changes.length + ' level' + (changes.length === 1 ? '' : 's') + ' updated successfully.';
                     this.bulkUpdateDrafts = {};
+                    this.bulkUpdate100Overrides = {};
                 }
             } catch (error) {
                 this.bulkUpdateError = error.message || 'Bulk update failed.';
@@ -3198,6 +3212,13 @@ export default {
                                                         :placeholder="bulkUpdateType === 'video' ? 'No video submission' : (bulkUpdateType === 'minimum-percent' ? 'Enter percent (0–100)' : 'Missing')"
                                                         :disabled="bulkUpdateSaving"
                                                     />
+                                                    <button
+                                                        v-if="bulkUpdateType === 'minimum-percent' && Number(bulkUpdateValue(level)) === 100"
+                                                        type="button"
+                                                        class="admin-refresh-button"
+                                                        :disabled="bulkUpdateSaving"
+                                                        @click="toggleBulkUpdate100Override(level)"
+                                                    >{{ bulkUpdate100Overrides[level.id] ? 'Remove 100% override' : 'Allow 100%' }}</button>
                                                 </div>
                                             </div>
                                             <p v-if="!filteredBulkUpdateLevels.length" class="account-hint">No levels match your search in this section.</p>

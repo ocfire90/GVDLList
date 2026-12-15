@@ -11,8 +11,6 @@ export default {
         levelSearch: '',
         levelModalOpen: false,
         modalSelectedLevelId: '',
-        levelPage: 1,
-        levelsPerPage: 6,
         draft: {
             levelId: '',
             percentage: '',
@@ -33,15 +31,6 @@ export default {
             const query = this.levelSearch.trim().toLocaleLowerCase();
             const matches = !query ? this.levels : this.levels.filter(level => String(level.position).includes(query) || level.name.toLocaleLowerCase().includes(query) || level.difficulty.toLocaleLowerCase().includes(query));
             return [...matches].sort((a, b) => a.position - b.position);
-        },
-
-        levelPageCount() {
-            return Math.max(1, Math.ceil(this.filteredLevels.length / this.levelsPerPage));
-        },
-
-        paginatedLevels() {
-            const start = (this.levelPage - 1) * this.levelsPerPage;
-            return this.filteredLevels.slice(start, start + this.levelsPerPage);
         },
 
         modalSelectedLevel() {
@@ -94,7 +83,6 @@ export default {
         openLevelModal() {
             this.modalSelectedLevelId = this.draft.levelId || '';
             this.levelSearch = '';
-            this.levelPage = 1;
             this.levelModalOpen = true;
         },
 
@@ -110,10 +98,6 @@ export default {
             if (!this.modalSelectedLevelId) return;
             this.draft.levelId = this.modalSelectedLevelId;
             this.levelModalOpen = false;
-        },
-
-        changeLevelPage(page) {
-            this.levelPage = Math.min(this.levelPageCount, Math.max(1, page));
         },
 
         draftStorageKey() {
@@ -333,25 +317,21 @@ export default {
                                     <div class="submit-record-level-modal-toolbar">
                                         <label class="submit-record-level-search">
                                             <span aria-hidden="true">⌕</span>
-                                            <input v-model="levelSearch" type="search" placeholder="Search levels..." autocomplete="off" @input="levelPage = 1" />
-                                            <button v-if="levelSearch" type="button" aria-label="Clear search" @click="levelSearch = ''; levelPage = 1">×</button>
+                                            <input v-model="levelSearch" type="search" placeholder="Search levels..." autocomplete="off"  />
+                                            <button v-if="levelSearch" type="button" aria-label="Clear search" @click="levelSearch = ''">×</button>
                                         </label>
-                                        <div class="submit-record-level-pagination">
-                                            <button type="button" :disabled="levelPage <= 1" @click="changeLevelPage(levelPage - 1)">Previous</button>
-                                            <span>{{ levelPage }}</span>
-                                            <button type="button" :disabled="levelPage >= levelPageCount" @click="changeLevelPage(levelPage + 1)">Next</button>
-                                        </div>
+
                                     </div>
 
                                     <div class="submit-record-level-table-wrap">
                                         <table class="submit-record-level-table">
                                             <thead><tr><th></th><th>Level</th></tr></thead>
                                             <tbody>
-                                                <tr v-for="level in paginatedLevels" :key="level.id" :class="{ selected: modalSelectedLevelId === level.id }" @click="toggleModalLevel(level)">
+                                                <tr v-for="level in filteredLevels" :key="level.id" :class="{ selected: modalSelectedLevelId === level.id }" @click="toggleModalLevel(level)">
                                                     <td><input type="checkbox" :checked="modalSelectedLevelId === level.id" :aria-label="'Select ' + level.name" @click.stop="toggleModalLevel(level)" /></td>
                                                     <td><span class="submit-record-level-table-rank">#{{ level.position }}</span><span>{{ level.name }}</span></td>
                                                 </tr>
-                                                <tr v-if="!paginatedLevels.length"><td colspan="2" class="submit-record-level-table-empty">No matching levels found.</td></tr>
+                                                <tr v-if="!filteredLevels.length"><td colspan="2" class="submit-record-level-table-empty">No matching levels found.</td></tr>
                                             </tbody>
                                         </table>
                                     </div>

@@ -2128,3 +2128,83 @@ main.page-list {
         display: none !important;
     }
 }
+
+
+/* Compact top bar for every width where the desktop rail no longer fits. */
+@media (min-width: 901px) and (max-width: 1100px) {
+    body#app > header.app-rail {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        justify-content: flex-start !important;
+        gap: 0 !important;
+        box-sizing: border-box;
+    }
+    body#app > header.app-rail > .rail-brand {
+        display: flex !important;
+        align-items: center;
+        min-width: 0;
+        padding: 0 150px 12px 0 !important;
+        border-bottom: 0 !important;
+    }
+    body#app > header.app-rail .brand-wordmark { min-width: 0; }
+    body#app > header.app-rail .mobile-header-actions {
+        position: absolute !important;
+        top: 12px !important;
+        right: 14px !important;
+        display: flex !important;
+        align-items: center;
+        gap: 8px;
+        height: 38px;
+    }
+    body#app > header.app-rail > .rail-section {
+        display: block !important;
+        width: 100% !important;
+        min-width: 0;
+        padding: 8px 0 0 !important;
+    }
+    body#app > header.app-rail .rail-label,
+    body#app > header.app-rail > .rail-bottom { display: none !important; }
+    body#app > header.app-rail .rail-section > nav.nav {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 7px !important;
+        width: 100% !important;
+        min-width: 0;
+    }
+    body#app > header.app-rail .rail-section > nav.nav > a {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 43px;
+        padding: 7px 4px;
+        box-sizing: border-box;
+        overflow: hidden;
+        border: 1px solid rgba(139,187,146,.16);
+        border-radius: 9px;
+        background: #0D3032;
+        color: #A7BEB2;
+        text-align: center;
+    }
+    body#app > header.app-rail .rail-section > nav.nav > a:first-child {
+        display: none !important;
+    }
+    body#app > header.app-rail .rail-section > nav.nav > a .rail-icon {
+        display: none !important;
+    }
+    body#app > header.app-rail .rail-section > nav.nav > a span:last-child {
+        min-width: 0;
+        overflow: hidden;
+        font-size: 12px;
+        font-weight: 800;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    body#app > header.app-rail .rail-section > nav.nav > a.router-link-active {
+        border-color: var(--gvdL-sage);
+        background: #12544F;
+        color: #F1F6F0;
+    }
+}

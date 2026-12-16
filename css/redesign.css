@@ -2073,3 +2073,22 @@ main.page-list {
         overflow: visible;
     }
 }
+
+
+/* Keep all three primary destinations visible in the compact header.
+   Overview remains available through the logo. */
+@media (max-width: 1100px) {
+    .app-rail .nav > a[href="/list"],
+    .app-rail .nav > a[href="/leaderboard"],
+    .app-rail .nav > a[href="/roulette"] {
+        display: flex !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        min-width: 0;
+    }
+
+    .app-rail .nav {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+}

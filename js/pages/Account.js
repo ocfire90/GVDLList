@@ -2029,6 +2029,38 @@ export default {
             this.editingProfile = false;
         },
 
+        async saveCountryFlag() {
+            const countryCode = this.editCountryCode || null;
+            if (countryCode === (this.profile?.country_code || null)) {
+                this.showMessage('Your country flag is already up to date.', 'success');
+                return;
+            }
+
+            this.loading = true;
+            this.message = '';
+            this.messageType = '';
+
+            const { data, error } = await supabase
+                .from('profiles')
+                .update({ country_code: countryCode })
+                .eq('id', this.store.user.id)
+                .select()
+                .single();
+
+            this.loading = false;
+
+            if (error) {
+                this.editCountryCode = this.profile?.country_code || '';
+                this.showMessage(error.message, 'error');
+                return;
+            }
+
+            this.profile = { ...this.profile, ...data };
+            this.store.profile = data;
+            this.editCountryCode = data.country_code || '';
+            this.showMessage('Your country flag has been updated!', 'success');
+        },
+
         async saveProfile() {
             this.message = '';
             this.messageType = '';
@@ -2714,13 +2746,6 @@ export default {
                                                 {{ editBio.length }}/160 characters
                                             </p>
 
-                                            <label for="edit-country">Country flag</label>
-                                            <select id="edit-country" v-model="editCountryCode">
-                                                <option value="">No flag</option>
-                                                <option v-for="country in countryOptions" :key="country.code" :value="country.code">{{ country.flag }} {{ country.name }}</option>
-                                            </select>
-                                            <p class="account-hint">Choose a country to display its flag beside your profile name. This is optional.</p>
-
                                             <button class="account-submit" type="submit" :disabled="loading">
                                                 {{ loading ? 'Saving...' : 'Save Changes' }}
                                             </button>
@@ -2744,6 +2769,24 @@ export default {
                                     >
                                         Edit Profile Information
                                     </button>
+                                </div>
+
+                                <div class="account-content-section">
+                                    <div class="content-section-heading">
+                                        <h2>Country Flag</h2>
+                                        <p>Choose the flag displayed beside your username across GVDL.</p>
+                                    </div>
+                                    <form class="account-form account-edit-form" @submit.prevent="saveCountryFlag">
+                                        <label for="settings-country">Country</label>
+                                        <select id="settings-country" v-model="editCountryCode">
+                                            <option value="">No flag</option>
+                                            <option v-for="country in countryOptions" :key="country.code" :value="country.code">{{ country.flag }} {{ country.name }}</option>
+                                        </select>
+                                        <p class="account-hint">This is optional. You can remove your flag at any time.</p>
+                                        <button class="account-submit" type="submit" :disabled="loading || (editCountryCode || '') === (profile.country_code || '')">
+                                            {{ loading ? 'Saving...' : 'Save Country Flag' }}
+                                        </button>
+                                    </form>
                                 </div>
 
                                 <div class="account-content-section">

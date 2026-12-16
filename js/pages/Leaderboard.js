@@ -51,6 +51,8 @@ export default {
     }),
 
     computed: {
+        countryFlag() { return countryFlagEmoji(this.profile?.country_code); },
+
         filteredLeaderboard() {
             const query = this.search.trim().toLowerCase();
             if (!query) return this.leaderboard;

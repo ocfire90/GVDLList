@@ -2040,3 +2040,36 @@ main.page-list {
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }
+
+
+/* The desktop rail needs more room than the page content. Switch the app shell
+   to a top-bar structure before the desktop navigation starts compressing. */
+@media (min-width: 901px) and (max-width: 1100px) {
+    :root { --gvdL-rail: 100%; }
+
+    body#app {
+        display: flex !important;
+        flex-direction: column;
+        overflow: auto;
+    }
+
+    body#app > header.app-rail {
+        grid-column: auto;
+        grid-row: auto;
+        position: sticky;
+        top: 0;
+        width: 100%;
+        min-height: 0;
+        padding: 12px 14px;
+        border-right: 0;
+        border-bottom: 1px solid var(--gvdL-line);
+    }
+
+    body#app > .app-main {
+        width: 100%;
+        min-width: 0;
+        min-height: calc(100vh - 112px);
+        height: auto;
+        overflow: visible;
+    }
+}

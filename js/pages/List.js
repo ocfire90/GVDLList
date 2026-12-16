@@ -145,9 +145,7 @@ export default {
                         <p v-if="!level.databaseId" class="placement-history-empty">
                             Placement history is not available for this legacy entry.
                         </p>
-                        <p v-else-if="placementHistoryLoading" class="placement-history-empty">
-                            Loading placement history...
-                        </p>
+                        <div v-else-if="placementHistoryLoading" class="placement-history-empty"><Spinner message="Loading placement history..." /></div>
                         <p v-else-if="placementHistoryError" class="placement-history-empty">
                             Could not load placement history. Please try again later.
                         </p>

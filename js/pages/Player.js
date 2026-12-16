@@ -1,4 +1,5 @@
 import { store, supabase } from '../main.js';
+import Spinner from '../components/Spinner.js';
 import { fetchLeaderboard } from '../content.js';
 
 const PROFILE_LISTS = [

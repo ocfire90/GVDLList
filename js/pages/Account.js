@@ -2516,12 +2516,12 @@ export default {
 
 
                                             <div class="player-stat">
-                                                <strong>{{ stats.hardest ? '#' + stats.hardest : '—' }}</strong>
-                                                <span>Hardest</span>
-                                            </div>
-                                            <div class="player-stat">
                                                 <strong>{{ stats.firstVictories }}</strong>
                                                 <span>First Victories</span>
+                                            </div>
+                                            <div class="player-stat">
+                                                <strong>{{ stats.hardest ? '#' + stats.hardest : '—' }}</strong>
+                                                <span>Hardest</span>
                                             </div>
                                         </div>
 

@@ -1,6 +1,8 @@
 import { supabase, store } from '../main.js';
+import Spinner from '../components/Spinner.js';
 
 export default {
+    components: { Spinner },
     data: () => ({
         store,
         activeCategory: 'for_you',
@@ -184,7 +186,7 @@ export default {
                 </div>
 
                 <div v-else-if="loading" class="notifications-empty">
-                    <p>Loading notifications...</p>
+                    <Spinner message="Loading notifications..." />
                 </div>
 
                 <div v-else-if="!activeNotifications.length" class="notifications-empty">

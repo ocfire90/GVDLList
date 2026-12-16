@@ -31,9 +31,9 @@ export default {
         playerLists: {},
         stats: {
             records: 0,
-            completed: 0,
-            progress: 0,
+            verifications: 0,
             firstVictories: 0,
+            hardest: null,
         },
     }),
 
@@ -175,12 +175,12 @@ export default {
                                     <span>Records</span>
                                 </div>
                                 <div class="player-stat">
-                                    <strong>{{ stats.completed }}</strong>
-                                    <span>Completed</span>
+                                    <strong>{{ stats.verifications }}</strong>
+                                    <span>Verifications</span>
                                 </div>
                                 <div class="player-stat">
-                                    <strong>{{ stats.progress }}</strong>
-                                    <span>In Progress</span>
+                                    <strong>{{ stats.hardest ? `#${stats.hardest}` : '—' }}</strong>
+                                    <span>Hardest</span>
                                 </div>
                                 <div class="player-stat">
                                     <strong>{{ stats.firstVictories }}</strong>
@@ -411,17 +411,26 @@ export default {
                     ...(entry?.progressed || []),
                     ...(entry?.legacy || []),
                 ];
+                const completedRecords = allRecords.filter(item =>
+                    ['completion', 'verifier', 'first-victor'].includes(item.type)
+                );
+                const hardestRank = completedRecords.reduce((hardest, item) =>
+                    Number.isFinite(Number(item.rank))
+                        ? Math.min(hardest, Number(item.rank))
+                        : hardest,
+                    Infinity
+                );
                 this.stats = {
                     records: allRecords.length,
-                    completed: allRecords.filter(item => item.type === 'completion').length,
-                    progress: (entry?.progressed.length || 0) + (entry?.legacy.filter(item => item.percent != null).length || 0),
+                    verifications: allRecords.filter(item => item.type === 'verifier').length,
                     firstVictories: allRecords.filter(item => item.type === 'first-victor').length,
+                    hardest: Number.isFinite(hardestRank) ? hardestRank : null,
                 };
             } catch (error) {
                 console.error('Could not load player statistics for selected list:', error);
                 this.entry = null;
                 this.rank = null;
-                this.stats = { records: 0, completed: 0, progress: 0, firstVictories: 0 };
+                this.stats = { records: 0, verifications: 0, firstVictories: 0, hardest: null };
             }
         },
     },

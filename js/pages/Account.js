@@ -2790,7 +2790,7 @@ export default {
                                         <button type="button" :class="{ active: submissionFilter === 'rejected' }" @click="submissionFilter = 'rejected'">Denied</button>
                                     </div>
 
-                                    <div v-if="submissionsLoading" class="empty-state">Loading your submissions...</div>
+                                    <div v-if="submissionsLoading" class="empty-state"><Spinner message="Loading your submissions..." /></div>
                                     <div v-else-if="filteredSubmissions.length" class="submission-list">
                                         <article v-for="submission in filteredSubmissions" :key="submission.id" class="submission-card">
                                             <div class="submission-card-heading">

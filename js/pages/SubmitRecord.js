@@ -1,8 +1,10 @@
 import { supabase, store } from '../main.js';
+import Spinner from '../components/Spinner.js';
 
 const DRAFT_KEY_PREFIX = 'gvdl-record-submission-draft:';
 
 export default {
+    components: { Spinner },
     data: () => ({
         store,
         levels: [],
@@ -291,7 +293,7 @@ export default {
                         </div>
 
                         <div v-if="levelsLoading" class="submit-record-loading">
-                            Loading eligible Main List levels...
+                            <Spinner message="Loading eligible Main List levels..." />
                         </div>
                         <div v-else-if="levelsError" class="submit-record-alert error">
                             {{ levelsError }}

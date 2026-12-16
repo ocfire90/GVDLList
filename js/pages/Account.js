@@ -1,4 +1,5 @@
 import { normalizeDifficulty, localize } from "../util.js";
+import Spinner from '../components/Spinner.js';
 import { supabase, store } from '../main.js';
 import { fetchLeaderboard } from '../content.js';
 
@@ -10,6 +11,7 @@ const PROFILE_LISTS = [
 ];
 
 export default {
+    components: { Spinner },
     data: () => ({
         store,
 
@@ -2252,7 +2254,7 @@ export default {
 
                 <template v-if="!store.authReady">
                     <div class="account-card">
-                        <p class="account-loading">Loading account...</p>
+                        <Spinner message="Loading account..." />
                     </div>
                 </template>
 
@@ -2260,7 +2262,7 @@ export default {
 
                     <template v-if="!profile">
                         <div class="account-card">
-                            <p class="account-loading">Loading your profile...</p>
+                            <Spinner message="Loading your profile..." />
                         </div>
                     </template>
 
@@ -2489,7 +2491,7 @@ export default {
                                         </div>
 
                                         <div v-if="statsLoading" class="player-stats-loading">
-                                            Loading statistics...
+                                            <Spinner message="Loading statistics..." />
                                         </div>
 
                                         <div v-else class="player-stats-grid">
@@ -2848,7 +2850,7 @@ export default {
                                     <button class="following-refresh-button" type="button" :disabled="followingLoading" @click="loadFollowingPlayers">{{ followingLoading ? 'Refreshing...' : 'Refresh' }}</button>
                                 </div>
                                 <div v-if="followingError" class="following-error" role="alert">{{ followingError }}</div>
-                                <div v-if="followingLoading" class="empty-state"><p>Loading followed players...</p></div>
+                                <div v-if="followingLoading" class="empty-state"><Spinner message="Loading followed players..." /></div>
                                 <div v-else-if="!followingPlayers.length" class="empty-state">
                                     <h2>You aren’t following anyone yet</h2>
                                     <p>Visit a player’s profile and follow them to see their new PBs, completions and verifications.</p>
@@ -2926,7 +2928,7 @@ export default {
                                 </div>
 
                                 <div v-if="adminLoading" class="admin-loading">
-                                    Loading administration data...
+                                    <Spinner message="Loading administration data..." />
                                 </div>
 
                                 <template v-else>
@@ -3585,7 +3587,7 @@ export default {
                                                         <button type="button" class="admin-refresh-button" :disabled="levelEditorRecordsLoading || levelEditorSaving" @click="addLevelEditorRecord">Add Record</button>
                                                     </div>
 
-                                                    <p v-if="levelEditorRecordsLoading" class="account-hint" style="margin-top:14px;">Loading this level’s player records...</p>
+                                                    <div v-if="levelEditorRecordsLoading" class="account-hint" style="margin-top:14px;"><Spinner message="Loading this level’s player records..." /></div>
                                                     <div v-else-if="levelEditorRecords.length" class="admin-level-record-list">
                                                         <article v-for="(record, index) in levelEditorRecords" :key="record.id || 'new-' + index" class="admin-level-record-card">
                                                             <div class="admin-level-record-fields">

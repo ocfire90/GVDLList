@@ -89,9 +89,10 @@ export const store = Vue.reactive({
             .is('read_at', null);
         if (error) {
             console.error('Failed to refresh notification count:', error);
+            this.unreadNotificationCount = 0;
             return;
         }
-        this.unreadNotificationCount = count || 0;
+        this.unreadNotificationCount = Number(count) > 0 ? Number(count) : 0;
     },
 
 });

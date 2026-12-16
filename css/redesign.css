@@ -1720,20 +1720,21 @@ main.page-list {
 
     .mobile-action-count {
         position: absolute;
-        top: -5px;
-        right: -5px;
+        top: -4px;
+        right: -4px;
         display: grid;
         place-items: center;
-        min-width: 16px;
-        height: 16px;
-        padding: 0 4px;
-        border: 2px solid #092328;
+        min-width: 15px;
+        height: 15px;
+        padding: 0 3px;
+        border: 2px solid #071D21;
         border-radius: 999px;
-        background: #D97757;
-        color: white;
-        font-size: 9px;
-        font-weight: 800;
+        background: #8BBB92;
+        color: #092328;
+        font-size: 8px;
+        font-weight: 900;
         line-height: 1;
+        pointer-events: none;
     }
 
     .app-rail > .rail-section {

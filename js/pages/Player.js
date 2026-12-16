@@ -9,6 +9,7 @@ const PROFILE_LISTS = [
 ];
 
 export default {
+    components: { Spinner },
     data: () => ({
         store,
         loading: true,
@@ -82,7 +83,7 @@ export default {
         <main class="page-public-player">
             <div class="public-player-content">
                 <div v-if="loading" class="player-profile-card">
-                    <p class="player-stats-loading">Loading player profile...</p>
+                    <Spinner message="Loading player profile..." />
                 </div>
 
                 <div v-else-if="error" class="player-profile-card">
@@ -199,7 +200,7 @@ export default {
                                 <h3>{{ followListType === 'followers' ? 'Followers' : 'Following' }}</h3>
                                 <button type="button" aria-label="Close" @click="followListType = ''">×</button>
                             </div>
-                            <p v-if="followListLoading" class="follow-list-empty">Loading players...</p>
+                            <div v-if="followListLoading" class="follow-list-empty"><Spinner message="Loading players..." /></div>
                             <p v-else-if="!followList.length" class="follow-list-empty">No players to show yet.</p>
                             <div v-else class="follow-list-items">
                                 <router-link v-for="person in followList" :key="person.id" :to="person.route" class="follow-list-person" @click="followListType = ''">

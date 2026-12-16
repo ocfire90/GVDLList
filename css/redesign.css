@@ -2209,16 +2209,3 @@ main.page-list {
         color: #F1F6F0;
     }
 }
-
-
-/* Notification count badges stay hidden unless Vue confirms a positive unread count. */
-.mobile-action-count,
-.rail-notification-count {
-    display: none !important;
-}
-.mobile-action-count.is-visible {
-    display: grid !important;
-}
-.rail-notification-count.is-visible {
-    display: inline-flex !important;
-}

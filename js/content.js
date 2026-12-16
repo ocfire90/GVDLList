@@ -13,13 +13,30 @@ const databaseListKeys = {
     '_upcoming.json': 'upcoming',
 };
 
-async function fetchJsonLevel(path, rank) {
-    const levelResult = await fetch(`${dir}/${path}.json`, {
-        cache: 'no-store',
-    });
+// Reuse static level data and completed list requests during this app session.
+// This prevents repeated no-store downloads when navigating between pages.
+const levelJsonCache = new Map();
+const listRequestCache = new Map();
 
+function fetchLevelJson(path) {
+    if (!levelJsonCache.has(path)) {
+        const request = fetch(`${dir}/${path}.json`)
+            .then(response => {
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                return response.json();
+            })
+            .catch(error => {
+                levelJsonCache.delete(path);
+                throw error;
+            });
+        levelJsonCache.set(path, request);
+    }
+    return levelJsonCache.get(path);
+}
+
+async function fetchJsonLevel(path, rank) {
     try {
-        const level = await levelResult.json();
+        const level = await fetchLevelJson(path);
 
         return [
             {
@@ -47,16 +64,10 @@ async function formatDatabaseLevel(databaseLevel, rank, databaseRecords = null) 
     // even when Supabase has some records, because the database may be partial.
     if (legacyPath) {
         try {
-            const response = await fetch(`${dir}/${legacyPath}.json`, {
-                cache: 'no-store',
-            });
-
-            if (response.ok) {
-                const legacyLevel = await response.json();
-                legacyRecords = Array.isArray(legacyLevel.records)
-                    ? legacyLevel.records
-                    : [];
-            }
+            const legacyLevel = await fetchLevelJson(legacyPath);
+            legacyRecords = Array.isArray(legacyLevel.records)
+                ? legacyLevel.records
+                : [];
         } catch (error) {
             console.error(
                 `Could not load legacy records for ${legacyPath}:`,
@@ -248,7 +259,7 @@ async function fetchDatabaseList(listKey) {
     }
 }
 
-export async function fetchList(indexFile = '_list.json') {
+async function fetchListUncached(indexFile = '_list.json') {
     const listKey = databaseListKeys[indexFile];
 
     if (listKey) {
@@ -260,9 +271,7 @@ export async function fetchList(indexFile = '_list.json') {
     }
 
     // Preserve the original JSON fallback.
-    const listResult = await fetch(`${dir}/${indexFile}`, {
-        cache: 'no-store',
-    });
+    const listResult = await fetch(`${dir}/${indexFile}`);
 
     try {
         const list = await listResult.json();
@@ -276,6 +285,17 @@ export async function fetchList(indexFile = '_list.json') {
         console.error('Failed to load list:', error);
         return null;
     }
+}
+
+export function fetchList(indexFile = '_list.json') {
+    if (!listRequestCache.has(indexFile)) {
+        const request = fetchListUncached(indexFile).catch(error => {
+            listRequestCache.delete(indexFile);
+            throw error;
+        });
+        listRequestCache.set(indexFile, request);
+    }
+    return listRequestCache.get(indexFile);
 }
 
 export async function fetchEditors() {

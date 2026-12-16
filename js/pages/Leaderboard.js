@@ -72,18 +72,27 @@ export default {
 
         stats() {
             if (!this.entry) {
-                return { records: 0, completed: 0, progress: 0, firstVictories: 0 };
+                return { records: 0, verifications: 0, firstVictories: 0, hardest: null };
             }
             const allRecords = [
                 ...this.entry.completed,
                 ...this.entry.progressed,
                 ...this.entry.legacy,
             ];
+            const completedRecords = allRecords.filter(item =>
+                ['completion', 'verifier', 'first-victor'].includes(item.type)
+            );
+            const hardestRank = completedRecords.reduce((hardest, item) =>
+                Number.isFinite(Number(item.rank))
+                    ? Math.min(hardest, Number(item.rank))
+                    : hardest,
+                Infinity
+            );
             return {
                 records: allRecords.length,
-                completed: allRecords.filter(item => item.type === 'completion').length,
-                progress: this.entry.progressed.length + this.entry.legacy.filter(item => item.percent != null).length,
+                verifications: allRecords.filter(item => item.type === 'verifier').length,
                 firstVictories: allRecords.filter(item => item.type === 'first-victor').length,
+                hardest: Number.isFinite(hardestRank) ? hardestRank : null,
             };
         },
 
@@ -234,12 +243,12 @@ export default {
                                         <span>Records</span>
                                     </div>
                                     <div class="player-stat">
-                                        <strong>{{ stats.completed }}</strong>
-                                        <span>Completed</span>
+                                        <strong>{{ stats.verifications }}</strong>
+                                        <span>Verifications</span>
                                     </div>
                                     <div class="player-stat">
-                                        <strong>{{ stats.progress }}</strong>
-                                        <span>In Progress</span>
+                                        <strong>{{ stats.hardest ? `#${stats.hardest}` : '—' }}</strong>
+                                        <span>Hardest</span>
                                     </div>
                                     <div class="player-stat">
                                         <strong>{{ stats.firstVictories }}</strong>

@@ -130,32 +130,6 @@ async function loadProfile(userId) {
     }
 }
 
-// Restore an existing login session
-async function restoreSession() {
-    const { data, error } = await supabase.auth.getSession();
-
-    if (error) {
-        console.error('Failed to restore login session:', error);
-    }
-
-    store.user = data?.session?.user || null;
-    store.accountRestriction = null;
-    store.unreadNotificationCount = 0;
-    store.notificationCountReady = false;
-    watchNotifications(store.user?.id);
-
-    if (store.user) {
-        await loadProfile(store.user.id);
-        watchNotifications(store.user.id);
-    } else {
-        watchNotifications(null);
-    }
-
-    store.authReady = true;
-}
-
-restoreSession();
-
 // Listen for login, logout and session changes.
 supabase.auth.onAuthStateChange((_event, session) => {
     const nextUser = session?.user || null;

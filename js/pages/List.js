@@ -232,7 +232,9 @@ export default {
             );
 
             this.selectLevelFromRoute();
-            await this.loadPlacementHistory();
+            // Show the list as soon as its data is ready. Placement history
+            // is secondary and can load independently in the detail panel.
+            this.loadPlacementHistory();
         }
 
         this.loading = false;

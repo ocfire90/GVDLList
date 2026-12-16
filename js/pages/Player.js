@@ -179,7 +179,7 @@ export default {
                                     <span>Verifications</span>
                                 </div>
                                 <div class="player-stat">
-                                    <strong>{{ stats.hardest ? `#${stats.hardest}` : '—' }}</strong>
+                                    <strong>{{ stats.hardest ? '#' + stats.hardest : '—' }}</strong>
                                     <span>Hardest</span>
                                 </div>
                                 <div class="player-stat">

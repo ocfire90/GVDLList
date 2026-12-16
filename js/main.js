@@ -40,6 +40,7 @@ export const store = Vue.reactive({
     profile: null,
     accountRestriction: null,
     unreadNotificationCount: 0,
+    notificationCountReady: false,
     authReady: false,
 
     // Current user's permission level
@@ -80,6 +81,7 @@ export const store = Vue.reactive({
     async refreshNotificationCount() {
         if (!this.user) {
             this.unreadNotificationCount = 0;
+            this.notificationCountReady = true;
             return;
         }
         const { count, error } = await supabase
@@ -90,9 +92,11 @@ export const store = Vue.reactive({
         if (error) {
             console.error('Failed to refresh notification count:', error);
             this.unreadNotificationCount = 0;
+            this.notificationCountReady = true;
             return;
         }
         this.unreadNotificationCount = Number(count) > 0 ? Number(count) : 0;
+        this.notificationCountReady = true;
     },
 
 });
@@ -108,6 +112,8 @@ async function loadProfile(userId) {
     if (error) {
         console.error('Failed to load player profile:', error);
         store.profile = null;
+        store.unreadNotificationCount = 0;
+        store.notificationCountReady = true;
         return;
     }
 
@@ -135,6 +141,7 @@ async function restoreSession() {
     store.user = data?.session?.user || null;
     store.accountRestriction = null;
     store.unreadNotificationCount = 0;
+    store.notificationCountReady = false;
     watchNotifications(store.user?.id);
 
     if (store.user) {
@@ -166,6 +173,7 @@ supabase.auth.onAuthStateChange((_event, session) => {
     store.profile = null;
     store.accountRestriction = null;
     store.unreadNotificationCount = 0;
+    store.notificationCountReady = !nextUserId;
     watchNotifications(nextUserId);
 
     if (nextUserId) {

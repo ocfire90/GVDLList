@@ -37,6 +37,17 @@ export default {
         store,
     }),
 
+    methods: {
+        formatLeaderboardPoints(points) {
+            const value = Number(points) || 0;
+            const decimalPlaces = value > 10000 ? 1 : 2;
+            return value.toLocaleString(undefined, {
+                minimumFractionDigits: decimalPlaces,
+                maximumFractionDigits: decimalPlaces,
+            });
+        },
+    },
+
     computed: {
         filteredLeaderboard() {
             const query = this.search.trim().toLowerCase();
@@ -136,7 +147,7 @@ export default {
                                         <p class="type-label-lg">#{{ leaderboard.indexOf(ientry) + 1 }}</p>
                                     </td>
                                     <td class="total">
-                                        <p class="type-label-lg">{{ localize(ientry.total) }}</p>
+                                        <p class="type-label-lg">{{ formatLeaderboardPoints(ientry.total) }}</p>
                                     </td>
                                     <td class="user" :class="{ 'active': selectedUser === ientry.user }">
                                         <button

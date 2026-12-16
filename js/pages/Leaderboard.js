@@ -589,33 +589,16 @@ export default {
     async mounted() {
         this.loading = true;
 
+        const activeList = PROFILE_LISTS.find(list => list.key === this.selectedList) || PROFILE_LISTS[0];
+
         try {
-            const results = await Promise.all(PROFILE_LISTS.map(async list => {
-                const [leaderboard, errors] = await fetchLeaderboard(list.file);
-                return { key: list.key, leaderboard, errors };
-            }));
-
-            results.forEach(result => {
-                this.listLeaderboards[result.key] = result.leaderboard;
-                this.listErrors[result.key] = result.errors;
-            });
-
-            const { data: linkedPlayers, error: linkedPlayersError } = await supabase
-                .from('leaderboard_players')
-                .select('username, profiles:profiles!leaderboard_players_account_id_fkey(username)')
-                .not('account_id', 'is', null);
-
-            if (linkedPlayersError) {
-                console.error('Could not load linked account display names:', linkedPlayersError);
-            } else {
-                this.displayNames = Object.fromEntries((linkedPlayers || [])
-                    .filter(player => player.profiles?.username)
-                    .map(player => [player.username, player.profiles.username]));
-            }
-
-            const current = results.find(result => result.key === this.selectedList);
-            this.leaderboard = current?.leaderboard || [];
-            this.err = current?.errors || [];
+            // Load only the selected leaderboard before showing the page.
+            // Other list variants are fetched after the visible leaderboard is ready.
+            const [leaderboard, errors] = await fetchLeaderboard(activeList.file);
+            this.listLeaderboards[activeList.key] = leaderboard;
+            this.listErrors[activeList.key] = errors;
+            this.leaderboard = leaderboard || [];
+            this.err = errors || [];
 
             const requestedPlayer = String(this.$route.query.player || '').toLowerCase();
             const requestedEntry = this.leaderboard.find(item => item.user.toLowerCase() === requestedPlayer);
@@ -628,5 +611,36 @@ export default {
         } finally {
             this.loading = false;
         }
+
+        // These are supplementary to the first render. Load them in the
+        // background so they never hold the leaderboard behind a spinner.
+        Promise.all([
+            supabase
+                .from('leaderboard_players')
+                .select('username, profiles:profiles!leaderboard_players_account_id_fkey(username)')
+                .not('account_id', 'is', null),
+            ...PROFILE_LISTS
+                .filter(list => list.key !== activeList.key)
+                .map(async list => ({
+                    list,
+                    result: await fetchLeaderboard(list.file),
+                })),
+        ]).then(([linkedPlayersResult, ...otherLists]) => {
+            const { data: linkedPlayers, error: linkedPlayersError } = linkedPlayersResult;
+            if (linkedPlayersError) {
+                console.error('Could not load linked account display names:', linkedPlayersError);
+            } else {
+                this.displayNames = Object.fromEntries((linkedPlayers || [])
+                    .filter(player => player.profiles?.username)
+                    .map(player => [player.username, player.profiles.username]));
+            }
+
+            otherLists.forEach(({ list, result }) => {
+                this.listLeaderboards[list.key] = result[0] || [];
+                this.listErrors[list.key] = result[1] || [];
+            });
+        }).catch(error => {
+            console.error('Could not finish loading supplementary leaderboard data:', error);
+        });
     },
 };

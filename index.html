@@ -61,7 +61,7 @@
             <div class="mobile-header-actions" aria-label="Quick actions">
                 <router-link class="mobile-header-action" to="/notifications" aria-label="Notifications" title="Notifications" v-if="store.user">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg>
-                    <span v-if="Number(store.unreadNotificationCount) > 0" class="mobile-action-count">{{ store.unreadNotificationCount > 99 ? '99+' : store.unreadNotificationCount }}</span>
+                    <span v-if="store.notificationCountReady && Number(store.unreadNotificationCount) > 0" class="mobile-action-count">{{ store.unreadNotificationCount > 99 ? '99+' : store.unreadNotificationCount }}</span>
                 </router-link>
                 <router-link class="mobile-header-action" to="/account" aria-label="My Account" title="My Account">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.5 20c.8-3.5 3.3-5.3 7.5-5.3s6.7 1.8 7.5 5.3"></path></svg>
@@ -105,7 +105,7 @@
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg>
                     </span>
                     <span class="type-label-lg">Notifications</span>
-                    <span v-if="Number(store.unreadNotificationCount) > 0" class="rail-notification-count">{{ store.unreadNotificationCount > 99 ? '99+' : store.unreadNotificationCount }}</span>
+                    <span v-if="store.notificationCountReady && Number(store.unreadNotificationCount) > 0" class="rail-notification-count">{{ store.unreadNotificationCount > 99 ? '99+' : store.unreadNotificationCount }}</span>
                 </router-link>
                 <router-link class="nav__tab rail-link rail-submit-record-link" to="/submit-record">
                     <span class="rail-icon">＋</span>

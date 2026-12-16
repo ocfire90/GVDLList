@@ -37,17 +37,6 @@ export default {
         store,
     }),
 
-    methods: {
-        formatLeaderboardPoints(points) {
-            const value = Number(points) || 0;
-            const decimalPlaces = value > 10000 ? 1 : 2;
-            return value.toLocaleString(undefined, {
-                minimumFractionDigits: decimalPlaces,
-                maximumFractionDigits: decimalPlaces,
-            });
-        },
-    },
-
     computed: {
         filteredLeaderboard() {
             const query = this.search.trim().toLowerCase();
@@ -352,6 +341,15 @@ export default {
     `,
 
     methods: {
+        formatLeaderboardPoints(points) {
+            const value = Number(points) || 0;
+            const decimalPlaces = value > 10000 ? 1 : 2;
+            return value.toLocaleString(undefined, {
+                minimumFractionDigits: decimalPlaces,
+                maximumFractionDigits: decimalPlaces,
+            });
+        },
+
         localize,
 
         levelPositionLabel(position) {
@@ -565,36 +563,45 @@ export default {
 
     async mounted() {
         this.loading = true;
-        const results = await Promise.all(PROFILE_LISTS.map(async list => {
-            const [leaderboard, errors] = await fetchLeaderboard(list.file);
-            return { key: list.key, leaderboard, errors };
-        }));
 
-        results.forEach(result => {
-            this.listLeaderboards[result.key] = result.leaderboard;
-            this.listErrors[result.key] = result.errors;
-        });
+        try {
+            const results = await Promise.all(PROFILE_LISTS.map(async list => {
+                const [leaderboard, errors] = await fetchLeaderboard(list.file);
+                return { key: list.key, leaderboard, errors };
+            }));
 
-        const { data: linkedPlayers, error: linkedPlayersError } = await supabase
-            .from('leaderboard_players')
-            .select('username, profiles:profiles!leaderboard_players_account_id_fkey(username)')
-            .not('account_id', 'is', null);
+            results.forEach(result => {
+                this.listLeaderboards[result.key] = result.leaderboard;
+                this.listErrors[result.key] = result.errors;
+            });
 
-        if (linkedPlayersError) {
-            console.error('Could not load linked account display names:', linkedPlayersError);
-        } else {
-            this.displayNames = Object.fromEntries((linkedPlayers || [])
-                .filter(player => player.profiles?.username)
-                .map(player => [player.username, player.profiles.username]));
+            const { data: linkedPlayers, error: linkedPlayersError } = await supabase
+                .from('leaderboard_players')
+                .select('username, profiles:profiles!leaderboard_players_account_id_fkey(username)')
+                .not('account_id', 'is', null);
+
+            if (linkedPlayersError) {
+                console.error('Could not load linked account display names:', linkedPlayersError);
+            } else {
+                this.displayNames = Object.fromEntries((linkedPlayers || [])
+                    .filter(player => player.profiles?.username)
+                    .map(player => [player.username, player.profiles.username]));
+            }
+
+            const current = results.find(result => result.key === this.selectedList);
+            this.leaderboard = current?.leaderboard || [];
+            this.err = current?.errors || [];
+
+            const requestedPlayer = String(this.$route.query.player || '').toLowerCase();
+            const requestedEntry = this.leaderboard.find(item => item.user.toLowerCase() === requestedPlayer);
+            this.selectedUser = requestedEntry?.user || this.leaderboard[0]?.user || '';
+        } catch (error) {
+            console.error('Failed to initialise leaderboard:', error);
+            this.leaderboard = [];
+            this.selectedUser = '';
+            this.err = ['The leaderboard could not be loaded. Please refresh and try again.'];
+        } finally {
+            this.loading = false;
         }
-
-        const current = results.find(result => result.key === this.selectedList);
-        this.leaderboard = current?.leaderboard || [];
-        this.err = current?.errors || [];
-
-        const requestedPlayer = String(this.$route.query.player || '').toLowerCase();
-        const requestedEntry = this.leaderboard.find(item => item.user.toLowerCase() === requestedPlayer);
-        this.selectedUser = requestedEntry?.user || this.leaderboard[0]?.user || '';
-        this.loading = false;
     },
 };

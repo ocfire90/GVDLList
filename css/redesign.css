@@ -1971,3 +1971,22 @@ main.page-list {
         animation-duration: 2.4s;
     }
 }
+
+
+/* Optional country flags displayed beside public player names. */
+.player-profile-name {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.player-profile-name h2 { margin: 0; }
+.player-country-flag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.35em;
+    font-size: 1.25rem;
+    line-height: 1;
+    vertical-align: middle;
+}

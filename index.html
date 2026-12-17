@@ -124,10 +124,15 @@
         </header>
 
         <div class="app-main">
-            <router-view
-                :key="$route.path"
-                :class="{ dark: store.dark }"
-            ></router-view>
+            <router-view v-slot="{ Component }">
+                <keep-alive>
+                    <component
+                        :is="Component"
+                        :key="$route.path"
+                        :class="{ dark: store.dark }"
+                    ></component>
+                </keep-alive>
+            </router-view>
         </div>
     </body>
 </html>

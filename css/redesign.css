@@ -2131,3 +2131,13 @@ main.page-list {
     width: 13px;
     height: 13px;
 }
+
+.page-list .mobile-list-back svg {
+    display: block;
+    flex: 0 0 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}

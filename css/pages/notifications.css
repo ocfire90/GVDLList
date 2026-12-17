@@ -23,11 +23,11 @@ main.page-notifications {
     margin-bottom: 26px;
 }
 .notifications-mark-all {
-    border: 1px solid var(--border, #31514e);
+    border: 1px solid var(--border, var(--gvdL-border-strong));
     border-radius: 8px;
     padding: 10px 14px;
     background: transparent;
-    color: var(--text-primary, #e8f1ed);
+    color: var(--text-primary, var(--gvdL-text));
     font: inherit;
     font-size: 12px;
     font-weight: 700;
@@ -37,7 +37,7 @@ main.page-notifications {
 .notifications-tabs {
     display: flex;
     gap: 8px;
-    border-bottom: 1px solid var(--border, #31514e);
+    border-bottom: 1px solid var(--border, var(--gvdL-border-strong));
     margin-bottom: 18px;
 }
 .notifications-tabs button {
@@ -48,15 +48,15 @@ main.page-notifications {
     border: 0;
     border-bottom: 2px solid transparent;
     background: transparent;
-    color: var(--text-secondary, #9eaaa5);
+    color: var(--text-secondary, var(--gvdL-text-muted));
     font: inherit;
     font-size: 13px;
     font-weight: 800;
     cursor: pointer;
 }
 .notifications-tabs button.active {
-    color: var(--text-primary, #e8f1ed);
-    border-bottom-color: #2a835f;
+    color: var(--text-primary, var(--gvdL-text));
+    border-bottom-color: var(--gvdL-emerald);
 }
 .notifications-tab-count, .rail-notification-count {
     display: inline-flex;
@@ -66,7 +66,7 @@ main.page-notifications {
     height: 19px;
     padding: 0 5px;
     border-radius: 10px;
-    background: #2a835f;
+    background: var(--gvdL-emerald);
     color: #fff;
     font-size: 10px;
     font-weight: 800;
@@ -84,16 +84,16 @@ main.page-notifications {
     align-items: center;
     gap: 14px;
     padding: 16px 18px;
-    border: 1px solid var(--border, #293e3b);
+    border: 1px solid var(--border, var(--gvdL-surface-raised));
     border-radius: 10px;
-    background: var(--background-secondary, #102b29);
+    background: var(--background-secondary, var(--gvdL-deep));
     color: inherit;
     text-align: left;
     font: inherit;
     cursor: pointer;
     transition: border-color .16s ease, background .16s ease;
 }
-.notification-item:hover { border-color: #2a835f; }
+.notification-item:hover { border-color: var(--gvdL-emerald); }
 .notification-item.unread { background: rgba(42, 131, 95, .10); }
 .notification-status-dot {
     width: 8px;
@@ -102,7 +102,7 @@ main.page-notifications {
     border-radius: 50%;
     background: transparent;
 }
-.notification-status-dot.unread { background: #8bbb92; }
+.notification-status-dot.unread { background: var(--gvdL-sage); }
 .notification-copy {
     min-width: 0;
     display: flex;
@@ -111,9 +111,9 @@ main.page-notifications {
     gap: 4px;
 }
 .notification-copy strong { font-size: 13px; font-weight: 800; }
-.notification-copy > span { color: var(--text-secondary, #aab7b1); font-size: 12px; line-height: 1.55; }
-.notification-copy small { color: var(--text-muted, #74847d); font-size: 10px; }
-.notification-open { color: #8bbb92; font-size: 24px; line-height: 1; }
+.notification-copy > span { color: var(--text-secondary, var(--gvdL-text-muted)); font-size: 12px; line-height: 1.55; }
+.notification-copy small { color: var(--text-muted, var(--gvdL-text-subtle)); font-size: 10px; }
+.notification-open { color: var(--gvdL-sage); font-size: 24px; line-height: 1; }
 .notifications-empty {
     min-height: 250px;
     flex: 1;
@@ -122,14 +122,14 @@ main.page-notifications {
     align-items: center;
     justify-content: center;
     padding: 36px 24px;
-    border: 1px dashed var(--border, #31514e);
+    border: 1px dashed var(--border, var(--gvdL-border-strong));
     border-radius: 12px;
     text-align: center;
 }
-.notifications-empty-icon { color: #8bbb92; font-size: 28px; margin-bottom: 12px; }
+.notifications-empty-icon { color: var(--gvdL-sage); font-size: 28px; margin-bottom: 12px; }
 .notifications-empty h2 { font-size: 16px; font-weight: 800; margin: 0 0 7px; }
-.notifications-empty p { max-width: 430px; color: var(--text-secondary, #9eaaa5); font-size: 12px; line-height: 1.6; margin: 0; }
-.notifications-error { margin-bottom: 14px; color: #e68d84; font-size: 12px; }
+.notifications-empty p { max-width: 430px; color: var(--text-secondary, var(--gvdL-text-muted)); font-size: 12px; line-height: 1.6; margin: 0; }
+.notifications-error { margin-bottom: 14px; color: var(--gvdL-danger); font-size: 12px; }
 .rail-notifications-link .rail-icon svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .rail-notifications-link .rail-notification-count { margin-left: auto; }
 @media (max-width: 760px) {

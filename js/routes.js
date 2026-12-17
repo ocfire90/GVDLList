@@ -10,22 +10,22 @@ export default [
     { path: '/player/:username', component: () => import('./pages/Player.js') },
     {
         path: '/platformer',
-        component: List,
+        component: () => import('./pages/List.js'),
         props: { indexFile: '_platformer.json' },
     },
     {
         path: '/challenge',
-        component: List,
+        component: () => import('./pages/List.js'),
         props: { indexFile: '_challenge.json' },
     },
     {
         path: '/created',
-        component: List,
+        component: () => import('./pages/List.js'),
         props: { indexFile: '_created.json' },
     },
     {
         path: '/upcoming',
-        component: List,
+        component: () => import('./pages/List.js'),
         props: { indexFile: '_upcoming.json' },
     },
 ];

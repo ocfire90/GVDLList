@@ -19,8 +19,10 @@ const levelJsonCache = new Map();
 const listRequestCache = new Map();
 const leaderboardRequestCache = new Map();
 const playerAccountCache = new Map();
+const playerFollowCache = new Map();
 
 const PLAYER_ACCOUNT_CACHE_TTL = 2 * 60 * 1000;
+const PLAYER_FOLLOW_CACHE_TTL = 30 * 1000;
 
 function fetchLevelJson(path) {
     if (!levelJsonCache.has(path)) {
@@ -460,23 +462,25 @@ export async function fetchPlayerAccount(username) {
         const { supabase } = await import('./main.js');
         const { data: identity, error: identityError } = await supabase
             .from('leaderboard_players')
-            .select('id, username, account_id')
+            .select('id, username, account_id, profile:profiles!leaderboard_players_account_id_fkey(username, role, bio, avatar_url, banner_url, created_at, country_code)')
             .eq('username', username)
             .maybeSingle();
         if (identityError) throw identityError;
         if (!identity) return { identity: null, profile: null };
 
-        let query = supabase
-            .from('profiles')
-            .select('username, role, bio, avatar_url, banner_url, created_at, country_code');
+        let profile = identity.profile || null;
+        if (!profile && !identity.account_id) {
+            const { data, error: profileError } = await supabase
+                .from('profiles')
+                .select('username, role, bio, avatar_url, banner_url, created_at, country_code')
+                .ilike('username', identity.username)
+                .maybeSingle();
+            if (profileError) throw profileError;
+            profile = data || null;
+        }
 
-        query = identity.account_id
-            ? query.eq('id', identity.account_id)
-            : query.ilike('username', identity.username);
-
-        const { data: profile, error: profileError } = await query.maybeSingle();
-        if (profileError) throw profileError;
-        return { identity, profile: profile || null };
+        const { profile: ignoredProfile, ...playerIdentity } = identity;
+        return { identity: playerIdentity, profile };
     })();
 
     const entry = { timestamp: Date.now(), value: request };
@@ -489,6 +493,57 @@ export async function fetchPlayerAccount(username) {
     } catch (error) {
         if (playerAccountCache.get(key) === entry) playerAccountCache.delete(key);
         throw error;
+    }
+}
+
+export async function fetchPlayerFollowSummary(identityId, accountId, userId) {
+    if (!identityId) return { followerCount: 0, followingCount: 0, isFollowing: false };
+
+    const key = [identityId, accountId || '', userId || ''].join(':');
+    const cached = playerFollowCache.get(key);
+    if (cached && Date.now() - cached.timestamp < PLAYER_FOLLOW_CACHE_TTL) return cached.value;
+
+    const request = (async () => {
+        const { supabase } = await import('./main.js');
+        const [followers, following, relationship] = await Promise.all([
+            supabase.from('player_follows').select('id', { count: 'exact', head: true }).eq('followed_player_id', identityId),
+            accountId
+                ? supabase.from('player_follows').select('id', { count: 'exact', head: true }).eq('follower_id', accountId)
+                : Promise.resolve({ count: 0, error: null }),
+            userId && userId !== accountId
+                ? supabase.from('player_follows').select('id').eq('follower_id', userId).eq('followed_player_id', identityId).maybeSingle()
+                : Promise.resolve({ data: null, error: null }),
+        ]);
+
+        if (followers.error) throw followers.error;
+        if (following.error) throw following.error;
+        if (relationship.error) throw relationship.error;
+
+        return {
+            followerCount: followers.count || 0,
+            followingCount: following.count || 0,
+            isFollowing: !!relationship.data,
+        };
+    })();
+
+    const entry = { timestamp: Date.now(), value: request };
+    playerFollowCache.set(key, entry);
+    try {
+        const value = await request;
+        entry.timestamp = Date.now();
+        entry.value = Promise.resolve(value);
+        return value;
+    } catch (error) {
+        if (playerFollowCache.get(key) === entry) playerFollowCache.delete(key);
+        throw error;
+    }
+}
+
+export function invalidatePlayerFollowCache(identityId) {
+    if (!identityId) return;
+    const prefix = String(identityId) + ':';
+    for (const key of playerFollowCache.keys()) {
+        if (key.startsWith(prefix)) playerFollowCache.delete(key);
     }
 }
 

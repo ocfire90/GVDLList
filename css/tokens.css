@@ -1,0 +1,100 @@
+/* =========================================================
+   GVDL DESIGN TOKENS
+   Single source of truth for the site's visual foundations.
+   Keep legacy aliases here while page styles are migrated.
+   ========================================================= */
+
+:root {
+    color-scheme: dark;
+
+    /* Brand palette */
+    --gvdL-deep: #092328;
+    --gvdL-forest: #12544F;
+    --gvdL-emerald: #2A835F;
+    --gvdL-sage: #8BBB92;
+
+    /* Page and surfaces */
+    --gvdL-page: var(--gvdL-deep);
+    --gvdL-surface: #0D3032;
+    --gvdL-surface-raised: #123B3A;
+    --gvdL-surface-hover: #174A43;
+    --gvdL-surface-active: #1B5749;
+
+    /* Borders and separators */
+    --gvdL-border: rgba(139, 187, 146, 0.17);
+    --gvdL-border-strong: rgba(139, 187, 146, 0.34);
+    --gvdL-line: rgba(139, 187, 146, 0.11);
+    --gvdL-line-strong: rgba(139, 187, 146, 0.22);
+
+    /* Text and semantic colours */
+    --gvdL-text: #F1F5F2;
+    --gvdL-text-muted: #A9C0B3;
+    --gvdL-text-subtle: #829E91;
+    --gvdL-white: #F0F4EF;
+    --gvdL-muted: #9AB5A7;
+    --gvdL-accent: var(--gvdL-sage);
+    --gvdL-focus: rgba(139, 187, 146, 0.32);
+
+    --color-background: var(--gvdL-deep);
+    --color-on-background: #F1F5F2;
+    --color-background-hover: #103A39;
+    --color-on-background-hover: #FFFFFF;
+    --color-primary: var(--gvdL-emerald);
+    --color-primary-disabled: #174A3C;
+    --color-on-primary: #FFFFFF;
+    --color-error: #D77C78;
+    --color-on-error: #FFFFFF;
+
+    /* Typography */
+    --font-family: "Manrope", sans-serif;
+    --gvdL-font-size-2xs: 10px;
+    --gvdL-font-size-xs: 11px;
+    --gvdL-font-size-sm: 12px;
+    --gvdL-font-size-md: 13px;
+    --gvdL-font-size-base: 14px;
+    --gvdL-font-size-lg: 16px;
+    --gvdL-font-size-xl: 20px;
+    --gvdL-font-size-2xl: 24px;
+    --gvdL-font-size-3xl: 32px;
+    --gvdL-font-size-4xl: 48px;
+
+    --gvdL-line-height-tight: 1.2;
+    --gvdL-line-height-normal: 1.5;
+    --gvdL-line-height-relaxed: 1.7;
+
+    --gvdL-weight-normal: 400;
+    --gvdL-weight-medium: 500;
+    --gvdL-weight-semibold: 600;
+    --gvdL-weight-bold: 700;
+    --gvdL-weight-extrabold: 800;
+
+    /* Spacing */
+    --gvdL-space-1: 4px;
+    --gvdL-space-2: 8px;
+    --gvdL-space-3: 12px;
+    --gvdL-space-4: 16px;
+    --gvdL-space-5: 20px;
+    --gvdL-space-6: 24px;
+    --gvdL-space-8: 32px;
+    --gvdL-space-10: 40px;
+    --gvdL-page-gutter: clamp(18px, 2.4vw, 36px);
+    --gvdL-section-gap: clamp(18px, 2vw, 28px);
+    --gvdL-gutter: clamp(22px, 3.4vw, 58px);
+    --gvdL-content-width: 1440px;
+
+    /* Shape, depth and motion */
+    --gvdL-radius-xs: 3px;
+    --gvdL-radius-sm: 6px;
+    --gvdL-radius-md: 10px;
+    --gvdL-radius-lg: 14px;
+    --gvdL-radius-pill: 999px;
+    --gvdL-shadow: 0 8px 24px rgba(0, 12, 13, 0.16);
+    --gvdL-shadow-none: none;
+    --gvdL-transition-fast: 120ms ease;
+    --gvdL-transition: 150ms ease;
+
+    /* Application geometry */
+    --gvdL-rail: 244px;
+}
+
+/* Existing component rules can keep using these names during migration. */

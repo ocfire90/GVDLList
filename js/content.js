@@ -20,9 +20,26 @@ const listRequestCache = new Map();
 const leaderboardRequestCache = new Map();
 const playerAccountCache = new Map();
 const playerFollowCache = new Map();
+let legacyRecordsBundleRequest = null;
 
 const PLAYER_ACCOUNT_CACHE_TTL = 2 * 60 * 1000;
 const PLAYER_FOLLOW_CACHE_TTL = 30 * 1000;
+
+function fetchLegacyRecordsBundle() {
+    if (!legacyRecordsBundleRequest) {
+        legacyRecordsBundleRequest = fetch(`${dir}/_legacy_records.json`)
+            .then(response => {
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                return response.json();
+            })
+            .catch(error => {
+                console.warn('Legacy records bundle unavailable; using individual level files:', error);
+                legacyRecordsBundleRequest = null;
+                return null;
+            });
+    }
+    return legacyRecordsBundleRequest;
+}
 
 function fetchLevelJson(path) {
     if (!levelJsonCache.has(path)) {
@@ -62,23 +79,28 @@ async function fetchJsonLevel(path, rank) {
     }
 }
 
-async function formatDatabaseLevel(databaseLevel, rank, databaseRecords = null) {
+async function formatDatabaseLevel(databaseLevel, rank, databaseRecords = null, legacyRecordsBundle = null) {
     const legacyPath = databaseLevel.legacy_path;
     let legacyRecords = [];
 
-    // Legacy JSON still contains most historical player completions. Load it
-    // even when Supabase has some records, because the database may be partial.
+    // Use the single generated bundle for historical records. Fall back to
+    // individual JSON files only when the bundle is unavailable or incomplete.
     if (legacyPath) {
-        try {
-            const legacyLevel = await fetchLevelJson(legacyPath);
-            legacyRecords = Array.isArray(legacyLevel.records)
-                ? legacyLevel.records
-                : [];
-        } catch (error) {
-            console.error(
-                `Could not load legacy records for ${legacyPath}:`,
-                error
-            );
+        const bundledRecords = legacyRecordsBundle?.[legacyPath];
+        if (Array.isArray(bundledRecords)) {
+            legacyRecords = bundledRecords;
+        } else {
+            try {
+                const legacyLevel = await fetchLevelJson(legacyPath);
+                legacyRecords = Array.isArray(legacyLevel.records)
+                    ? legacyLevel.records
+                    : [];
+            } catch (error) {
+                console.error(
+                    `Could not load legacy records for ${legacyPath}:`,
+                    error
+                );
+            }
         }
     }
 
@@ -232,6 +254,10 @@ async function fetchDatabaseList(listKey) {
             }
         }
 
+        // One small static bundle replaces a separate request for every
+        // legacy level file, avoiding a long waterfall of network requests.
+        const legacyRecordsBundle = await fetchLegacyRecordsBundle();
+
         return await Promise.all(
             data.map(async (entry, index) => {
                 if (!entry.levels) {
@@ -251,7 +277,8 @@ async function fetchDatabaseList(listKey) {
                     index,
                     recordsByLevel
                         ? recordsByLevel.get(databaseLevel.id) || []
-                        : null
+                        : null,
+                    legacyRecordsBundle
                 );
             })
         );

@@ -186,6 +186,9 @@ async function formatDatabaseLevel(databaseLevel, rank, databaseRecords = null, 
  */
 async function fetchDatabaseList(listKey) {
     try {
+        // Begin downloading historical records immediately, in parallel with
+        // loading Supabase and the level-list metadata.
+        const legacyRecordsBundlePromise = fetchLegacyRecordsBundle();
         const { supabase } = await import('./main.js');
 
         const { data, error } = await supabase
@@ -230,8 +233,6 @@ async function fetchDatabaseList(listKey) {
             .map(entry => entry.levels?.id)
             .filter(Boolean);
 
-        // Start the static bundle request alongside the records query.
-        const legacyRecordsBundlePromise = fetchLegacyRecordsBundle();
         let recordsByLevel = null;
 
         if (levelIds.length) {

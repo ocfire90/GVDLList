@@ -1028,41 +1028,6 @@ main.page-submit-record {
 }
 
 
-/* Keep the modal search icon, field and clear action on one uninterrupted surface. */
-.submit-record-level-modal .submit-record-level-search {
-    box-sizing: border-box;
-    gap: 12px;
-    min-height: 48px;
-    padding: 0 14px;
-    border: 1px solid rgba(139, 187, 146, 0.3);
-    border-radius: 8px;
-    background: #061b1f;
-    box-shadow: none;
-}
-
-.submit-record-level-modal .submit-record-level-search input,
-.submit-record-level-modal .submit-record-level-search input:focus,
-.submit-record-level-modal .submit-record-level-search input:focus-visible {
-    box-sizing: border-box;
-    min-height: 46px;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    outline: 0;
-    background: transparent;
-    color: #e8f0eb;
-    box-shadow: none;
-    appearance: none;
-}
-
-.submit-record-level-modal .submit-record-level-search button {
-    padding: 0;
-    border: 0;
-    background: transparent;
-    box-shadow: none;
-}
-
-
 /* Search is one control: the wrapper owns the only visible surface. */
 .submit-record-level-modal .submit-record-level-search {
     display: flex !important;

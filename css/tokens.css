@@ -164,6 +164,11 @@
     --gvdL-danger-surface: rgba(215, 124, 120, 0.12);
     --gvdL-info: #A9C0B3;
     --gvdL-info-surface: rgba(169, 192, 179, 0.12);
+    --gvdL-success-strong: #176B36;
+    --gvdL-success-text: #B9F6CA;
+    --gvdL-warning-strong: #765414;
+    --gvdL-warning-text: #FFE5A0;
+    --gvdL-neutral-strong: #454B55;
 
     /* Home page accents */
     --gvdL-home-glow: rgba(139, 187, 146, 0.13);

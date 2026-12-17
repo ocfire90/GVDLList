@@ -17,6 +17,10 @@ const databaseListKeys = {
 // This prevents repeated no-store downloads when navigating between pages.
 const levelJsonCache = new Map();
 const listRequestCache = new Map();
+const leaderboardRequestCache = new Map();
+const playerAccountCache = new Map();
+
+const PLAYER_ACCOUNT_CACHE_TTL = 2 * 60 * 1000;
 
 function fetchLevelJson(path) {
     if (!levelJsonCache.has(path)) {
@@ -309,7 +313,18 @@ export async function fetchEditors() {
     }
 }
 
-export async function fetchLeaderboard(indexFile = '_list.json') {
+export function fetchLeaderboard(indexFile = '_list.json') {
+    if (!leaderboardRequestCache.has(indexFile)) {
+        const request = buildLeaderboard(indexFile).catch(error => {
+            leaderboardRequestCache.delete(indexFile);
+            throw error;
+        });
+        leaderboardRequestCache.set(indexFile, request);
+    }
+    return leaderboardRequestCache.get(indexFile);
+}
+
+async function buildLeaderboard(indexFile) {
     const list = await fetchList(indexFile);
 
     if (!list) {
@@ -428,4 +443,56 @@ export async function fetchLeaderboard(indexFile = '_list.json') {
         res.sort((a, b) => b.total - a.total),
         errs,
     ];
+}
+
+// Share public player account lookups between the leaderboard and profile pages.
+// A short TTL allows profile edits to appear without requiring a full page reload.
+export async function fetchPlayerAccount(username) {
+    const key = String(username || '').trim().toLowerCase();
+    if (!key) return { identity: null, profile: null };
+    
+    const cached = playerAccountCache.get(key);
+    if (cached && Date.now() - cached.timestamp < PLAYER_ACCOUNT_CACHE_TTL) {
+        return cached.value;
+    }
+
+    const request = (async () => {
+        const { supabase } = await import('./main.js');
+        const { data: identity, error: identityError } = await supabase
+            .from('leaderboard_players')
+            .select('id, username, account_id')
+            .ilike('username', key)
+            .maybeSingle();
+        if (identityError) throw identityError;
+        if (!identity) return { identity: null, profile: null };
+
+        let query = supabase
+            .from('profiles')
+            .select('username, role, bio, avatar_url, banner_url, created_at, country_code');
+
+        query = identity.account_id
+            ? query.eq('id', identity.account_id)
+            : query.ilike('username', identity.username);
+
+        const { data: profile, error: profileError } = await query.maybeSingle();
+        if (profileError) throw profileError;
+        return { identity, profile: profile || null };
+    })();
+
+    const entry = { timestamp: Date.now(), value: request };
+    playerAccountCache.set(key, entry);
+    try {
+        const value = await request;
+        entry.timestamp = Date.now();
+        entry.value = Promise.resolve(value);
+        return value;
+    } catch (error) {
+        if (playerAccountCache.get(key) === entry) playerAccountCache.delete(key);
+        throw error;
+    }
+}
+
+export function invalidatePlayerAccountCache(username) {
+    const key = String(username || '').trim().toLowerCase();
+    if (key) playerAccountCache.delete(key);
 }

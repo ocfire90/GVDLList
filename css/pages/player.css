@@ -8,9 +8,9 @@
 .player-follow-button {
     min-width: 104px;
     padding: 9px 16px;
-    border: 1px solid #2a835f;
-    border-radius: 7px;
-    background: #2a835f;
+    border: 1px solid var(--gvdL-button-primary);
+    border-radius: var(--gvdL-control-radius);
+    background: var(--gvdL-button-primary);
     color: #fff;
     font: inherit;
     font-size: 12px;
@@ -19,11 +19,11 @@
 }
 .player-follow-button.following {
     background: transparent;
-    border-color: var(--border, #31514e);
-    color: var(--text-primary, #e8f1ed);
+    border-color: var(--border, var(--gvdL-control-border));
+    color: var(--text-primary, var(--gvdL-text));
 }
 .player-follow-button:disabled { opacity: .6; cursor: wait; }
-.player-follow-signin { color: var(--text-secondary, #9eaaa5); font-size: 11px; }
+.player-follow-signin { color: var(--text-secondary, var(--gvdL-text-muted)); font-size: 11px; }
 .player-follow-counts { display: flex; align-items: center; gap: 15px; }
 .player-follow-counts button {
     display: inline-flex;
@@ -32,12 +32,12 @@
     padding: 4px 0;
     border: 0;
     background: transparent;
-    color: var(--text-secondary, #9eaaa5);
+    color: var(--text-secondary, var(--gvdL-text-muted));
     font: inherit;
     font-size: 11px;
     cursor: pointer;
 }
-.player-follow-counts strong { color: var(--text-primary, #e8f1ed); font-size: 13px; font-weight: 800; }
+.player-follow-counts strong { color: var(--text-primary, var(--gvdL-text)); font-size: 13px; font-weight: 800; }
 .follow-list-backdrop {
     position: fixed;
     inset: 0;
@@ -53,10 +53,10 @@
     max-height: min(80vh, 620px);
     overflow: auto;
     padding: 20px;
-    border: 1px solid var(--border, #31514e);
+    border: 1px solid var(--border, var(--gvdL-control-border));
     border-radius: 12px;
-    background: var(--background-secondary, #102b29);
-    color: var(--text-primary, #e8f1ed);
+    background: var(--background-secondary, var(--gvdL-deep));
+    color: var(--text-primary, var(--gvdL-text));
 }
 .follow-list-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; }
 .follow-list-heading h3 { margin: 0; font-size: 16px; font-weight: 800; }
@@ -68,30 +68,30 @@
 .follow-list-avatar, .following-player-avatar {
     width: 34px; height: 34px; flex: 0 0 34px; overflow: hidden;
     display: inline-flex; align-items: center; justify-content: center;
-    border-radius: 50%; background: rgba(139, 187, 146, .14); color: #8bbb92;
+    border-radius: 50%; background: rgba(139, 187, 146, .14); color: var(--gvdL-sage);
     font-size: 12px; font-weight: 800;
 }
 .follow-list-avatar img, .following-player-avatar img { width: 100%; height: 100%; object-fit: cover; }
-.follow-list-arrow { color: #8bbb92; font-size: 21px; }
-.follow-list-empty { padding: 24px 8px; color: var(--text-secondary, #9eaaa5); font-size: 12px; text-align: center; }
+.follow-list-arrow { color: var(--gvdL-sage); font-size: 21px; }
+.follow-list-empty { padding: 24px 8px; color: var(--text-secondary, var(--gvdL-text-muted)); font-size: 12px; text-align: center; }
 .following-player-list { display: flex; flex-direction: column; gap: 7px; }
 .following-player-row {
     display: flex; align-items: center; justify-content: space-between; gap: 15px;
-    padding: 13px 15px; border: 1px solid var(--border, #31514e);
-    border-radius: 9px; background: var(--background-secondary, #102b29);
+    padding: 13px 15px; border: 1px solid var(--border, var(--gvdL-control-border));
+    border-radius: 9px; background: var(--background-secondary, var(--gvdL-deep));
 }
 .following-player-identity { display: flex; align-items: center; gap: 11px; min-width: 0; color: inherit; text-decoration: none; }
 .following-player-identity > span:last-child { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .following-player-identity strong { font-size: 12px; font-weight: 800; }
-.following-player-identity small { color: var(--text-secondary, #9eaaa5); font-size: 10px; }
+.following-player-identity small { color: var(--text-secondary, var(--gvdL-text-muted)); font-size: 10px; }
 .following-unfollow-button, .following-refresh-button {
-    padding: 8px 12px; border: 1px solid var(--border, #31514e); border-radius: 7px;
+    padding: 8px 12px; border: 1px solid var(--border, var(--gvdL-control-border)); border-radius: 7px;
     background: transparent; color: inherit; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer;
 }
-.following-unfollow-button:hover { border-color: #c47e76; color: #e49a91; }
+.following-unfollow-button:hover { border-color: var(--gvdL-danger); color: var(--gvdL-danger); }
 .following-refresh-button:disabled { opacity: .6; cursor: wait; }
-.following-nav-count { margin-left: auto; color: #8bbb92; font-size: 11px; font-weight: 800; }
-.following-error { margin-bottom: 12px; color: #e49a91; font-size: 12px; }
+.following-nav-count { margin-left: auto; color: var(--gvdL-sage); font-size: 11px; font-weight: 800; }
+.following-error { margin-bottom: 12px; color: var(--gvdL-danger); font-size: 12px; }
 @media (max-width: 620px) {
     .player-social-row { align-items: flex-start; flex-direction: column; }
     .following-player-row { padding: 11px; }

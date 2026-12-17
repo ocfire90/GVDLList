@@ -25,7 +25,7 @@
 }
 
 .nav .nav__tab.router-link-active {
-    border-color: var(--color-on-primary);
+    border-color: var(--gvdL-sage);
 }
 
 .nav .nav__tab:hover {
@@ -66,11 +66,11 @@
 .nav .nav__actions .nav__cta {
     margin-left: 1rem;
     padding: 1rem;
-    background-color: var(--color-on-primary);
-    color: var(--color-primary);
+    background-color: var(--gvdL-button-primary);
+    color: var(--gvdL-button-primary-text);
     border-radius: 0.5rem;
-    box-shadow: var(--gvdL-shadow-none);
-    transition: transform 100ms ease;
+    box-shadow: none;
+    transition: transform var(--gvdL-transition);
     white-space: nowrap;
 }
 

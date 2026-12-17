@@ -1,9 +1,9 @@
 h1,
 .type-h1,
 .type-headline-lg {
-    font-family: "Manrope", sans-serif;
-    font-size: 51.4285714286px;
-    line-height: 52px;
+    font-family: var(--font-family);
+    font-size: var(--gvdL-type-display-size);
+    line-height: var(--gvdL-type-display-line);
     font-weight: var(--gvdL-weight-bold);
     letter-spacing: var(--gvdL-type-letter-display);
     -webkit-font-smoothing: subpixel-antialiased;
@@ -26,9 +26,9 @@ h1::after,
 h2,
 .type-h2,
 .type-headline-md {
-    font-family: "Manrope", sans-serif;
-    font-size: 34.2857142857px;
-    line-height: 40px;
+    font-family: var(--font-family);
+    font-size: var(--gvdL-type-heading-size);
+    line-height: var(--gvdL-type-heading-line);
     font-weight: var(--gvdL-weight-bold);
     letter-spacing: var(--gvdL-type-letter-tight);
     -webkit-font-smoothing: subpixel-antialiased;
@@ -51,9 +51,9 @@ h2::after,
 h3,
 .type-h3,
 .type-headline-sm {
-    font-family: "Manrope", sans-serif;
-    font-size: 22.8571428571px;
-    line-height: 28px;
+    font-family: var(--font-family);
+    font-size: var(--gvdL-type-subheading-size);
+    line-height: var(--gvdL-type-subheading-line);
     font-weight: var(--gvdL-weight-bold);
     -webkit-font-smoothing: subpixel-antialiased;
 }
@@ -75,9 +75,9 @@ h3::after,
 h4,
 .type-h4,
 .type-title-lg {
-    font-family: "Manrope", sans-serif;
-    font-size: 22.8571428571px;
-    line-height: 28px;
+    font-family: var(--font-family);
+    font-size: var(--gvdL-type-subheading-size);
+    line-height: var(--gvdL-type-subheading-line);
     font-weight: var(--gvdL-weight-bold);
     text-transform: uppercase;
     -webkit-font-smoothing: subpixel-antialiased;
@@ -100,7 +100,7 @@ h4::after,
 h5,
 .type-h5,
 .type-title-md {
-    font-family: "Manrope", sans-serif;
+    font-family: var(--font-family);
     font-size: var(--gvdL-type-title-md-size);
     line-height: var(--gvdL-type-title-md-line);
     font-weight: var(--gvdL-weight-bold);
@@ -126,9 +126,9 @@ h6,
 dt,
 .type-h6,
 .type-title-sm {
-    font-family: "Manrope", sans-serif;
-    font-size: 17.1428571429px;
-    line-height: 24px;
+    font-family: var(--font-family);
+    font-size: var(--gvdL-type-title-sm-size);
+    line-height: var(--gvdL-type-title-sm-line);
     font-weight: var(--gvdL-weight-bold);
     text-transform: uppercase;
     -webkit-font-smoothing: subpixel-antialiased;
@@ -154,9 +154,9 @@ label,
 input[type="text"],
 input[type="number"],
 .type-label-lg {
-    font-family: "Manrope", sans-serif;
-    font-size: 17.1428571429px;
-    line-height: 20px;
+    font-family: var(--font-family);
+    font-size: var(--gvdL-type-label-lg-size);
+    line-height: var(--gvdL-type-label-lg-line);
     font-weight: var(--gvdL-weight-medium);
     -webkit-font-smoothing: subpixel-antialiased;
 }
@@ -172,9 +172,9 @@ input[type="number"],
 }
 
 .type-label-md {
-    font-family: "Manrope", sans-serif;
-    font-size: 14.2857142857px;
-    line-height: 18px;
+    font-family: var(--font-family);
+    font-size: var(--gvdL-type-label-md-size);
+    line-height: var(--gvdL-type-label-md-line);
     font-weight: var(--gvdL-weight-medium);
     -webkit-font-smoothing: subpixel-antialiased;
 }
@@ -190,9 +190,9 @@ input[type="number"],
 }
 
 .type-label-sm {
-    font-family: "Manrope", sans-serif;
-    font-size: 11.4285714286px;
-    line-height: 12px;
+    font-family: var(--font-family);
+    font-size: var(--gvdL-type-label-sm-size);
+    line-height: var(--gvdL-type-label-sm-line);
     font-weight: var(--gvdL-weight-medium);
     -webkit-font-smoothing: subpixel-antialiased;
 }
@@ -209,9 +209,9 @@ input[type="number"],
 
 p,
 .type-body {
-    font-family: "Manrope", sans-serif;
-    font-size: 17.1428571429px;
-    line-height: 28px;
+    font-family: var(--font-family);
+    font-size: var(--gvdL-type-body-size);
+    line-height: var(--gvdL-type-body-line);
     font-weight: var(--gvdL-weight-medium);
     -webkit-font-smoothing: subpixel-antialiased;
 }

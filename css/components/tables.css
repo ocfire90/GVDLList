@@ -1,11 +1,11 @@
 /* GVDL shared ranking table foundations. Page layouts remain page-owned. */
 
 .page-list .list { width: 100%; border-collapse: collapse; }
-.page-list .list tr { border-bottom: 1px solid rgba(139,187,146,.11); }
-.page-list .list .rank { width: 48px; padding: 0 8px 0 0; color: #77978A; font-variant-numeric: tabular-nums; }
+.page-list .list tr { border-bottom: 1px solid var(--gvdL-table-separator); }
+.page-list .list .rank { width: var(--gvdL-table-rank-width); padding: 0 8px 0 0; color: #77978A; font-variant-numeric: tabular-nums; }
 .page-list .list .rank p { font-size: 10px; font-weight: 800; }
 .page-list .list .level button {
-    display: flex; align-items: center; width: 100%; min-height: 48px; padding: 8px 10px;
+    display: flex; align-items: center; width: 100%; min-height: var(--gvdL-table-row-min-height); padding: 8px 10px;
     color: #DDE9DF; background: transparent; border: 0; border-radius: 0; text-align: left;
     font-size: 11px; font-weight: 750;
 }
@@ -27,12 +27,12 @@
 }
 
 .page-leaderboard .board tr {
-    border-bottom: 1px solid var(--gvdL-line);
+    border-bottom: 1px solid var(--gvdL-table-separator);
     background: transparent;
 }
 
 .page-leaderboard .board tr:first-child {
-    border-top: 1px solid var(--gvdL-line);
+    border-top: 1px solid var(--gvdL-table-separator);
 }
 
 .page-leaderboard .board .rank {
@@ -66,9 +66,9 @@
     gap: 2px;
     width: 100%;
     min-width: 0;
-    min-height: 48px;
+    min-height: var(--gvdL-table-row-min-height);
     margin: 0;
-    padding: 7px 10px;
+    padding: 7px var(--gvdL-table-cell-x);
     border: 0;
     border-radius: 0;
     background: transparent;
@@ -83,13 +83,13 @@
 
 .page-leaderboard .board .user .leaderboard-player-link:hover,
 .page-leaderboard .board tr:hover .leaderboard-player-link {
-    background: rgba(139, 187, 146, 0.08);
+    background: var(--gvdL-table-row-hover);
     color: var(--gvdL-sage);
 }
 
 .page-leaderboard .board tr.active .leaderboard-player-link,
 .page-leaderboard .board .user.active .leaderboard-player-link {
-    background: rgba(139, 187, 146, 0.12);
+    background: var(--gvdL-table-row-active);
     color: var(--gvdL-sage);
 }
 

@@ -131,6 +131,15 @@
     --gvdL-type-body-size: 17.1428571429px;
     --gvdL-type-body-line: 28px;
 
+    /* Shared table and ranking-row geometry */
+    --gvdL-table-row-min-height: 48px;
+    --gvdL-table-cell-y: 10px;
+    --gvdL-table-cell-x: 10px;
+    --gvdL-table-rank-width: 48px;
+    --gvdL-table-separator: var(--gvdL-line);
+    --gvdL-table-row-hover: rgba(139, 187, 146, 0.08);
+    --gvdL-table-row-active: rgba(139, 187, 146, 0.12);
+
     /* Application geometry */
     --gvdL-rail: 244px;
 }

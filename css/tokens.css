@@ -199,6 +199,13 @@
     --gvdL-rank-badge-radius: var(--gvdL-radius-sm);
     --gvdL-count-badge-size: 19px;
 
+
+    /* Shared modal and dialog treatment */
+    --gvdL-modal-backdrop: rgba(5, 7, 11, 0.82);
+    --gvdL-modal-backdrop-blur: 6px;
+    --gvdL-modal-radius: 12px;
+    --gvdL-modal-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+
     /* Application geometry */
     --gvdL-rail: 244px;
 }

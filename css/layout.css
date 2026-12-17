@@ -5,10 +5,9 @@
    theme.css and the page component stylesheets.
    ========================================================= */
 
-:root {
-    --gvdL-page-gutter: clamp(18px, 2.4vw, 36px);
-    --gvdL-section-gap: clamp(18px, 2vw, 28px);
-}
+
+/* Design tokens are centralized in tokens.css. */
+
 
 /* Homepage: a naturally flowing dashboard, not a viewport-sized grid. */
 main.page-home {

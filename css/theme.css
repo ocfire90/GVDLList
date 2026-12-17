@@ -6,62 +6,9 @@
    Loaded last so these shared foundations win over legacy rules.
    ========================================================= */
 
-:root {
-    color-scheme: dark;
 
-    /* Brand palette */
-    --gvdL-deep: #092328;
-    --gvdL-forest: #12544F;
-    --gvdL-emerald: #2A835F;
-    --gvdL-sage: #8BBB92;
+/* Design tokens are centralized in tokens.css. */
 
-    /* Semantic colours */
-    --color-background: var(--gvdL-deep);
-    --color-on-background: #F1F5F2;
-    --color-background-hover: #103A39;
-    --color-on-background-hover: #FFFFFF;
-    --color-primary: var(--gvdL-emerald);
-    --color-primary-disabled: #174A3C;
-    --color-on-primary: #FFFFFF;
-    --color-error: #D77C78;
-    --color-on-error: #FFFFFF;
-
-    /* Surfaces */
-    --gvdL-page: var(--gvdL-deep);
-    --gvdL-surface: #0D3032;
-    --gvdL-surface-raised: #103D3B;
-    --gvdL-surface-hover: #174A43;
-    --gvdL-surface-active: #1B5749;
-    --gvdL-border: rgba(139, 187, 146, 0.17);
-    --gvdL-border-strong: rgba(139, 187, 146, 0.34);
-
-    /* Text */
-    --gvdL-text: #F1F5F2;
-    --gvdL-text-muted: #A9C0B3;
-    --gvdL-text-subtle: #829E91;
-    --gvdL-accent: var(--gvdL-sage);
-    --gvdL-focus: rgba(139, 187, 146, 0.32);
-
-    /* Layout rhythm */
-    --gvdL-space-1: 4px;
-    --gvdL-space-2: 8px;
-    --gvdL-space-3: 12px;
-    --gvdL-space-4: 16px;
-    --gvdL-space-5: 20px;
-    --gvdL-space-6: 24px;
-    --gvdL-space-8: 32px;
-    --gvdL-space-10: 40px;
-    --gvdL-content-width: 1440px;
-
-    /* Shape and motion */
-    --gvdL-radius-sm: 6px;
-    --gvdL-radius-md: 10px;
-    --gvdL-radius-lg: 14px;
-    --gvdL-shadow: 0 8px 24px rgba(0, 12, 13, 0.16);
-    --gvdL-transition: 150ms ease;
-
-    --font-family: "Manrope", sans-serif;
-}
 
 /* Global foundation */
 html {

@@ -2,21 +2,9 @@
    A complete visual direction: editorial, structured, human.
    The existing Vue templates and behaviours remain intact. */
 
-:root {
-    --gvdL-deep: #092328;
-    --gvdL-forest: #12544F;
-    --gvdL-emerald: #2A835F;
-    --gvdL-sage: #8BBB92;
-    --gvdL-page: #092328;
-    --gvdL-surface: #0D3032;
-    --gvdL-surface-raised: #123B3A;
-    --gvdL-line: rgba(139, 187, 146, .2);
-    --gvdL-line-strong: rgba(139, 187, 146, .38);
-    --gvdL-muted: #9AB5A7;
-    --gvdL-white: #F0F4EF;
-    --gvdL-gutter: clamp(22px, 3.4vw, 58px);
-    --gvdL-rail: 244px;
-}
+
+/* Design tokens are centralized in tokens.css. */
+
 
 html, body, #app { width: 100%; min-width: 0; min-height: 100%; }
 body {
@@ -519,7 +507,9 @@ main.page-public-player { padding: 34px var(--gvdL-gutter); }
 
 /* Responsive: rail becomes a compact top navigation on smaller screens. */
 @media (max-width: 900px) {
-    :root { --gvdL-rail: 100%; }
+    
+/* Design tokens are centralized in tokens.css. */
+
     body { display: flex !important; flex-direction: column; overflow: auto; }
     #app { display: flex; flex-direction: column; grid-template-columns: none; grid-template-rows: none; overflow: visible; }
     body > header.app-rail {
@@ -581,10 +571,9 @@ main.page-public-player { padding: 34px var(--gvdL-gutter); }
 
 
 /* REFINEMENT PASS: quieter separators, denser workspace, consistent account language. */
-:root {
-    --gvdL-line: rgba(139, 187, 146, .11);
-    --gvdL-line-strong: rgba(139, 187, 146, .22);
-}
+
+/* Design tokens are centralized in tokens.css. */
+
 
 /* Keep the workspace calm and remove decorative grid lines behind content. */
 .app-main {

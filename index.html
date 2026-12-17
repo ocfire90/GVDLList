@@ -88,20 +88,20 @@
                 <span class="rail-label">DISCOVER</span>
                 <nav class="nav">
                     <router-link class="nav__tab rail-link" to="/">
-                        <span class="rail-icon">⌂</span>
+                        <span class="rail-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"></path><path d="M5.5 9v11h13V9M9.5 20v-6h5v6"></path></svg></span>
                         <span class="type-label-lg">Overview</span>
                     </router-link>
                     <router-link class="nav__tab rail-link" to="/list">
-                        <span class="rail-icon">≡</span>
+                        <span class="rail-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></span>
                         <span class="type-label-lg">Main List</span>
                     </router-link>
 
                     <router-link class="nav__tab rail-link" to="/leaderboard">
-                        <span class="rail-icon">↗</span>
+                        <span class="rail-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17"></path><path d="m7 15 4-4 3 2 6-7"></path><path d="M15 6h5v5"></path></svg></span>
                         <span class="type-label-lg">Leaderboard</span>
                     </router-link>
                     <router-link class="nav__tab rail-link" to="/roulette">
-                        <span class="rail-icon">⟳</span>
+                        <span class="rail-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.8-4L3 10"></path><path d="M3 4v6h6M4 13a8 8 0 0 0 14.8 4L21 14"></path><path d="M21 20v-6h-6"></path></svg></span>
                         <span class="type-label-lg">Roulette</span>
                     </router-link>
                 </nav>
@@ -110,7 +110,7 @@
             <div class="rail-bottom">
                 <span class="rail-label">YOUR SPACE</span>
                 <router-link class="nav__tab rail-link" to="/account">
-                    <span class="rail-icon">◎</span>
+                    <span class="rail-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.5 20c.8-3.5 3.3-5.3 7.5-5.3s6.7 1.8 7.5 5.3"></path></svg></span>
                     <span class="type-label-lg">{{ store.user ? 'My Account' : 'Account / Login' }}</span>
                 </router-link>
                 <router-link v-if="store.user" class="nav__tab rail-link rail-notifications-link" to="/notifications">
@@ -121,13 +121,13 @@
                     <span v-if="store.notificationCountReady && Number(store.unreadNotificationCount) > 0" class="rail-notification-count">{{ store.unreadNotificationCount > 99 ? '99+' : store.unreadNotificationCount }}</span>
                 </router-link>
                 <router-link class="nav__tab rail-link rail-submit-record-link" to="/submit-record">
-                    <span class="rail-icon">＋</span>
+                    <span class="rail-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span>
                     <span class="type-label-lg">Submit Record</span>
                 </router-link>
                 <a class="rail-discord" href="https://discord.gg/PzxyPEEQWh" target="_blank" rel="noopener noreferrer" aria-label="Discord">
                     <img src="./assets/discord.svg" alt="" />
                     <span>Community Discord</span>
-                    <span class="rail-external">↗</span>
+                    <span class="rail-external"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h6v6M19 5l-9 9"></path><path d="M18 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg></span>
                 </a>
                 <div class="rail-edition">
                     <span class="rail-edition-dot"></span>

@@ -1,4 +1,4 @@
-import { fetchLeaderboard } from '../content.js';
+import { fetchLeaderboard, fetchPlayerAccount } from '../content.js';
 import { localize } from '../util.js';
 import { store, supabase } from '../main.js';
 import Spinner from '../components/Spinner.js';
@@ -413,7 +413,8 @@ export default {
             const indexFile = listFiles[listKey];
             const request = ++this.listRequest;
 
-            this.loading = true;
+            const cachedLeaderboard = this.listLeaderboards[listKey];
+            this.loading = !cachedLeaderboard;
             this.err = [];
 
             if (!indexFile) {
@@ -466,32 +467,12 @@ export default {
 
             this.profileLoading = true;
             try {
-                const { data: identity, error: identityError } = await supabase
-                    .from('leaderboard_players')
-                    .select('id, account_id')
-                    .eq('username', username)
-                    .maybeSingle();
-
-                if (identityError) throw identityError;
+                const { identity, profile } = await fetchPlayerAccount(username);
 
                 if (request !== this.profileRequest) return;
                 this.playerIdentity = identity || null;
-                await this.loadLeaderboardFollowData();
-
-                let query = supabase
-                    .from('profiles')
-                    .select('username, role, bio, avatar_url, banner_url, created_at, country_code');
-
-                if (identity?.account_id) {
-                    query = query.eq('id', identity.account_id);
-                } else {
-                    query = query.ilike('username', username);
-                }
-
-                const { data: profile, error } = await query.maybeSingle();
-                if (error) throw error;
-                if (request !== this.profileRequest) return;
                 this.profile = profile || null;
+                await this.loadLeaderboardFollowData();
             } catch (error) {
                 console.error('Failed to load selected player profile:', error);
                 if (request === this.profileRequest) {

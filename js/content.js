@@ -483,17 +483,26 @@ export async function fetchPlayerAccount(username) {
         return { identity: playerIdentity, profile };
     })();
 
-    const entry = { timestamp: Date.now(), value: request };
+    const entry = { timestamp: Date.now(), value: request, resolved: null };
     playerAccountCache.set(key, entry);
     try {
         const value = await request;
         entry.timestamp = Date.now();
         entry.value = Promise.resolve(value);
+        entry.resolved = value;
         return value;
     } catch (error) {
         if (playerAccountCache.get(key) === entry) playerAccountCache.delete(key);
         throw error;
     }
+}
+
+export function getCachedPlayerFollowSummary(identityId, accountId, userId) {
+    if (!identityId) return null;
+    const key = [identityId, accountId || '', userId || ''].join(':');
+    const cached = playerFollowCache.get(key);
+    if (!cached || Date.now() - cached.timestamp >= PLAYER_FOLLOW_CACHE_TTL) return null;
+    return cached.resolved || null;
 }
 
 export async function fetchPlayerFollowSummary(identityId, accountId, userId) {

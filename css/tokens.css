@@ -140,6 +140,14 @@
     --gvdL-table-row-hover: rgba(139, 187, 146, 0.08);
     --gvdL-table-row-active: rgba(139, 187, 146, 0.12);
 
+    /* Shared page spacing */
+    --gvdL-panel-padding-y: 30px;
+    --gvdL-panel-padding-x: 20px;
+    --gvdL-content-gap: 25px;
+    --gvdL-record-row-padding-y: 14px;
+    --gvdL-record-row-padding-x: 10px;
+    --gvdL-section-heading-gap: 18px;
+
     /* Application geometry */
     --gvdL-rail: 244px;
 }

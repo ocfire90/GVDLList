@@ -338,12 +338,12 @@ main.page-list {
     overflow: hidden;
 }
 .page-list > .list-container, .page-list > .level-container, .page-list > .meta-container {
-    min-width: 0; min-height: 0; padding: 30px 20px; background: transparent; border: 0;
+    min-width: 0; min-height: 0; padding: var(--gvdL-panel-padding-y) var(--gvdL-panel-padding-x); background: transparent; border: 0;
 }
 .page-list > .list-container { padding-left: 0; padding-right: 18px; border-right: 1px solid var(--gvdL-line); }
 .page-list > .level-container { padding-inline: clamp(22px, 3vw, 46px); }
 .page-list > .meta-container { padding-right: 0; padding-left: 20px; border-left: 1px solid var(--gvdL-line); }
-.page-list .level-container .level { max-width: none; padding: 0; gap: 25px; }
+.page-list .level-container .level { max-width: none; padding: 0; gap: var(--gvdL-content-gap); }
 .page-list .level-container .level > h1 { font-size: clamp(30px, 4vw, 52px); line-height: 1; letter-spacing: -.075em; }
 .page-list .level-container .level .video { width: 100%; overflow: hidden; border: 1px solid var(--gvdL-line); }
 .page-list .level-container .level .stats { justify-content: space-between; gap: 12px; padding: 18px 0; border-top: 1px solid var(--gvdL-line); border-bottom: 1px solid var(--gvdL-line); }
@@ -354,7 +354,7 @@ main.page-list {
 .page-list .level-rating-pill.difficulty, .page-list .level-rating-pill.enjoyment { background: #103B38; border-color: var(--gvdL-line); }
 .page-list .level-container .level .records { gap: 0; margin: 0; border-top: 1px solid var(--gvdL-line); }
 .page-list .level-container .level .records .record {
-    padding: 14px 10px; border: 0; border-bottom: 1px solid var(--gvdL-line); border-radius: 0; background: transparent;
+    padding: var(--gvdL-record-row-padding-y) var(--gvdL-record-row-padding-x); border: 0; border-bottom: 1px solid var(--gvdL-line); border-radius: 0; background: transparent;
 }
 .page-list .level-container .level .records .record .record-percent { color: var(--gvdL-sage) !important; font-size: 22px !important; }
 .page-list .placement-history { border-color: var(--gvdL-line); }

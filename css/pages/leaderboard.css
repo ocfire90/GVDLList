@@ -97,7 +97,7 @@
 .page-leaderboard .player .records-table .record-row td {
     padding: 0.45rem 0.8rem;
     vertical-align: middle;
-    background: rgba(156, 163, 175, 0.12);
+    background: var(--gvdL-info-surface);
     line-height: 1.3;
 }
 
@@ -144,8 +144,8 @@
     height: 2rem;
     padding: 0 0.4rem;
     border-radius: 6px;
-    background: #454b55;
-    color: #ffffff;
+    background: var(--gvdL-neutral-strong);
+    color: var(--gvdL-text);
     font-size: 0.85rem;
     font-weight: 700;
     text-align: center;
@@ -180,53 +180,53 @@
 /* Normal completions: Gray */
 
 .page-leaderboard .player .records-table .completion-record td {
-    background: rgba(156, 163, 175, 0.12);
+    background: var(--gvdL-info-surface);
 }
 
 .page-leaderboard .player .records-table .completion-record .rank p {
-    background: #454b55;
+    background: var(--gvdL-neutral-strong);
 }
 
 /* Percentage progress: Gray */
 
 .page-leaderboard .player .records-table .progress-record td {
-    background: rgba(156, 163, 175, 0.12);
+    background: var(--gvdL-info-surface);
 }
 
 .page-leaderboard .player .records-table .progress-record .rank p {
-    background: #454b55;
+    background: var(--gvdL-neutral-strong);
 }
 
 /* Verifications: Yellow */
 
 .page-leaderboard .player .records-table .verification-record td {
-    background: rgba(229, 179, 65, 0.12);
+    background: var(--gvdL-warning-surface);
 }
 
 .page-leaderboard .player .records-table .verification-record .rank p {
-    background: #765414;
-    color: #ffe5a0;
+    background: var(--gvdL-warning-strong);
+    color: var(--gvdL-warning-text);
 }
 
 .page-leaderboard .player .records-table .verification-record .achievement-label {
-    color: #ffe5a0;
-    background: #765414;
+    color: var(--gvdL-warning-text);
+    background: var(--gvdL-warning-strong);
 }
 
 /* First victor completions: Green */
 
 .page-leaderboard .player .records-table .first-victor-record td {
-    background: rgba(22, 163, 74, 0.12);
+    background: var(--gvdL-success-surface);
 }
 
 .page-leaderboard .player .records-table .first-victor-record .rank p {
-    background: #176b36;
-    color: #b9f6ca;
+    background: var(--gvdL-success-strong);
+    color: var(--gvdL-success-text);
 }
 
 .page-leaderboard .player .records-table .first-victor-record .achievement-label {
-    color: #b9f6ca;
-    background: #176b36;
+    color: var(--gvdL-success-text);
+    background: var(--gvdL-success-strong);
 }
 
 /* Achievement labels */

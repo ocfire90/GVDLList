@@ -170,7 +170,7 @@
     flex-shrink: 0;
     overflow: hidden;
     border-radius: 50%;
-    background: #303b50;
+    background: var(--gvdL-home-feature-primary-end);
     color: white;
     font-size: 15px;
     font-weight: 800;
@@ -287,7 +287,7 @@
     overflow: hidden;
     border: 2px solid var(--border, #30343d);
     border-radius: 50%;
-    background: #303b50;
+    background: var(--gvdL-home-feature-primary-end);
     color: white;
     font-size: 24px;
     font-weight: 800;
@@ -386,12 +386,12 @@
     width: 100%;
     min-width: 0;
     padding: 12px 13px;
-    border: 1px solid var(--border, #30343d);
-    border-radius: 8px;
-    background: var(--background-primary, #101217);
-    color: inherit;
-    font-family: inherit;
-    font-size: 13px;
+    border: 1px solid var(--gvdL-control-border);
+    border-radius: var(--gvdL-control-radius);
+    background: var(--gvdL-control-background);
+    color: var(--gvdL-text);
+    font-family: var(--font-family);
+    font-size: var(--gvdL-font-size-sm);
     letter-spacing: normal;
     outline: none;
     transition:
@@ -402,7 +402,8 @@
 .account-form input:focus,
 .account-form textarea:focus {
     border-color: var(--gvdL-sage);
-    background: rgba(139, 187, 146, 0.06);
+    background: var(--gvdL-control-background);
+    box-shadow: var(--gvdL-control-focus-ring);
 }
 
 .account-form input::placeholder,
@@ -431,7 +432,7 @@
     margin-top: 8px;
     border: 1px solid transparent;
     border-radius: 8px;
-    background: #303b50;
+    background: var(--gvdL-home-feature-primary-end);
     color: #ffffff;
     font-family: inherit;
     font-size: 12px;
@@ -444,7 +445,7 @@
 }
 
 .account-submit:hover:not(:disabled) {
-    background: #3d4c66;
+    background: var(--gvdL-home-feature-secondary-end);
 }
 
 .account-submit:active:not(:disabled) {
@@ -486,10 +487,10 @@
 .account-logout {
     width: 100%;
     padding: 11px;
-    border: 1px solid rgba(200, 70, 70, 0.35);
+    border: 1px solid rgba(215, 124, 120, 0.35);
     border-radius: 8px;
-    background: rgba(200, 70, 70, 0.08);
-    color: #e58b8b;
+    background: rgba(215, 124, 120, 0.08);
+    color: var(--gvdL-danger);
     font-family: inherit;
     font-size: 12px;
     font-weight: 800;
@@ -500,8 +501,8 @@
 }
 
 .account-logout:hover:not(:disabled) {
-    border-color: rgba(200, 70, 70, 0.55);
-    background: rgba(200, 70, 70, 0.15);
+    border-color: rgba(215, 124, 120, 0.55);
+    background: rgba(215, 124, 120, 0.15);
 }
 
 .account-logout:disabled {
@@ -556,15 +557,15 @@
 }
 
 .account-message.success {
-    border-color: rgba(55, 150, 100, 0.25);
-    background: rgba(55, 150, 100, 0.1);
-    color: #65ce96;
+    border-color: rgba(42, 131, 95, 0.25);
+    background: rgba(42, 131, 95, 0.1);
+    color: var(--gvdL-success);
 }
 
 .account-message.error {
-    border-color: rgba(200, 70, 70, 0.25);
-    background: rgba(200, 70, 70, 0.1);
-    color: #f08080;
+    border-color: rgba(215, 124, 120, 0.25);
+    background: rgba(215, 124, 120, 0.1);
+    color: var(--gvdL-danger);
 }
 
 /* PUBLIC PLAYER PROFILE */
@@ -581,7 +582,7 @@
     width: 100%;
     height: 190px;
     overflow: hidden;
-    background: linear-gradient(120deg, #26364d, #171e2b 55%, #303b50);
+    background: linear-gradient(120deg, var(--gvdL-deep), var(--gvdL-surface) 55%, var(--gvdL-home-feature-primary-end));
 }
 
 .player-profile-banner::after {
@@ -610,7 +611,7 @@
     background:
         radial-gradient(circle at 75% 25%, rgba(139, 187, 146, 0.2), transparent 28%),
         radial-gradient(circle at 20% 100%, rgba(139, 187, 146, 0.2), transparent 38%),
-        linear-gradient(125deg, #26364d, #171e2b 60%, #303b50);
+        linear-gradient(125deg, var(--gvdL-deep), var(--gvdL-surface) 60%, var(--gvdL-home-feature-primary-end));
 }
 
 .banner-pattern::before,
@@ -663,7 +664,7 @@
     margin-top: -52px;
     border: 5px solid var(--background-primary, #101217);
     border-radius: 50%;
-    background: #303b50;
+    background: var(--gvdL-home-feature-primary-end);
     color: white;
     font-size: 36px;
     font-weight: 800;
@@ -892,18 +893,18 @@
 }
 
 .submission-status.pending {
-    background: rgba(210, 165, 65, 0.13);
-    color: #d9b45e;
+    background: rgba(217, 180, 94, 0.13);
+    color: var(--gvdL-warning);
 }
 
 .submission-status.approved {
-    background: rgba(55, 150, 100, 0.13);
-    color: #65ce96;
+    background: rgba(42, 131, 95, 0.13);
+    color: var(--gvdL-success);
 }
 
 .submission-status.rejected {
-    background: rgba(200, 70, 70, 0.13);
-    color: #f08080;
+    background: rgba(215, 124, 120, 0.13);
+    color: var(--gvdL-danger);
 }
 
 .submission-details {
@@ -1047,7 +1048,7 @@
 }
 
 .theme-toggle.enabled span {
-    background: #65ce96;
+    background: var(--gvdL-success);
 }
 
 /* LOGIN AND REGISTRATION */
@@ -1180,10 +1181,10 @@
 .admin-error {
     margin-bottom: 18px;
     padding: 13px;
-    border: 1px solid rgba(200, 70, 70, 0.25);
+    border: 1px solid rgba(215, 124, 120, 0.25);
     border-radius: 7px;
-    background: rgba(200, 70, 70, 0.09);
-    color: #f08080;
+    background: rgba(215, 124, 120, 0.09);
+    color: var(--gvdL-danger);
     font-size: 11px;
     line-height: 1.6;
 }
@@ -1231,8 +1232,8 @@
     min-width: 17px;
     padding: 2px 5px;
     border-radius: 4px;
-    background: rgba(210, 165, 65, 0.15);
-    color: #d9b45e;
+    background: rgba(217, 180, 94, 0.15);
+    color: var(--gvdL-warning);
     font-size: 9px;
     text-align: center;
 }
@@ -1715,9 +1716,9 @@
 }
 
 .admin-player-role.owner {
-    border-color: rgba(210, 165, 65, 0.25);
-    background: rgba(210, 165, 65, 0.1);
-    color: #d9b45e;
+    border-color: rgba(217, 180, 94, 0.25);
+    background: rgba(217, 180, 94, 0.1);
+    color: var(--gvdL-warning);
 }
 
 /* LOADING */
@@ -2298,20 +2299,20 @@
     display: inline-flex;
     align-items: center;
     gap: 9px;
-    color: #d9b45e;
+    color: var(--gvdL-warning);
     font-size: 11px;
     font-weight: 800;
     cursor: pointer;
 }
 
 .admin-remove-record {
-    border-color: rgba(200, 90, 90, 0.25);
-    color: #e58b8b;
+    border-color: rgba(215, 124, 120, 0.25);
+    color: var(--gvdL-danger);
 }
 
 .admin-remove-record:hover {
-    border-color: rgba(200, 90, 90, 0.55);
-    background: rgba(200, 70, 70, 0.1);
+    border-color: rgba(215, 124, 120, 0.55);
+    background: rgba(215, 124, 120, 0.1);
 }
 
 .admin-level-editor-footer {
@@ -2698,9 +2699,9 @@
 .admin-missing-data-notice {
     padding: 17px 19px;
     margin: 0 0 16px;
-    border: 1px solid rgba(220, 151, 75, 0.32);
+    border: 1px solid rgba(217, 180, 94, 0.32);
     border-radius: 9px;
-    background: rgba(220, 151, 75, 0.07);
+    background: rgba(217, 180, 94, 0.07);
 }
 
 .admin-missing-data-heading {
@@ -2729,8 +2730,8 @@
     flex-shrink: 0;
     padding: 5px 8px;
     border-radius: 5px;
-    background: rgba(220, 151, 75, 0.13);
-    color: #e6b06e;
+    background: rgba(217, 180, 94, 0.13);
+    color: var(--gvdL-warning);
     font-size: 9px;
     font-weight: 800;
 }
@@ -2741,7 +2742,7 @@
     align-items: center;
     gap: 12px;
     padding: 10px 0;
-    border-top: 1px solid rgba(220, 151, 75, 0.16);
+    border-top: 1px solid rgba(217, 180, 94, 0.16);
 }
 
 .admin-missing-data-row > div {
@@ -2763,10 +2764,10 @@
 .admin-missing-data-row button {
     flex-shrink: 0;
     padding: 6px 10px;
-    border: 1px solid rgba(220, 151, 75, 0.3);
+    border: 1px solid rgba(217, 180, 94, 0.3);
     border-radius: 5px;
     background: transparent;
-    color: #e6b06e;
+    color: var(--gvdL-warning);
     font: inherit;
     font-size: 9px;
     font-weight: 800;
@@ -2774,7 +2775,7 @@
 }
 
 .admin-missing-data-row button:hover {
-    background: rgba(220, 151, 75, 0.1);
+    background: rgba(217, 180, 94, 0.1);
 }
 
 .admin-missing-data-notice.is-complete {
@@ -2839,10 +2840,10 @@
 .admin-bulk-override-button {
     flex: 0 0 auto;
     padding: 8px 10px;
-    border: 1px solid rgba(220, 151, 75, 0.38);
+    border: 1px solid rgba(217, 180, 94, 0.38);
     border-radius: 6px;
-    background: rgba(220, 151, 75, 0.08);
-    color: #e6b06e;
+    background: rgba(217, 180, 94, 0.08);
+    color: var(--gvdL-warning);
     font: inherit;
     font-size: 10px;
     font-weight: 750;

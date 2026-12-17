@@ -217,27 +217,37 @@ export default {
         },
     },
     async mounted() {
-        this.list = await fetchList(this.indexFile || '_list.json');
-        if (!this.list) {
+        try {
+            this.list = await fetchList(this.indexFile || '_list.json');
+
+            if (!this.list) {
+                this.errors = [
+                    "Failed to load list. Retry in a few minutes or notify list staff.",
+                ];
+                this.list = [];
+            } else {
+                this.errors.push(
+                    ...this.list
+                        .filter(([_, err]) => err)
+                        .map(([_, err]) => {
+                            return `Failed to load level. (${err}.json)`;
+                        })
+                );
+
+                this.selectLevelFromRoute();
+                // Show the list as soon as its data is ready. Placement history
+                // is secondary and can load independently in the detail panel.
+                this.loadPlacementHistory();
+            }
+        } catch (error) {
+            console.error('Main list failed to initialise:', error);
+            this.list = [];
             this.errors = [
                 "Failed to load list. Retry in a few minutes or notify list staff.",
             ];
-        } else {
-            this.errors.push(
-                ...this.list
-                    .filter(([_, err]) => err)
-                    .map(([_, err]) => {
-                        return `Failed to load level. (${err}.json)`;
-                    })
-            );
-
-            this.selectLevelFromRoute();
-            // Show the list as soon as its data is ready. Placement history
-            // is secondary and can load independently in the detail panel.
-            this.loadPlacementHistory();
+        } finally {
+            this.loading = false;
         }
-
-        this.loading = false;
     },
     methods: {
         embed,

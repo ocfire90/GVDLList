@@ -159,9 +159,6 @@ export default {
                                     <td class="rank">
                                         <p class="type-label-lg">#{{ leaderboard.indexOf(ientry) + 1 }}</p>
                                     </td>
-                                    <td class="total">
-                                        <p class="type-label-lg">{{ formatLeaderboardPoints(ientry.total) }}</p>
-                                    </td>
                                     <td class="user" :class="{ 'active': selectedUser === ientry.user }">
                                         <button
                                             type="button"
@@ -169,7 +166,8 @@ export default {
                                             :aria-pressed="selectedUser === ientry.user"
                                             @click="selectPlayer(ientry.user)"
                                         >
-                                            <span class="type-label-lg">{{ displayName(ientry.user) }}</span>
+                                            <span class="leaderboard-player-points">{{ formatLeaderboardPoints(ientry.total) }}</span>
+                                            <span class="leaderboard-player-name type-label-lg">{{ displayName(ientry.user) }}</span>
                                         </button>
                                     </td>
                                 </tr>

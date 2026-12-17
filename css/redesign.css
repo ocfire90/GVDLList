@@ -1637,53 +1637,70 @@ main.page-list {
 }
 
 
+/* Compact header: one consistent layout whenever the desktop rail is too narrow. */
 .mobile-header-actions { display: none; }
 
-/* Compact navigation: use the mobile top bar whenever the desktop rail cannot fit. */
 @media (max-width: 1100px) {
-    body > header.app-rail {
+    body#app {
+        display: flex !important;
+        flex-direction: column;
+        align-items: stretch;
+        min-height: 100vh;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    body#app > header.app-rail {
         position: sticky;
         top: 0;
         z-index: 100;
-        display: flex;
+        display: flex !important;
+        flex: 0 0 auto;
         flex-direction: column;
         align-items: stretch;
+        justify-content: flex-start;
         gap: 0;
-        width: 100%;
+        width: 100% !important;
+        min-width: 0;
         min-height: 0;
         padding: max(12px, env(safe-area-inset-top)) 14px 12px;
-        border-right: 0;
+        box-sizing: border-box;
+        border: 0;
         border-bottom: 1px solid var(--gvdL-line);
     }
 
-    .app-rail > .rail-brand {
+    body#app > header.app-rail > .rail-brand {
         order: 0;
         display: flex;
         align-items: center;
         width: 100%;
+        min-width: 0;
         min-height: 42px;
-        padding: 0;
+        padding: 0 150px 0 0;
         border: 0;
+        box-sizing: border-box;
     }
 
     .rail-brand .brand-symbol {
         width: 38px;
         height: 38px;
-        flex-basis: 38px;
+        flex: 0 0 38px;
         font-size: 20px;
     }
 
+    .rail-brand .brand-wordmark { min-width: 0; }
     .rail-brand .brand-wordmark strong { font-size: 19px; }
     .rail-brand .brand-wordmark small { font-size: 8px; }
 
-    .mobile-header-actions {
+    body#app > header.app-rail > .mobile-header-actions {
         position: absolute;
         top: max(12px, env(safe-area-inset-top));
         right: 14px;
-        display: flex;
+        display: flex !important;
         align-items: center;
+        justify-content: flex-end;
         gap: 8px;
-        height: 42px;
+        height: 38px;
     }
 
     .mobile-header-action {
@@ -1694,13 +1711,14 @@ main.page-list {
         height: 38px;
         flex: 0 0 38px;
         border: 1px solid rgba(139,187,146,.18);
-        border-radius: 10px;
+        border-radius: 9px;
         background: #0D3032;
         color: #C6DCCB;
         text-decoration: none;
     }
 
     .mobile-header-action svg {
+        display: block;
         width: 19px;
         height: 19px;
         fill: none;
@@ -1737,65 +1755,79 @@ main.page-list {
         pointer-events: none;
     }
 
-    .app-rail > .rail-section {
+    body#app > header.app-rail > .rail-section {
         order: 1;
-        display: block;
+        display: block !important;
         width: 100%;
+        min-width: 0;
         padding: 11px 0 0;
     }
 
-    .app-rail .rail-label,
-    .app-rail .rail-bottom {
+    body#app > header.app-rail .rail-label,
+    body#app > header.app-rail > .rail-bottom {
         display: none !important;
     }
 
-    .app-rail .nav {
-        display: grid;
+    body#app > header.app-rail .rail-section > nav.nav {
+        display: grid !important;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         align-items: stretch;
         gap: 7px;
         width: 100%;
+        min-width: 0;
     }
 
-    .app-rail .nav__tab.rail-link {
-        display: flex;
-        justify-content: center;
+    body#app > header.app-rail .rail-section > nav.nav > a {
+        display: flex !important;
         align-items: center;
+        justify-content: center;
         width: 100%;
         min-width: 0;
         min-height: 43px;
         padding: 7px 4px;
+        box-sizing: border-box;
+        overflow: hidden;
         border: 1px solid rgba(139,187,146,.16);
         border-radius: 9px;
         background: #0D3032;
         color: #A7BEB2;
-        box-shadow: none;
         text-align: center;
+        text-decoration: none;
+        box-shadow: none;
     }
 
-    .app-rail .nav__tab.rail-link .rail-icon { display: none; }
+    /* Overview is reached through the logo. The three main destinations stay visible. */
+    body#app > header.app-rail .rail-section > nav.nav > a:first-child {
+        display: none !important;
+    }
 
-    .app-rail .nav__tab.rail-link span:last-child {
+    body#app > header.app-rail .rail-section > nav.nav > a .rail-icon {
+        display: none !important;
+    }
+
+    body#app > header.app-rail .rail-section > nav.nav > a span:last-child {
+        display: block;
+        min-width: 0;
         overflow: hidden;
-        font-size: clamp(10px, 2.8vw, 12px);
+        font-size: clamp(10px, 1.5vw, 12px);
         font-weight: 800;
         text-overflow: ellipsis;
         white-space: nowrap;
     }
 
-    .app-rail .nav__tab.rail-link.router-link-active {
+    body#app > header.app-rail .rail-section > nav.nav > a.router-link-active {
         border-color: var(--gvdL-sage);
         background: #12544F;
         color: #F1F6F0;
         box-shadow: inset 0 -2px 0 var(--gvdL-sage);
     }
 
-    /* Overview is opened from the logo on mobile, not shown as a tab. */
-    .app-rail .nav > a:first-child {
-        display: none !important;
-    }
-
-    .app-main {
+    body#app > .app-main {
+        display: flex;
+        flex: 1 0 auto;
+        flex-direction: column;
+        width: 100%;
+        min-width: 0;
         min-height: calc(100vh - 112px);
         height: auto;
         overflow: visible;
@@ -1803,12 +1835,19 @@ main.page-list {
 }
 
 @media (max-width: 380px) {
-    .mobile-header-actions { right: 10px; gap: 5px; }
-    .mobile-header-action { width: 34px; height: 34px; flex-basis: 34px; }
-    .app-rail > .rail-brand { padding-right: 122px; }
-    body > header.app-rail { padding-inline: 10px; }
+    body#app > header.app-rail { padding-inline: 10px; }
+    body#app > header.app-rail > .rail-brand { padding-right: 116px; }
+    body#app > header.app-rail > .mobile-header-actions {
+        right: 10px;
+        gap: 5px;
+    }
+    .mobile-header-action {
+        width: 34px;
+        height: 34px;
+        flex-basis: 34px;
+    }
+    body#app > header.app-rail > .mobile-header-actions { height: 34px; }
 }
-
 
 /* Leaderboard mobile layout: keep these rules in redesign.css because it
    loads after the page stylesheet and owns the final responsive cascade. */

@@ -230,6 +230,8 @@ async function fetchDatabaseList(listKey) {
             .map(entry => entry.levels?.id)
             .filter(Boolean);
 
+        // Start the static bundle request alongside the records query.
+        const legacyRecordsBundlePromise = fetchLegacyRecordsBundle();
         let recordsByLevel = null;
 
         if (levelIds.length) {
@@ -256,7 +258,7 @@ async function fetchDatabaseList(listKey) {
 
         // One small static bundle replaces a separate request for every
         // legacy level file, avoiding a long waterfall of network requests.
-        const legacyRecordsBundle = await fetchLegacyRecordsBundle();
+        const legacyRecordsBundle = await legacyRecordsBundlePromise;
 
         return await Promise.all(
             data.map(async (entry, index) => {

@@ -25,16 +25,16 @@ async function visit(directory) {
             if (!Array.isArray(parsed.records)) continue;
 
             const key = relative(dataDirectory.pathname, fullPath)
-                .replaceAll('\\\\', '/')
-                .replace(/\\.json$/i, '');
+                .replace(/\\/g, '/')
+                .replace(/\.json$/i, '');
 
             bundle[key] = parsed.records;
         } catch (error) {
-            console.warn(`Skipping invalid legacy level file ${fullPath}:`, error.message);
+            console.warn(\`Skipping invalid legacy level file \${fullPath}:\`, error.message);
         }
     }
 }
 
 await visit(dataDirectory.pathname);
 await writeFile(outputPath, JSON.stringify(bundle));
-console.log(`Built legacy records bundle with ${Object.keys(bundle).length} levels.`);
+console.log(\`Built legacy records bundle with \${Object.keys(bundle).length} levels.\`);

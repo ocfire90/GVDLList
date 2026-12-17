@@ -716,7 +716,7 @@ main.page-submit-record {
 .submit-record-level-table input[type="checkbox"] {
     width: 19px;
     height: 19px;
-    accent-color: #ff7900;
+    accent-color: var(--gvdL-emerald);
     cursor: pointer;
 }
 
@@ -767,7 +767,7 @@ main.page-submit-record {
 }
 
 .submit-record-level-save {
-    background: #ff7900;
+    background: var(--gvdL-button-primary);
 }
 
 .submit-record-level-save:disabled {
@@ -944,7 +944,7 @@ main.page-submit-record {
 }
 
 .submit-record-level-cancel:hover {
-    background: #1b685d;
+    background: var(--gvdL-button-primary-hover);
 }
 
 .submit-record-level-save {
@@ -953,7 +953,7 @@ main.page-submit-record {
 }
 
 .submit-record-level-save:hover:not(:disabled) {
-    background: #37966f;
+    background: var(--gvdL-button-primary-hover);
 }
 
 .submit-record-level-save:disabled {

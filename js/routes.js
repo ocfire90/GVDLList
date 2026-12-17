@@ -1,23 +1,13 @@
-import Home from './pages/Home.js';
-import List from './pages/List.js';
-import Leaderboard from './pages/Leaderboard.js';
-import Roulette from './pages/Roulette.js';
-import Account from './pages/Account.js';
-import Notifications from './pages/Notifications.js';
-import Player from './pages/Player.js';
-import SubmitRecord from './pages/SubmitRecord.js';
-import SubmitLevel from './pages/SubmitLevel.js';
-
 export default [
-    { path: '/', component: Home },
-    { path: '/list', component: List },
-    { path: '/leaderboard', component: Leaderboard },
-    { path: '/roulette', component: Roulette },
-    { path: '/account', component: Account },
-    { path: '/notifications', component: Notifications },
-    { path: '/submit-record', component: SubmitRecord },
-    { path: '/submit-level', component: SubmitLevel },
-    { path: '/player/:username', component: Player },
+    { path: '/', component: () => import('./pages/Home.js') },
+    { path: '/list', component: () => import('./pages/List.js') },
+    { path: '/leaderboard', component: () => import('./pages/Leaderboard.js') },
+    { path: '/roulette', component: () => import('./pages/Roulette.js') },
+    { path: '/account', component: () => import('./pages/Account.js') },
+    { path: '/notifications', component: () => import('./pages/Notifications.js') },
+    { path: '/submit-record', component: () => import('./pages/SubmitRecord.js') },
+    { path: '/submit-level', component: () => import('./pages/SubmitLevel.js') },
+    { path: '/player/:username', component: () => import('./pages/Player.js') },
     {
         path: '/platformer',
         component: List,

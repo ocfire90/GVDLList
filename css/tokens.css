@@ -45,6 +45,16 @@
     --color-error: #D77C78;
     --color-on-error: #FFFFFF;
 
+    /* Compatibility aliases for older page styles */
+    --background-primary: var(--gvdL-deep);
+    --background-secondary: var(--gvdL-surface);
+    --border: var(--gvdL-border);
+    --color-border: var(--gvdL-border);
+    --color-text: var(--gvdL-text);
+    --text-primary: var(--gvdL-text);
+    --text-secondary: var(--gvdL-text-muted);
+    --text-muted: var(--gvdL-text-subtle);
+
     /* Typography */
     --font-family: "Manrope", sans-serif;
     --gvdL-font-size-2xs: 10px;

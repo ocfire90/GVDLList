@@ -148,6 +148,13 @@
     --gvdL-record-row-padding-x: 10px;
     --gvdL-section-heading-gap: 18px;
 
+    /* Shared card and panel treatment */
+    --gvdL-panel-radius: var(--gvdL-radius-md);
+    --gvdL-feature-radius: var(--gvdL-radius-lg);
+    --gvdL-card-radius: var(--gvdL-radius-md);
+    --gvdL-card-border: var(--gvdL-border);
+    --gvdL-card-shadow: var(--gvdL-shadow-none);
+
     /* Application geometry */
     --gvdL-rail: 244px;
 }

@@ -108,6 +108,11 @@
     --gvdL-button-secondary-hover: var(--gvdL-surface-hover);
     --gvdL-button-secondary-text: var(--gvdL-text);
 
+    --gvdL-type-title-md-size: 20px;
+    --gvdL-type-title-md-line: 26px;
+    --gvdL-type-letter-tight: -1px;
+    --gvdL-type-letter-display: -2px;
+
     /* Application geometry */
     --gvdL-rail: 244px;
 }

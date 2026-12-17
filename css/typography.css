@@ -4,8 +4,8 @@ h1,
     font-family: "Manrope", sans-serif;
     font-size: 51.4285714286px;
     line-height: 52px;
-    font-weight: 700;
-    letter-spacing: -2px;
+    font-weight: var(--gvdL-weight-bold);
+    letter-spacing: var(--gvdL-type-letter-display);
     -webkit-font-smoothing: subpixel-antialiased;
 }
 h1::before,
@@ -29,8 +29,8 @@ h2,
     font-family: "Manrope", sans-serif;
     font-size: 34.2857142857px;
     line-height: 40px;
-    font-weight: 700;
-    letter-spacing: -1px;
+    font-weight: var(--gvdL-weight-bold);
+    letter-spacing: var(--gvdL-type-letter-tight);
     -webkit-font-smoothing: subpixel-antialiased;
 }
 h2::before,
@@ -54,7 +54,7 @@ h3,
     font-family: "Manrope", sans-serif;
     font-size: 22.8571428571px;
     line-height: 28px;
-    font-weight: 700;
+    font-weight: var(--gvdL-weight-bold);
     -webkit-font-smoothing: subpixel-antialiased;
 }
 h3::before,
@@ -78,7 +78,7 @@ h4,
     font-family: "Manrope", sans-serif;
     font-size: 22.8571428571px;
     line-height: 28px;
-    font-weight: 700;
+    font-weight: var(--gvdL-weight-bold);
     text-transform: uppercase;
     -webkit-font-smoothing: subpixel-antialiased;
 }
@@ -101,9 +101,9 @@ h5,
 .type-h5,
 .type-title-md {
     font-family: "Manrope", sans-serif;
-    font-size: 20px;
-    line-height: 26px;
-    font-weight: 700;
+    font-size: var(--gvdL-type-title-md-size);
+    line-height: var(--gvdL-type-title-md-line);
+    font-weight: var(--gvdL-weight-bold);
     text-transform: uppercase;
     -webkit-font-smoothing: subpixel-antialiased;
 }
@@ -129,7 +129,7 @@ dt,
     font-family: "Manrope", sans-serif;
     font-size: 17.1428571429px;
     line-height: 24px;
-    font-weight: 700;
+    font-weight: var(--gvdL-weight-bold);
     text-transform: uppercase;
     -webkit-font-smoothing: subpixel-antialiased;
 }
@@ -157,7 +157,7 @@ input[type="number"],
     font-family: "Manrope", sans-serif;
     font-size: 17.1428571429px;
     line-height: 20px;
-    font-weight: 500;
+    font-weight: var(--gvdL-weight-medium);
     -webkit-font-smoothing: subpixel-antialiased;
 }
 .type-label-lg::before {
@@ -175,7 +175,7 @@ input[type="number"],
     font-family: "Manrope", sans-serif;
     font-size: 14.2857142857px;
     line-height: 18px;
-    font-weight: 500;
+    font-weight: var(--gvdL-weight-medium);
     -webkit-font-smoothing: subpixel-antialiased;
 }
 .type-label-md::before {
@@ -193,7 +193,7 @@ input[type="number"],
     font-family: "Manrope", sans-serif;
     font-size: 11.4285714286px;
     line-height: 12px;
-    font-weight: 500;
+    font-weight: var(--gvdL-weight-medium);
     -webkit-font-smoothing: subpixel-antialiased;
 }
 .type-label-sm::before {
@@ -212,7 +212,7 @@ p,
     font-family: "Manrope", sans-serif;
     font-size: 17.1428571429px;
     line-height: 28px;
-    font-weight: 500;
+    font-weight: var(--gvdL-weight-medium);
     -webkit-font-smoothing: subpixel-antialiased;
 }
 p::before,

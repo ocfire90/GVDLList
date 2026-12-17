@@ -182,17 +182,17 @@
 }
 
 .page-list .level-container .level .records .record .record-info > strong {
-    font-family: "Manrope", sans-serif !important;
-    font-size: 1rem !important;
-    font-weight: 700 !important;
+    font-family: var(--font-family);
+    font-size: 1rem;
+    font-weight: var(--gvdL-weight-bold);
 }
 
 .page-list .level-container .level .records .record .record-info > span {
     display: block;
-    color: #fff !important;
-    font-family: "Manrope", sans-serif !important;
-    font-size: 1rem !important;
-    font-weight: 400 !important;
+    color: var(--gvdL-text);
+    font-family: var(--font-family);
+    font-size: 1rem;
+    font-weight: var(--gvdL-weight-normal);
     overflow-wrap: anywhere;
 }
 
@@ -202,10 +202,10 @@
     display: block;
     flex: 0 0 auto;
     align-self: center;
-    color: #fff !important;
-    font-family: "Manrope", sans-serif !important;
+    color: var(--gvdL-text);
+    font-family: var(--font-family);
     font-size: 1.75rem !important;
-    font-weight: 400 !important;
+    font-weight: var(--gvdL-weight-normal);
     white-space: nowrap;
 }
 
@@ -217,7 +217,7 @@
 }
 
 .page-list .level-container .level .records .completion .record-info > strong {
-    color: var(--gvdL-emerald) !important;
+    color: var(--gvdL-emerald);
 }
 
 /* Progress: Gray */
@@ -228,7 +228,7 @@
 }
 
 .page-list .level-container .level .records .progress .record-info > strong {
-    color: var(--gvdL-text-subtle) !important;
+    color: var(--gvdL-text-subtle);
 }
 
 /* Verifier: Light blue (reserved for future use) */
@@ -251,7 +251,7 @@
 }
 
 .page-list .level-container .level .records .first-victor .record-info > strong {
-    color: var(--gvdL-warning) !important;
+    color: var(--gvdL-warning);
 }
 
 /* Achievement labels */

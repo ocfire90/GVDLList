@@ -7,22 +7,22 @@ export function round(num) {
 }
 
 /**
- * One smooth quartic curve fitted by least squares to the requested rank
- * targets, with rank 1 fixed at 200 and rank 150 fixed at 15.
+ * Preserve the original fitted curve's shape while mapping its range
+ * from [5, 200] to [15, 200]. This keeps the curve strictly decreasing,
+ * with rank 1 at 200 and rank 150 at 15.
  */
 function basePoints(rank) {
     const t = Math.max(0, Math.min(1, (rank - 1) / 149));
     return (
-        ((((796.92709719 * t - 2123.18316313) * t +
-            2137.49175168) * t - 996.23568574) * t + 200)
+        ((((622.81385082 * t - 1809.37216364) * t +
+            1935.30277483) * t - 933.74446201) * t + 200)
     );
 }
 
 /**
  * Calculate the points awarded for a list level or progress record.
- * The continuous quartic fit targets #1 200, #15 125, #40 50,
- * #80 20, #120 10, and #150 15. Only the endpoints are exact constraints,
- * while the four interior targets are fitted as closely as possible.
+ * The original continuous quartic curve is vertically rescaled so #1 stays
+ * at 200 and #150 becomes 15, preserving its shape and strict decrease.
  * @param {Number} rank Position on the list
  * @param {Number} percent Percentage of completion
  * @param {Number} minPercent Minimum percentage required

@@ -28,7 +28,7 @@ const PLAYER_FOLLOW_CACHE_TTL = 30 * 1000;
 function fetchLegacyRecordsBundle() {
     if (!legacyRecordsBundleRequest) {
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 10000);
+        const timeout = setTimeout(() => controller.abort(), 5000);
 
         legacyRecordsBundleRequest = fetch(`${dir}/_legacy_records.json`, {
             signal: controller.signal,

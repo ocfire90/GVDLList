@@ -1,4 +1,4 @@
-import { fetchLeaderboard, fetchPlayerAccount } from '../content.js';
+import { fetchLeaderboard, fetchPlayerAccount, fetchPlayerFollowSummary, invalidatePlayerFollowCache } from '../content.js';
 import { localize } from '../util.js';
 import { store, supabase } from '../main.js';
 import Spinner from '../components/Spinner.js';
@@ -197,6 +197,9 @@ export default {
                                     class="player-profile-banner-image"
                                     :src="profile.banner_url"
                                     alt="Player profile banner"
+                                    loading="eager"
+                                    fetchpriority="high"
+                                    decoding="async"
                                 />
                                 <div v-else class="banner-pattern"></div>
                                 <span class="banner-label">GVDL PLAYER</span>
@@ -204,7 +207,7 @@ export default {
 
                             <div class="player-profile-main">
                                 <div class="player-profile-avatar">
-                                    <img v-if="profile?.avatar_url" :src="profile.avatar_url" alt="Player avatar" />
+                                    <img v-if="profile?.avatar_url" :src="profile.avatar_url" alt="Player avatar" loading="eager" fetchpriority="high" decoding="async" />
                                     <span v-else>{{ displayName(entry.user).charAt(0).toUpperCase() }}</span>
                                 </div>
 
@@ -486,25 +489,12 @@ export default {
         async loadLeaderboardFollowData() {
             const identityId = this.playerIdentity?.id;
             if (!identityId) return;
-            const { count, error } = await supabase
-                .from('player_follows')
-                .select('id', { count: 'exact', head: true })
-                .eq('followed_player_id', identityId);
-            if (error) console.error('Could not load leaderboard follower count:', error);
-            this.followerCount = count || 0;
-
-            const userId = this.store.user?.id;
-            if (userId && userId !== this.playerIdentity.account_id) {
-                const { data, error: followError } = await supabase
-                    .from('player_follows')
-                    .select('id')
-                    .eq('follower_id', userId)
-                    .eq('followed_player_id', identityId)
-                    .maybeSingle();
-                if (followError) console.error('Could not check leaderboard follow status:', followError);
-                this.isFollowing = !!data;
-            } else {
-                this.isFollowing = false;
+            try {
+                const summary = await fetchPlayerFollowSummary(identityId, this.playerIdentity.account_id, this.store.user?.id);
+                this.followerCount = summary.followerCount;
+                this.isFollowing = summary.isFollowing;
+            } catch (error) {
+                console.error('Could not load leaderboard follow details:', error);
             }
         },
 
@@ -528,6 +518,7 @@ export default {
                 if (result.error) throw result.error;
                 this.isFollowing = !wasFollowing;
                 this.followerCount = Math.max(0, this.followerCount + (wasFollowing ? -1 : 1));
+                invalidatePlayerFollowCache(identityId);
             } catch (error) {
                 console.error('Could not update leaderboard follow relationship:', error);
                 this.followError = `Could not ${wasFollowing ? 'unfollow' : 'follow'} this player: ${error?.message || 'Unknown database error'}`;

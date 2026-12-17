@@ -113,6 +113,24 @@
     --gvdL-type-letter-tight: -1px;
     --gvdL-type-letter-display: -2px;
 
+    /* Existing typography scale, preserved exactly during token migration */
+    --gvdL-type-display-size: 51.4285714286px;
+    --gvdL-type-display-line: 52px;
+    --gvdL-type-heading-size: 34.2857142857px;
+    --gvdL-type-heading-line: 40px;
+    --gvdL-type-subheading-size: 22.8571428571px;
+    --gvdL-type-subheading-line: 28px;
+    --gvdL-type-title-sm-size: 17.1428571429px;
+    --gvdL-type-title-sm-line: 24px;
+    --gvdL-type-label-lg-size: 17.1428571429px;
+    --gvdL-type-label-lg-line: 20px;
+    --gvdL-type-label-md-size: 14.2857142857px;
+    --gvdL-type-label-md-line: 18px;
+    --gvdL-type-label-sm-size: 11.4285714286px;
+    --gvdL-type-label-sm-line: 12px;
+    --gvdL-type-body-size: 17.1428571429px;
+    --gvdL-type-body-line: 28px;
+
     /* Application geometry */
     --gvdL-rail: 244px;
 }

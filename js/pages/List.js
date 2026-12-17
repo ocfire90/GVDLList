@@ -49,7 +49,7 @@ export default {
                     @click="backToList"
                     aria-label="Back to the full level list"
                 >
-                    <span aria-hidden="true">←</span>
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
                     <span>Back to list</span>
                 </button>
 

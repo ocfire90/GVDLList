@@ -48,7 +48,11 @@ function fetchLegacyRecordsBundle() {
 }
 function fetchLevelJson(path) {
     if (!levelJsonCache.has(path)) {
-        const request = fetch(`${dir}/${path}.json`)
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 5000);
+        const request = fetch(`${dir}/${path}.json`, {
+            signal: controller.signal,
+        })
             .then(response => {
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 return response.json();
@@ -56,7 +60,8 @@ function fetchLevelJson(path) {
             .catch(error => {
                 levelJsonCache.delete(path);
                 throw error;
-            });
+            })
+            .finally(() => clearTimeout(timeout));
         levelJsonCache.set(path, request);
     }
     return levelJsonCache.get(path);
@@ -102,9 +107,12 @@ async function formatDatabaseLevel(databaseLevel, rank, databaseRecords = null, 
                     : [];
             } catch (error) {
                 console.error(
-                    `Could not load legacy records for ${legacyPath}:`,
+                    `Could not load complete legacy data for ${legacyPath}:`,
                     error
                 );
+                // Keep each level atomic: if its historical records cannot be
+                // loaded, show an error row rather than a partially populated level.
+                return [null, legacyPath];
             }
         }
     }

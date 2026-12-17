@@ -1,0 +1,227 @@
+/* =========================================================
+   GVDL SHARED COMPONENT SYSTEM
+   Loaded after page and legacy styles to provide consistent
+   component foundations without changing page layouts.
+   ========================================================= */
+
+/* Form controls */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]),
+select,
+textarea {
+    box-sizing: border-box;
+    min-width: 0;
+    border: 1px solid var(--gvdL-control-border);
+    border-radius: var(--gvdL-control-radius);
+    background: var(--gvdL-control-background);
+    color: var(--gvdL-text);
+    font-family: var(--font-family);
+    font-size: var(--gvdL-font-size-sm);
+    font-weight: var(--gvdL-weight-medium);
+    box-shadow: none;
+    transition:
+        border-color var(--gvdL-transition),
+        background-color var(--gvdL-transition),
+        box-shadow var(--gvdL-transition);
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]),
+select {
+    min-height: var(--gvdL-control-height);
+    padding: 0 var(--gvdL-control-padding-x);
+}
+
+textarea {
+    min-height: 104px;
+    padding: 11px var(--gvdL-control-padding-x);
+    line-height: var(--gvdL-line-height-normal);
+    resize: vertical;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--gvdL-text-subtle);
+    opacity: 1;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):hover,
+select:hover,
+textarea:hover {
+    border-color: var(--gvdL-border-strong);
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):focus,
+select:focus,
+textarea:focus {
+    border-color: var(--gvdL-sage);
+    outline: none;
+    box-shadow: var(--gvdL-control-focus-ring);
+}
+
+input:disabled,
+select:disabled,
+textarea:disabled {
+    opacity: .58;
+    cursor: not-allowed;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+    accent-color: var(--gvdL-emerald);
+}
+
+/* Buttons share typography, shape and interaction timing.
+   Backgrounds remain component-specific unless the button is primary. */
+button,
+[role="button"],
+.btn,
+.nav__cta {
+    font-family: var(--font-family);
+    transition:
+        color var(--gvdL-transition),
+        background-color var(--gvdL-transition),
+        border-color var(--gvdL-transition),
+        box-shadow var(--gvdL-transition),
+        transform var(--gvdL-transition);
+}
+
+.btn,
+.account-submit,
+.submit-record-button,
+.nav .nav__actions .nav__cta {
+    box-sizing: border-box;
+    display: inline-flex;
+    min-height: var(--gvdL-control-height);
+    align-items: center;
+    justify-content: center;
+    gap: var(--gvdL-space-2);
+    padding: 0 var(--gvdL-space-4);
+    border: 1px solid var(--gvdL-button-primary);
+    border-radius: var(--gvdL-control-radius);
+    background: var(--gvdL-button-primary);
+    color: var(--gvdL-button-primary-text);
+    box-shadow: none;
+    font-family: var(--font-family);
+    font-size: var(--gvdL-font-size-sm);
+    font-weight: var(--gvdL-weight-bold);
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.btn:not(:disabled):hover,
+.account-submit:not(:disabled):hover,
+.submit-record-button:not(:disabled):hover,
+.nav .nav__actions .nav__cta:hover {
+    border-color: var(--gvdL-button-primary-hover);
+    background: var(--gvdL-button-primary-hover);
+    color: var(--gvdL-button-primary-text);
+    box-shadow: none;
+    transform: translateY(-1px);
+}
+
+.btn:active:not(:disabled),
+.account-submit:active:not(:disabled),
+.submit-record-button:active:not(:disabled),
+.nav .nav__actions .nav__cta:active {
+    transform: translateY(0);
+}
+
+.btn:disabled,
+.account-submit:disabled,
+.submit-record-button:disabled {
+    border-color: var(--gvdL-border);
+    background: var(--gvdL-button-secondary);
+    color: var(--gvdL-text-muted);
+    opacity: .65;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Secondary actions */
+.notifications-mark-all,
+.submit-record-back,
+.leaderboard-mobile-back {
+    min-height: var(--gvdL-control-height-compact);
+    padding: 0 var(--gvdL-space-3);
+    border: 1px solid var(--gvdL-control-border);
+    border-radius: var(--gvdL-control-radius);
+    background: transparent;
+    color: var(--gvdL-text-muted);
+    font-family: var(--font-family);
+    font-size: var(--gvdL-font-size-xs);
+    font-weight: var(--gvdL-weight-bold);
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        color var(--gvdL-transition),
+        background-color var(--gvdL-transition),
+        border-color var(--gvdL-transition);
+}
+
+.notifications-mark-all:hover:not(:disabled),
+.submit-record-back:hover,
+.leaderboard-mobile-back:hover {
+    border-color: var(--gvdL-sage);
+    background: var(--gvdL-surface-raised);
+    color: var(--gvdL-text);
+}
+
+/* Tabs use one underline treatment across page variants. */
+.tabs,
+.notifications-tabs {
+    border-bottom: 1px solid var(--gvdL-border);
+}
+
+.tabs .tab,
+.notifications-tabs button {
+    min-height: var(--gvdL-control-height);
+    padding: 0 var(--gvdL-space-4);
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: var(--gvdL-text-muted);
+    font-family: var(--font-family);
+    font-size: var(--gvdL-font-size-sm);
+    font-weight: var(--gvdL-weight-bold);
+    cursor: pointer;
+    transition:
+        color var(--gvdL-transition),
+        background-color var(--gvdL-transition),
+        border-color var(--gvdL-transition);
+}
+
+.tabs .tab:hover,
+.notifications-tabs button:hover {
+    background: var(--gvdL-surface);
+    color: var(--gvdL-text);
+}
+
+.tabs .tab.selected,
+.notifications-tabs button.active {
+    border-bottom-color: var(--gvdL-sage);
+    background: transparent;
+    color: var(--gvdL-sage);
+}
+
+/* Consistent keyboard focus, without changing click behaviour. */
+:where(button, [role="button"], input, select, textarea, a):focus-visible {
+    outline: 2px solid var(--gvdL-sage);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    button,
+    [role="button"],
+    .btn,
+    .nav__cta,
+    input,
+    select,
+    textarea,
+    a {
+        scroll-behavior: auto;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}

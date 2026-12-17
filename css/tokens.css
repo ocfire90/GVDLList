@@ -92,6 +92,21 @@
     --gvdL-shadow-none: none;
     --gvdL-transition-fast: 120ms ease;
     --gvdL-transition: 150ms ease;
+    /* Shared component dimensions */
+    --gvdL-control-height: 42px;
+    --gvdL-control-height-compact: 36px;
+    --gvdL-control-padding-x: 14px;
+    --gvdL-control-radius: var(--gvdL-radius-sm);
+    --gvdL-control-border: var(--gvdL-border-strong);
+    --gvdL-control-background: var(--gvdL-surface);
+    --gvdL-control-background-hover: var(--gvdL-surface-raised);
+    --gvdL-control-focus-ring: 0 0 0 3px var(--gvdL-focus);
+    --gvdL-button-primary: var(--gvdL-emerald);
+    --gvdL-button-primary-hover: #36966D;
+    --gvdL-button-primary-text: #FFFFFF;
+    --gvdL-button-secondary: var(--gvdL-surface-raised);
+    --gvdL-button-secondary-hover: var(--gvdL-surface-hover);
+    --gvdL-button-secondary-text: var(--gvdL-text);
 
     /* Application geometry */
     --gvdL-rail: 244px;

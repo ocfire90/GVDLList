@@ -27,7 +27,12 @@ const PLAYER_FOLLOW_CACHE_TTL = 30 * 1000;
 
 function fetchLegacyRecordsBundle() {
     if (!legacyRecordsBundleRequest) {
-        legacyRecordsBundleRequest = fetch(`${dir}/_legacy_records.json`)
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 10000);
+
+        legacyRecordsBundleRequest = fetch(`${dir}/_legacy_records.json`, {
+            signal: controller.signal,
+        })
             .then(response => {
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 return response.json();
@@ -36,11 +41,11 @@ function fetchLegacyRecordsBundle() {
                 console.warn('Legacy records bundle unavailable; using individual level files:', error);
                 legacyRecordsBundleRequest = null;
                 return null;
-            });
+            })
+            .finally(() => clearTimeout(timeout));
     }
     return legacyRecordsBundleRequest;
 }
-
 function fetchLevelJson(path) {
     if (!levelJsonCache.has(path)) {
         const request = fetch(`${dir}/${path}.json`)

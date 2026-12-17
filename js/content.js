@@ -461,7 +461,7 @@ export async function fetchPlayerAccount(username) {
         const { data: identity, error: identityError } = await supabase
             .from('leaderboard_players')
             .select('id, username, account_id')
-            .ilike('username', key)
+            .eq('username', username)
             .maybeSingle();
         if (identityError) throw identityError;
         if (!identity) return { identity: null, profile: null };

@@ -189,6 +189,16 @@
     --gvdL-home-feature-secondary-start: #103A39;
     --gvdL-home-feature-secondary-end: #123B3A;
 
+
+    /* Shared badge and pill geometry */
+    --gvdL-badge-radius: 4px;
+    --gvdL-badge-padding-y: 3px;
+    --gvdL-badge-padding-x: 7px;
+    --gvdL-badge-font-size: 11px;
+    --gvdL-badge-line-height: 1.2;
+    --gvdL-rank-badge-radius: var(--gvdL-radius-sm);
+    --gvdL-count-badge-size: 19px;
+
     /* Application geometry */
     --gvdL-rail: 244px;
 }

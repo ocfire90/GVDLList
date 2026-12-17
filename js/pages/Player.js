@@ -1,6 +1,6 @@
 import { store, supabase } from '../main.js';
 import Spinner from '../components/Spinner.js';
-import { fetchLeaderboard } from '../content.js';
+import { fetchLeaderboard, fetchPlayerAccount } from '../content.js';
 
 const COUNTRY_CODES = 'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'.split(' ');
 
@@ -455,30 +455,13 @@ export default {
         const username = String(this.$route.params.username || '').trim();
 
         try {
-            const { data: identity, error: identityError } = await supabase
-                .from('leaderboard_players')
-                .select('id, username, account_id')
-                .eq('username', username)
-                .maybeSingle();
-
-            if (identityError) throw identityError;
+            const { identity, profile } = await fetchPlayerAccount(username);
             if (!identity) {
                 this.error = 'This leaderboard player does not exist.';
                 return;
             }
 
             this.identity = identity;
-
-            let profileQuery = supabase
-                .from('profiles')
-                .select('username, role, bio, avatar_url, banner_url, created_at, country_code');
-
-            profileQuery = identity.account_id
-                ? profileQuery.eq('id', identity.account_id)
-                : profileQuery.ilike('username', identity.username);
-
-            const { data: profile, error: profileError } = await profileQuery.maybeSingle();
-            if (profileError) console.error('Could not load the player account profile:', profileError);
             this.profile = profile || null;
 
             await Promise.all([this.loadPlayerStats(this.selectedList), this.loadFollowData()]);

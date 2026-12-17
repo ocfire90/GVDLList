@@ -206,6 +206,13 @@
     --gvdL-modal-radius: 12px;
     --gvdL-modal-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
 
+
+    /* Shared feedback message geometry */
+    --gvdL-feedback-radius: var(--gvdL-radius-sm);
+    --gvdL-feedback-padding-y: 10px;
+    --gvdL-feedback-padding-x: 12px;
+    --gvdL-feedback-font-size: var(--gvdL-font-size-sm);
+
     /* Application geometry */
     --gvdL-rail: 244px;
 }

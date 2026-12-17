@@ -83,12 +83,12 @@
 }
 
 .account-navigation button:hover {
-    background: rgba(100, 125, 165, 0.09);
+    background: rgba(139, 187, 146, 0.09);
 }
 
 .account-navigation button.active {
-    background: rgba(100, 125, 165, 0.16);
-    border-color: rgba(100, 125, 165, 0.22);
+    background: rgba(139, 187, 146, 0.16);
+    border-color: rgba(139, 187, 146, 0.22);
 }
 
 .account-nav-icon {
@@ -99,8 +99,8 @@
     justify-content: center;
     flex-shrink: 0;
     border-radius: 8px;
-    background: rgba(100, 125, 165, 0.12);
-    color: #91a9d0;
+    background: rgba(139, 187, 146, 0.12);
+    color: var(--gvdL-sage);
 }
 
 .account-nav-icon svg {
@@ -139,10 +139,10 @@
 .account-admin-nav .admin-nav-role {
     margin-left: auto;
     padding: 4px 6px;
-    border: 1px solid rgba(145, 169, 208, 0.2);
+    border: 1px solid rgba(139, 187, 146, 0.2);
     border-radius: 4px;
-    background: rgba(100, 125, 165, 0.1);
-    color: #91a9d0;
+    background: rgba(139, 187, 146, 0.1);
+    color: var(--gvdL-sage);
     font-size: 8px;
     font-weight: 800;
     letter-spacing: 0.4px;
@@ -307,7 +307,7 @@
     padding: 9px 13px;
     border: 1px solid var(--border, #30343d);
     border-radius: 7px;
-    background: rgba(100, 125, 165, 0.12);
+    background: rgba(139, 187, 146, 0.12);
     color: inherit;
     font-size: 11px;
     font-weight: 800;
@@ -319,8 +319,8 @@
 
 .account-avatar-button:hover,
 .account-banner-button:hover {
-    background: rgba(100, 125, 165, 0.2);
-    border-color: rgba(145, 169, 208, 0.35);
+    background: rgba(139, 187, 146, 0.2);
+    border-color: rgba(139, 187, 146, 0.35);
 }
 
 .account-file-input {
@@ -401,8 +401,8 @@
 
 .account-form input:focus,
 .account-form textarea:focus {
-    border-color: #718dbb;
-    background: rgba(100, 125, 165, 0.06);
+    border-color: var(--gvdL-sage);
+    background: rgba(139, 187, 146, 0.06);
 }
 
 .account-form input::placeholder,
@@ -540,7 +540,7 @@
     padding: 16px;
     border: 1px solid var(--border, #30343d);
     border-radius: 8px;
-    background: rgba(100, 125, 165, 0.06);
+    background: rgba(139, 187, 146, 0.06);
     color: var(--text-secondary, #a0a5b0);
     font-size: 12px;
     line-height: 1.6;
@@ -608,8 +608,8 @@
     inset: 0;
     overflow: hidden;
     background:
-        radial-gradient(circle at 75% 25%, rgba(145, 169, 208, 0.2), transparent 28%),
-        radial-gradient(circle at 20% 100%, rgba(100, 125, 165, 0.2), transparent 38%),
+        radial-gradient(circle at 75% 25%, rgba(139, 187, 146, 0.2), transparent 28%),
+        radial-gradient(circle at 20% 100%, rgba(139, 187, 146, 0.2), transparent 38%),
         linear-gradient(125deg, #26364d, #171e2b 60%, #303b50);
 }
 
@@ -618,7 +618,7 @@
     position: absolute;
     width: 280px;
     height: 280px;
-    border: 1px solid rgba(180, 200, 230, 0.09);
+    border: 1px solid rgba(139, 187, 146, 0.09);
     border-radius: 50%;
     content: '';
 }
@@ -694,10 +694,10 @@
 
 .player-role {
     padding: 5px 8px;
-    border: 1px solid rgba(145, 169, 208, 0.2);
+    border: 1px solid rgba(139, 187, 146, 0.2);
     border-radius: 5px;
-    background: rgba(100, 125, 165, 0.1);
-    color: #91a9d0;
+    background: rgba(139, 187, 146, 0.1);
+    color: var(--gvdL-sage);
     font-size: 9px;
     font-weight: 800;
     text-transform: uppercase;
@@ -807,9 +807,9 @@
 .content-note {
     margin-top: 16px;
     padding: 13px;
-    border: 1px solid rgba(100, 125, 165, 0.12);
+    border: 1px solid rgba(139, 187, 146, 0.12);
     border-radius: 8px;
-    background: rgba(100, 125, 165, 0.09);
+    background: rgba(139, 187, 146, 0.09);
     color: var(--text-secondary, #a0a5b0);
     font-size: 11px;
     line-height: 1.6;
@@ -928,9 +928,9 @@
 .moderator-feedback {
     margin-top: 14px;
     padding: 12px;
-    border: 1px solid rgba(100, 125, 165, 0.1);
+    border: 1px solid rgba(139, 187, 146, 0.1);
     border-radius: 7px;
-    background: rgba(100, 125, 165, 0.09);
+    background: rgba(139, 187, 146, 0.09);
 }
 
 .moderator-feedback strong {
@@ -960,8 +960,8 @@
     justify-content: center;
     margin: 0 auto 14px;
     border-radius: 12px;
-    background: rgba(100, 125, 165, 0.12);
-    color: #91a9d0;
+    background: rgba(139, 187, 146, 0.12);
+    color: var(--gvdL-sage);
 }
 
 .empty-state-icon svg {
@@ -1116,9 +1116,9 @@
 }
 
 .account-tabs button.active {
-    border-color: rgba(100, 125, 165, 0.2);
-    background: rgba(100, 125, 165, 0.15);
-    color: #a8bddf;
+    border-color: rgba(139, 187, 146, 0.2);
+    background: rgba(139, 187, 146, 0.15);
+    color: var(--gvdL-sage);
 }
 
 .account-footer {
@@ -1145,10 +1145,10 @@
 
 .admin-role-tag {
     padding: 7px 9px;
-    border: 1px solid rgba(145, 169, 208, 0.22);
+    border: 1px solid rgba(139, 187, 146, 0.22);
     border-radius: 5px;
-    background: rgba(100, 125, 165, 0.1);
-    color: #91a9d0;
+    background: rgba(139, 187, 146, 0.1);
+    color: var(--gvdL-sage);
     font-size: 9px;
     font-weight: 800;
     letter-spacing: 0.4px;
@@ -1222,9 +1222,9 @@
 }
 
 .admin-tabs button.active {
-    border-color: rgba(100, 125, 165, 0.2);
-    background: rgba(100, 125, 165, 0.14);
-    color: #a8bddf;
+    border-color: rgba(139, 187, 146, 0.2);
+    background: rgba(139, 187, 146, 0.14);
+    color: var(--gvdL-sage);
 }
 
 .admin-tabs button span {
@@ -1253,15 +1253,15 @@
     gap: 20px;
     padding: 24px;
     margin-bottom: 18px;
-    border: 1px solid rgba(100, 125, 165, 0.2);
+    border: 1px solid rgba(139, 187, 146, 0.2);
     border-radius: 10px;
     background:
-        radial-gradient(circle at 90% 15%, rgba(100, 125, 165, 0.16), transparent 35%),
-        linear-gradient(120deg, rgba(100, 125, 165, 0.1), rgba(100, 125, 165, 0.03));
+        radial-gradient(circle at 90% 15%, rgba(139, 187, 146, 0.16), transparent 35%),
+        linear-gradient(120deg, rgba(139, 187, 146, 0.1), rgba(139, 187, 146, 0.03));
 }
 
 .admin-eyebrow {
-    color: #91a9d0;
+    color: var(--gvdL-sage);
     font-size: 9px;
     font-weight: 800;
     letter-spacing: 1px;
@@ -1288,10 +1288,10 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    border: 1px solid rgba(145, 169, 208, 0.2);
+    border: 1px solid rgba(139, 187, 146, 0.2);
     border-radius: 12px;
-    background: rgba(100, 125, 165, 0.13);
-    color: #91a9d0;
+    background: rgba(139, 187, 146, 0.13);
+    color: var(--gvdL-sage);
 }
 
 .admin-welcome-icon svg {
@@ -1385,7 +1385,7 @@
     border: 1px solid var(--border, #30343d);
     border-radius: 5px;
     background: transparent;
-    color: #91a9d0;
+    color: var(--gvdL-sage);
     font-family: inherit;
     font-size: 9px;
     font-weight: 800;
@@ -1394,7 +1394,7 @@
 }
 
 .admin-card-heading button:hover {
-    background: rgba(100, 125, 165, 0.1);
+    background: rgba(139, 187, 146, 0.1);
 }
 
 .admin-status-row,
@@ -1421,7 +1421,7 @@
 }
 
 .admin-access-role {
-    color: #91a9d0;
+    color: var(--gvdL-sage);
     text-transform: uppercase;
 }
 
@@ -1534,9 +1534,9 @@
 .admin-management-notice {
     padding: 13px;
     margin-bottom: 18px;
-    border: 1px solid rgba(100, 125, 165, 0.15);
+    border: 1px solid rgba(139, 187, 146, 0.15);
     border-radius: 7px;
-    background: rgba(100, 125, 165, 0.07);
+    background: rgba(139, 187, 146, 0.07);
     color: var(--text-secondary, #a0a5b0);
     font-size: 11px;
     line-height: 1.6;
@@ -1618,7 +1618,7 @@
 }
 
 .admin-submission-actions a {
-    color: #91a9d0;
+    color: var(--gvdL-sage);
     font-size: 10px;
     font-weight: 800;
     text-decoration: none;
@@ -1709,9 +1709,9 @@
 }
 
 .admin-player-role.admin {
-    border-color: rgba(100, 125, 165, 0.25);
-    background: rgba(100, 125, 165, 0.12);
-    color: #91a9d0;
+    border-color: rgba(139, 187, 146, 0.25);
+    background: rgba(139, 187, 146, 0.12);
+    color: var(--gvdL-sage);
 }
 
 .admin-player-role.owner {
@@ -1736,7 +1736,7 @@
 .page-account input:focus-visible,
 .page-account textarea:focus-visible,
 .page-account label:focus-visible {
-    outline: 2px solid #91a9d0;
+    outline: 2px solid var(--gvdL-sage);
     outline-offset: 3px;
 }
 
@@ -2132,7 +2132,7 @@
     max-height: none;
     margin: auto;
     padding: 28px;
-    border: 1px solid rgba(145, 169, 208, 0.2);
+    border: 1px solid rgba(139, 187, 146, 0.2);
     border-radius: 14px;
     background: var(--background-secondary, #17191f);
     box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
@@ -2199,8 +2199,8 @@
 
 .admin-level-editor-form input:focus,
 .admin-level-editor-form select:focus {
-    border-color: #91a9d0;
-    background: rgba(100, 125, 165, 0.08);
+    border-color: var(--gvdL-sage);
+    background: rgba(139, 187, 146, 0.08);
 }
 
 .admin-level-editor-section {
@@ -2247,7 +2247,7 @@
     width: 16px;
     height: 16px;
     flex: 0 0 auto;
-    accent-color: #91a9d0;
+    accent-color: var(--gvdL-sage);
 }
 
 .admin-level-list-row > .account-hint {
@@ -2618,8 +2618,8 @@
 }
 
 .submission-filters button.active {
-    border-color: rgba(100, 125, 165, 0.5);
-    background: rgba(100, 125, 165, 0.2);
+    border-color: rgba(139, 187, 146, 0.5);
+    background: rgba(139, 187, 146, 0.2);
     color: var(--text-primary, #fff);
 }
 

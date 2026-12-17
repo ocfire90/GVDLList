@@ -213,6 +213,12 @@
     --gvdL-feedback-padding-x: 12px;
     --gvdL-feedback-font-size: var(--gvdL-font-size-sm);
 
+
+    /* Shared empty and loading state typography */
+    --gvdL-empty-title-size: 14px;
+    --gvdL-empty-body-size: 12px;
+    --gvdL-loading-size: 12px;
+
     /* Application geometry */
     --gvdL-rail: 244px;
 }

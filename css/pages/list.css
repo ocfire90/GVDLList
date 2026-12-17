@@ -102,13 +102,13 @@
 }
 
 .page-list .level-rating-pill.difficulty {
-    border-color: rgba(96, 165, 250, 0.45);
-    background: rgba(96, 165, 250, 0.1);
+    border-color: var(--gvdL-info);
+    background: var(--gvdL-info-surface);
 }
 
 .page-list .level-rating-pill.enjoyment {
-    border-color: rgba(52, 211, 153, 0.4);
-    background: rgba(52, 211, 153, 0.1);
+    border-color: var(--gvdL-success);
+    background: var(--gvdL-success-surface);
 }
 
 .page-list .level-container .level .video {
@@ -212,46 +212,46 @@
 /* Completion: Green */
 
 .page-list .level-container .level .records .completion {
-    border-left-color: #16a34a;
-    background: rgba(22, 163, 74, 0.12);
+    border-left-color: var(--gvdL-emerald);
+    background: var(--gvdL-success-surface);
 }
 
 .page-list .level-container .level .records .completion .record-info > strong {
-    color: #16a34a !important;
+    color: var(--gvdL-emerald) !important;
 }
 
 /* Progress: Gray */
 
 .page-list .level-container .level .records .progress {
-    border-left-color: #9ca3af;
-    background: rgba(156, 163, 175, 0.12);
+    border-left-color: var(--gvdL-text-subtle);
+    background: var(--gvdL-info-surface);
 }
 
 .page-list .level-container .level .records .progress .record-info > strong {
-    color: #9ca3af !important;
+    color: var(--gvdL-text-subtle) !important;
 }
 
 /* Verifier: Light blue (reserved for future use) */
 
 .page-list .level-container .level .records .verifier {
-    border-left-color: #7dd3fc;
-    background: rgba(125, 211, 252, 0.12);
+    border-left-color: var(--gvdL-info);
+    background: var(--gvdL-info-surface);
 }
 
 .page-list .level-container .level .records .verifier .record-info > strong,
 .page-list .level-container .level .records .verifier .record-info > span {
-    color: #7dd3fc;
+    color: var(--gvdL-info);
 }
 
 /* First Victor: Yellow */
 
 .page-list .level-container .level .records .first-victor {
-    border-left-color: #e5b341;
-    background: rgba(229, 179, 65, 0.12);
+    border-left-color: var(--gvdL-warning);
+    background: var(--gvdL-warning-surface);
 }
 
 .page-list .level-container .level .records .first-victor .record-info > strong {
-    color: #e5b341 !important;
+    color: var(--gvdL-warning) !important;
 }
 
 /* Achievement labels */
@@ -268,13 +268,13 @@
 }
 
 .verifier-label {
-    color: #b9f6ca;
-    background: #176b36;
+    color: var(--gvdL-success-text);
+    background: var(--gvdL-success-strong);
 }
 
 .first-victor-label {
-    color: #ffe5a0;
-    background: #765414;
+    color: var(--gvdL-warning-text);
+    background: var(--gvdL-warning-strong);
 }
 
 /* Meta section */
@@ -384,20 +384,20 @@
     height: 0.7rem;
     margin-top: 0.25rem;
     border-radius: 50%;
-    background: #9ca3af;
+    background: var(--gvdL-text-subtle);
 }
 
 .page-list .placement-history-marker.up,
 .page-list .placement-history-marker.added {
-    background: #16a34a;
+    background: var(--gvdL-emerald);
 }
 
 .page-list .placement-history-marker.down {
-    background: #e5b341;
+    background: var(--gvdL-warning);
 }
 
 .page-list .placement-history-marker.removed {
-    background: #ef6464;
+    background: var(--gvdL-danger);
 }
 
 .page-list .placement-history-event-content {

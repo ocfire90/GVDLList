@@ -33,3 +33,32 @@
     background: var(--gvdL-danger-surface);
     color: var(--gvdL-danger);
 }
+
+/* Empty states share a clear title and subdued supporting copy. */
+.empty-state h2,
+.home-empty-state strong {
+    color: var(--gvdL-text);
+    font-family: var(--font-family);
+    font-size: var(--gvdL-empty-title-size);
+    font-weight: var(--gvdL-weight-bold);
+    line-height: var(--gvdL-line-height-normal);
+}
+
+.empty-state p,
+.home-empty-state p {
+    color: var(--gvdL-text-muted);
+    font-family: var(--font-family);
+    font-size: var(--gvdL-empty-body-size);
+    line-height: var(--gvdL-line-height-relaxed);
+}
+
+/* Loading messages use the same muted text treatment across pages. */
+.account-loading,
+.admin-loading,
+.player-stats-loading,
+.home-loading,
+.submit-record-loading {
+    color: var(--gvdL-text-muted);
+    font-family: var(--font-family);
+    font-size: var(--gvdL-loading-size);
+}

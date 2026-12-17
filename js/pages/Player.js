@@ -1,6 +1,6 @@
 import { store, supabase } from '../main.js';
 import Spinner from '../components/Spinner.js';
-import { fetchLeaderboard, fetchPlayerAccount } from '../content.js';
+import { fetchLeaderboard, fetchPlayerAccount, fetchPlayerFollowSummary, invalidatePlayerFollowCache } from '../content.js';
 
 const COUNTRY_CODES = 'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'.split(' ');
 
@@ -128,6 +128,9 @@ export default {
                                 class="player-profile-banner-image"
                                 :src="bannerUrl"
                                 alt="Player profile banner"
+                                loading="eager"
+                                fetchpriority="high"
+                                decoding="async"
                             />
                             <div v-else class="banner-pattern"></div>
                             <span class="banner-label">GVDL PLAYER</span>
@@ -135,7 +138,7 @@ export default {
 
                         <div class="player-profile-main">
                             <div class="player-profile-avatar">
-                                <img v-if="avatarUrl" :src="avatarUrl" alt="Player avatar" />
+                                <img v-if="avatarUrl" :src="avatarUrl" alt="Player avatar" loading="eager" fetchpriority="high" decoding="async" />
                                 <span v-else>{{ username.charAt(0).toUpperCase() }}</span>
                             </div>
 
@@ -248,28 +251,13 @@ export default {
                 this.followingCount = 0;
                 return;
             }
-            const [followers, following] = await Promise.all([
-                supabase.from('player_follows').select('id', { count: 'exact', head: true }).eq('followed_player_id', identityId),
-                this.identity.account_id
-                    ? supabase.from('player_follows').select('id', { count: 'exact', head: true }).eq('follower_id', this.identity.account_id)
-                    : Promise.resolve({ count: 0, error: null }),
-            ]);
-            if (followers.error) console.error('Could not load follower count:', followers.error);
-            if (following.error) console.error('Could not load following count:', following.error);
-            this.followerCount = followers.count || 0;
-            this.followingCount = following.count || 0;
-
-            if (store.user && store.user.id !== this.identity.account_id) {
-                const { data, error } = await supabase
-                    .from('player_follows')
-                    .select('id')
-                    .eq('follower_id', store.user.id)
-                    .eq('followed_player_id', identityId)
-                    .maybeSingle();
-                if (error) console.error('Could not check follow status:', error);
-                this.isFollowing = !!data;
-            } else {
-                this.isFollowing = false;
+            try {
+                const summary = await fetchPlayerFollowSummary(identityId, this.identity.account_id, store.user?.id);
+                this.followerCount = summary.followerCount;
+                this.followingCount = summary.followingCount;
+                this.isFollowing = summary.isFollowing;
+            } catch (error) {
+                console.error('Could not load player follow details:', error);
             }
         },
 
@@ -298,6 +286,7 @@ export default {
                 // second SELECT request succeeding after the relationship is saved.
                 this.isFollowing = !wasFollowing;
                 this.followerCount = Math.max(0, this.followerCount + (wasFollowing ? -1 : 1));
+                invalidatePlayerFollowCache(identityId);
             } catch (error) {
                 console.error('Could not update follow relationship:', error);
                 const detail = error?.message || error?.details || 'Unknown database error';
@@ -464,7 +453,11 @@ export default {
             this.identity = identity;
             this.profile = profile || null;
 
-            await Promise.all([this.loadPlayerStats(this.selectedList), this.loadFollowData()]);
+            // Show the profile and records as soon as they are ready.
+            // Follow details refresh independently and do not hold the page behind loading.
+            await this.loadPlayerStats(this.selectedList);
+            this.loading = false;
+            this.loadFollowData();
         } catch (error) {
             console.error('Could not load player profile:', error);
             this.error = 'The player profile could not be loaded. Please try again.';

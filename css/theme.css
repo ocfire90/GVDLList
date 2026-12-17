@@ -1,0 +1,438 @@
+/* =========================================================
+   GVDL DESIGN SYSTEM
+   Natural competition: calm, confident, community-focused.
+   Palette: deep teal / forest / emerald / sage.
+   Manrope is the single site typeface.
+   Loaded last so these shared foundations win over legacy rules.
+   ========================================================= */
+
+
+/* Design tokens are centralized in tokens.css. */
+
+
+/* Global foundation */
+html {
+    color-scheme: dark;
+    background: var(--gvdL-page);
+    scroll-behavior: smooth;
+    scrollbar-gutter: stable;
+}
+
+body,
+body * {
+    font-family: var(--font-family);
+}
+
+body {
+    min-height: 100%;
+    background: var(--gvdL-page);
+    color: var(--gvdL-text);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+#app {
+    min-height: 100%;
+    background: var(--gvdL-page);
+}
+
+main,
+main.dark,
+main.page-account {
+    color-scheme: dark;
+    background: var(--gvdL-page);
+    color: var(--gvdL-text);
+}
+
+h1, h2, h3, h4, h5, h6 {
+    color: var(--gvdL-text);
+    text-wrap: balance;
+}
+
+p {
+    color: inherit;
+}
+
+a {
+    color: var(--gvdL-accent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    transition: color var(--gvdL-transition);
+}
+
+a:hover {
+    color: #B7D8B9;
+}
+
+::selection {
+    color: var(--gvdL-deep);
+    background: var(--gvdL-sage);
+}
+
+/* Main navigation: quiet, solid and unmistakably GVDL */
+body > header,
+body > header.dark {
+    position: relative;
+    z-index: 20;
+    min-height: 68px;
+    padding: 0 clamp(18px, 3vw, 44px);
+    gap: clamp(20px, 3vw, 42px);
+    color-scheme: dark;
+    color: var(--gvdL-text);
+    background: var(--gvdL-deep);
+    border-bottom: 1px solid var(--gvdL-border);
+    box-shadow: none;
+}
+
+header .logo {
+    gap: 10px;
+    align-items: baseline;
+}
+
+header .logo h2 {
+    color: var(--gvdL-sage);
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -1.2px;
+}
+
+header .logo p {
+    color: var(--gvdL-text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.035em;
+}
+
+header .nav {
+    gap: clamp(10px, 1.7vw, 26px);
+}
+
+.nav .nav__tab {
+    min-height: 68px;
+    padding: 0 5px;
+    border-bottom: 3px solid transparent;
+    color: var(--gvdL-text-muted);
+    transition: color var(--gvdL-transition), border-color var(--gvdL-transition);
+}
+
+.nav .nav__tab span {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.nav .nav__tab.router-link-active,
+.nav .nav__tab:hover {
+    color: var(--gvdL-text);
+    border-bottom-color: var(--gvdL-sage);
+}
+
+.nav__dropdown {
+    min-height: 40px;
+    padding: 8px 38px 8px 13px;
+    color: var(--gvdL-text);
+    background-color: var(--gvdL-surface);
+    border: 1px solid var(--gvdL-border-strong);
+    border-radius: var(--gvdL-radius-sm);
+    box-shadow: none;
+}
+
+.nav__dropdown:hover,
+.nav__dropdown:focus-visible {
+    background-color: var(--gvdL-surface-raised);
+    border-color: var(--gvdL-sage);
+    box-shadow: none;
+}
+
+.nav__dropdown option {
+    color: var(--gvdL-text);
+    background: var(--gvdL-deep);
+}
+
+.nav .nav__actions .nav__cta {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    justify-content: center;
+    margin-left: 8px;
+    padding: 0 17px;
+    color: var(--gvdL-deep);
+    background: var(--gvdL-sage);
+    border: 1px solid var(--gvdL-sage);
+    border-radius: var(--gvdL-radius-sm);
+    box-shadow: none;
+    font-size: 13px;
+    font-weight: 800;
+    transition: background-color var(--gvdL-transition), border-color var(--gvdL-transition);
+}
+
+.nav .nav__actions .nav__cta:hover {
+    color: var(--gvdL-deep);
+    background: #A5CBA9;
+    border-color: #A5CBA9;
+    transform: none;
+}
+
+/* Shared controls */
+button,
+input,
+select,
+textarea {
+    font-family: var(--font-family);
+}
+
+button,
+.btn,
+.account-submit,
+.submit-record-button {
+    border-radius: var(--gvdL-radius-sm);
+    box-shadow: none;
+    transition:
+        color var(--gvdL-transition),
+        background-color var(--gvdL-transition),
+        border-color var(--gvdL-transition),
+        transform var(--gvdL-transition);
+}
+
+.btn,
+.account-submit,
+.submit-record-button {
+    color: #FFFFFF;
+    background: var(--gvdL-emerald);
+    border: 1px solid var(--gvdL-emerald);
+    font-weight: 750;
+}
+
+.btn:not(:disabled):hover,
+.account-submit:hover:not(:disabled),
+.submit-record-button:hover:not(:disabled) {
+    color: #FFFFFF;
+    background: #36966D;
+    border-color: #55A77E;
+    box-shadow: none;
+    transform: translateY(-1px);
+}
+
+.btn:active:not(:disabled),
+.account-submit:active:not(:disabled),
+.submit-record-button:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.btn:disabled,
+.account-submit:disabled,
+.submit-record-button:disabled {
+    color: var(--gvdL-text-muted);
+    background: var(--gvdL-surface-raised);
+    border-color: var(--gvdL-border);
+    box-shadow: none;
+    opacity: 0.65;
+}
+
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+    color: var(--gvdL-text);
+    background-color: var(--gvdL-surface);
+    border: 1px solid var(--gvdL-border-strong);
+    border-radius: var(--gvdL-radius-sm);
+    box-shadow: none;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--gvdL-text-subtle);
+    opacity: 1;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--gvdL-sage);
+    outline: none;
+    box-shadow: 0 0 0 3px var(--gvdL-focus);
+}
+
+:where(button, input, textarea, select, a):focus-visible {
+    outline: 2px solid var(--gvdL-sage);
+    outline-offset: 3px;
+}
+
+/* Tabs and segmented navigation */
+.tabs {
+    gap: 4px;
+    border-bottom: 1px solid var(--gvdL-border);
+}
+
+.tabs .tab {
+    padding: 12px 16px;
+    color: var(--gvdL-text-muted);
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: var(--gvdL-radius-sm) var(--gvdL-radius-sm) 0 0;
+    font-weight: 700;
+    transition: color var(--gvdL-transition), background-color var(--gvdL-transition), border-color var(--gvdL-transition);
+}
+
+.tabs .tab:hover {
+    color: var(--gvdL-text);
+    background: var(--gvdL-surface);
+}
+
+.tabs .tab.selected {
+    color: var(--gvdL-sage);
+    background: transparent;
+    border-bottom-color: var(--gvdL-sage);
+}
+
+.account-sidebar {
+    background: #0B2B2E;
+    border-right: 1px solid var(--gvdL-border);
+}
+
+.account-content {
+    background: var(--gvdL-surface);
+}
+
+.account-navigation button {
+    color: var(--gvdL-text-muted);
+    border-radius: var(--gvdL-radius-sm);
+    transition: color var(--gvdL-transition), background-color var(--gvdL-transition);
+}
+
+.account-navigation button:hover,
+.account-navigation button.active {
+    color: var(--gvdL-text);
+    background: var(--gvdL-surface-raised);
+}
+
+.account-navigation button.active {
+    box-shadow: inset 3px 0 0 var(--gvdL-sage);
+}
+
+/* Main List: restrained row separation and clear selection */
+.page-list .list-container,
+.page-list .level-container,
+.page-list .meta-container {
+    border-color: var(--gvdL-border);
+}
+
+.page-list .list .level button {
+    color: var(--gvdL-text);
+    background: transparent;
+    border-radius: var(--gvdL-radius-sm);
+    transition: background-color var(--gvdL-transition), color var(--gvdL-transition);
+}
+
+.page-list .list .level button:hover {
+    color: var(--gvdL-text);
+    background: var(--gvdL-surface-raised);
+}
+
+.page-list .list .level.active button {
+    color: #FFFFFF;
+    background: var(--gvdL-forest);
+    box-shadow: inset 3px 0 0 var(--gvdL-sage);
+}
+
+.page-list .level-container .level .records .record {
+    border-color: var(--gvdL-border);
+    border-radius: var(--gvdL-radius-sm);
+    background: rgba(18, 84, 79, 0.2);
+}
+
+.page-list .placement-history-event:not(:last-child)::before {
+    background: var(--gvdL-border-strong);
+}
+
+.page-list .placement-history-marker.up,
+.page-list .placement-history-marker.added {
+    color: var(--gvdL-deep);
+    background: var(--gvdL-sage);
+}
+
+/* Leaderboard: make the ranking readable before making it loud */
+.page-leaderboard .board {
+    color: var(--gvdL-text);
+}
+
+.page-leaderboard .board tr {
+    border-bottom: 1px solid var(--gvdL-border);
+}
+
+.page-leaderboard .board .user button,
+.page-leaderboard .board .user .leaderboard-player-link {
+    color: var(--gvdL-text);
+    border-radius: var(--gvdL-radius-sm);
+}
+
+.page-leaderboard .board tr:hover .leaderboard-player-link,
+.page-leaderboard .board tr.active .leaderboard-player-link,
+.page-leaderboard .board .user.active .leaderboard-player-link {
+    color: var(--gvdL-sage);
+    background: var(--gvdL-surface-raised);
+}
+
+/* Status colours stay distinct from the brand palette */
+:where(.status-approved, .is-approved, .submission-approved) {
+    color: #A9D8B0;
+}
+
+:where(.status-pending, .is-pending, .submission-pending) {
+    color: #E4C78B;
+}
+
+:where(.status-rejected, .is-rejected, .submission-rejected) {
+    color: #E39A94;
+}
+
+.section-divider {
+    background: var(--gvdL-border);
+}
+
+/* No light-mode surface should reappear through OS preferences. */
+@media (prefers-color-scheme: light) {
+    :root,
+    html,
+    body {
+        color-scheme: dark;
+        background: var(--gvdL-deep);
+    }
+}
+
+/* Responsive foundation */
+@media (max-width: 760px) {
+    body > header,
+    body > header.dark {
+        gap: 8px 14px;
+        padding: 10px 14px;
+    }
+
+    body > header .nav {
+        gap: 6px 10px;
+    }
+
+    .nav .nav__tab {
+        min-height: 38px;
+        border-bottom-width: 2px;
+    }
+
+    .nav .nav__tab span {
+        font-size: 12px;
+    }
+
+    .nav .nav__actions .nav__cta {
+        min-height: 38px;
+        padding-inline: 13px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}

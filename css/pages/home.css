@@ -1,0 +1,440 @@
+/* GVDL HOME */
+main.page-home {
+    display: block;
+    height: auto;
+    min-height: 0;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    color: var(--color-on-background);
+    background:
+        radial-gradient(ellipse at 8% 0%, var(--gvdL-home-glow), transparent 42%),
+        var(--color-background);
+}
+
+.page-home .home-shell {
+    width: 100%;
+    min-height: 100%;
+    height: 100%;
+    margin: 0;
+    padding: clamp(1.25rem, 2.7vw, 2.5rem) clamp(1.25rem, 3.2vw, 3.5rem) 1.25rem;
+    display: grid;
+    grid-template-rows: minmax(230px, .9fr) minmax(0, 1.1fr);
+    gap: clamp(1.25rem, 2.2vw, 2rem);
+}
+
+/* Open, full-width introduction. This is deliberately not a card. */
+.home-intro {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    min-height: 220px;
+    padding: clamp(1.25rem, 3vw, 2.75rem) clamp(.25rem, 2vw, 1.75rem);
+    margin: 0;
+    overflow: visible;
+    color: #fff;
+    background: transparent;
+}
+
+.home-intro::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    pointer-events: none;
+    width: min(48vw, 620px);
+    height: 100%;
+    right: 0;
+    top: 0;
+    background: radial-gradient(ellipse at 70% 50%, var(--gvdL-home-glow-strong), transparent 70%);
+}
+
+.home-intro-copy { max-width: 760px; position: relative; z-index: 1; }
+.home-kicker {
+    margin: 0;
+    font-size: .68rem;
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    opacity: .72;
+}
+.home-intro h1 {
+    margin: .55rem 0 .8rem;
+    font-size: clamp(3.25rem, 7.1vw, 6rem);
+    line-height: .99;
+    font-weight: 800;
+    letter-spacing: -.065em;
+}
+.home-intro h1 span { color: var(--gvdL-sage); }
+.home-description {
+    max-width: 510px;
+    margin: 0;
+    color: rgba(255,255,255,.76);
+    font-size: .94rem;
+    line-height: 1.55;
+}
+.home-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 1.25rem; margin-top: 1.45rem; }
+.home-primary-link, .home-secondary-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    text-decoration: none;
+    font-weight: 800;
+    font-size: .78rem;
+    line-height: 1;
+}
+.home-primary-link { padding: .75rem 1rem; border-radius: 8px; background: #fff; color: var(--gvdL-deep); }
+.home-primary-link span, .home-secondary-link span { margin-left: .45rem; }
+.home-secondary-link { color: #fff; }
+.home-intro-mark {
+    width: clamp(145px, 19vw, 220px);
+    height: clamp(145px, 19vw, 220px);
+    flex: 0 0 clamp(145px, 19vw, 220px);
+    display: grid;
+    place-items: center;
+    position: relative;
+    z-index: 1;
+    margin-right: clamp(.5rem, 3vw, 3rem);
+}
+.home-mark-ring {
+    position: absolute;
+    inset: 4px;
+    border: 1px solid var(--gvdL-home-ring);
+    border-radius: 50%;
+    box-shadow: 0 0 0 18px rgba(139,187,146,.035), 0 0 0 38px rgba(139,187,146,.025);
+}
+.home-mark-core {
+    width: 55%;
+    height: 55%;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--gvdL-home-glow-strong);
+    border-radius: 50%;
+    background: rgba(18,84,79,.12);
+    font-size: clamp(1.2rem, 2vw, 1.8rem);
+    line-height: 1;
+    font-weight: 900;
+    letter-spacing: -.08em;
+}
+
+ .home-content {
+    min-height: 0;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: clamp(.85rem, 1.35vw, 1.2rem);
+}
+.home-feature-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.8rem, 1.5vw, 1.25rem); margin: 0; }
+.home-feature-card, .home-panel {
+    min-width: 0;
+    border: 1px solid rgba(128,128,128,.17);
+    border-radius: 15px;
+    background: var(--color-background);
+}
+.home-feature-card { min-height: 184px; padding: clamp(1.15rem, 2vw, 1.55rem); display: flex; flex-direction: column; }
+.home-hardest { background: linear-gradient(145deg, var(--gvdL-home-feature-primary-start), var(--gvdL-home-feature-primary-end)); color: #fff; border-color: transparent; }
+.home-best-player { background: linear-gradient(145deg, var(--gvdL-home-feature-secondary-start), var(--gvdL-home-feature-secondary-end)); color: #fff; border-color: transparent; }
+.home-card-topline, .home-feature-bottom, .home-section-heading, .home-victory-footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.home-index { font-size: .62rem; line-height: 1.2; opacity: .55; font-weight: 700; letter-spacing: .08em; }
+ .home-feature-body {
+    display: grid;
+    grid-template-rows: auto auto auto;
+    justify-items: start;
+    align-content: start;
+    gap: .12rem;
+    min-width: 0;
+    margin-top: .8rem;
+}
+.home-feature-rank { display: block; position: static; margin: 0; color: var(--gvdL-sage); font-size: .72rem; line-height: 1.25; font-weight: 900; letter-spacing: .1em; }
+.home-feature-card h2 { display: block; position: static; margin: 0; padding: 0; font-size: clamp(1.45rem, 2.5vw, 2rem); line-height: 1.16; font-weight: 800; letter-spacing: -.045em; overflow-wrap: anywhere; }
+.home-feature-meta { display: block; position: static; margin: 0 0 .7rem; color: rgba(255,255,255,.68); font-size: .78rem; line-height: 1.4; }
+.home-feature-bottom { margin-top: auto; padding-top: .7rem; border-top: 1px solid rgba(255,255,255,.16); }
+.home-feature-bottom a { color: #fff; font-size: .72rem; line-height: 1.2; font-weight: 800; text-decoration: none; }
+.home-feature-bottom a span { margin-left: .35rem; }
+.home-difficulty, .home-player-score { font-size: .7rem; line-height: 1.2; font-weight: 800; color: var(--gvdL-sage); }
+
+ .home-lower-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr); gap: clamp(.8rem, 1.5vw, 1.25rem); min-height: 0; }
+.home-panel { padding: clamp(1.15rem, 2vw, 1.55rem); }
+.home-section-heading { align-items: flex-start; margin-bottom: .9rem; }
+.home-section-heading h2 { margin: .25rem 0 0; font-size: clamp(1.15rem, 1.8vw, 1.4rem); line-height: 1.2; font-weight: 800; letter-spacing: -.04em; }
+.home-section-heading .home-kicker { color: var(--color-primary); }
+.home-section-heading > a { flex: 0 0 auto; margin-top: .35rem; color: var(--color-primary); text-decoration: none; font-size: .7rem; line-height: 1.2; font-weight: 800; }
+.home-section-heading > a span { margin-left: .25rem; }
+.home-update-list { display: flex; flex-direction: column; }
+.home-update-item { display: flex; gap: .8rem; padding: .8rem 0; border-top: 1px solid rgba(128,128,128,.15); }
+.home-update-marker { width: 8px; height: 8px; flex: 0 0 8px; margin-top: .32rem; border-radius: 50%; background: var(--gvdL-text-subtle); }
+.home-update-marker.is-added { background: var(--gvdL-emerald); }
+.home-update-marker.is-removed { background: #dc6262; }
+.home-update-marker.is-moved { background: var(--gvdL-sage); }
+.home-update-content { min-width: 0; flex: 1; }
+.home-update-title { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .25rem .7rem; }
+.home-update-title strong { font-size: .82rem; line-height: 1.3; font-weight: 800; overflow-wrap: anywhere; }
+.home-update-type { color: var(--color-primary); font-size: .64rem; line-height: 1.3; font-weight: 800; }
+.home-update-content p { margin: .12rem 0 .22rem; color: var(--color-on-background); opacity: .7; font-size: .72rem; line-height: 1.35; }
+.home-update-content time, .home-victory-footer time { color: var(--color-on-background); opacity: .52; font-size: .65rem; line-height: 1.3; }
+.home-empty-state { padding: 1rem 0 .3rem; }
+.home-empty-state strong { font-size: .84rem; line-height: 1.35; }
+.home-empty-state p { margin: .25rem 0 0; color: var(--color-on-background); opacity: .62; font-size: .75rem; line-height: 1.45; }
+.home-victory { background: linear-gradient(150deg, rgba(220,174,73,.12), rgba(220,174,73,.035)); }
+.home-trophy { width: 34px; height: 34px; flex: 0 0 34px; display: grid; place-items: center; border-radius: 50%; background: rgba(220,174,73,.18); color: #c28a24; font-size: 1.1rem; line-height: 1; }
+ .home-victory-label { display: block; margin: .9rem 0 .2rem; color: #c28a24; font-size: .64rem; line-height: 1.25; font-weight: 900; letter-spacing: .12em; }
+.home-victory h3 { display: block; margin: 0; font-size: clamp(1.4rem, 2.2vw, 1.75rem); line-height: 1.18; font-weight: 800; letter-spacing: -.045em; overflow-wrap: anywhere; }
+.home-victory-description { display: block; margin: .15rem 0 .85rem; color: var(--color-on-background); opacity: .75; font-size: .8rem; line-height: 1.4; }
+.home-victory-rank { display: flex; align-items: center; justify-content: space-between; padding: .75rem 0; border-top: 1px solid rgba(128,128,128,.2); border-bottom: 1px solid rgba(128,128,128,.2); }
+.home-victory-rank span { font-size: .62rem; line-height: 1.2; font-weight: 800; letter-spacing: .08em; opacity: .6; }
+.home-victory-rank strong { font-size: 1.45rem; line-height: 1; }
+.home-victory-footer { margin-top: .8rem; }
+.home-victory-footer a { color: var(--color-primary); font-size: .7rem; line-height: 1.2; font-weight: 800; text-decoration: none; }
+.home-victory-footer a span { margin-left: .3rem; }
+.home-muted { margin-top: .8rem; color: rgba(255,255,255,.7); font-size: .82rem; }
+.home-error { padding: .75rem 1rem; border-radius: 8px; background: rgba(220,80,80,.12); color: #c44; font-size: .82rem; }
+.home-loading { min-height: 220px; display: grid; place-items: center; }
+
+@media (min-width: 1500px) {
+    .page-home .home-shell { padding-inline: clamp(3.5rem, 5vw, 6rem); }
+    .home-intro { min-height: 260px; }
+    .home-feature-card { min-height: 205px; }
+}
+@media (max-width: 760px) {
+    .page-home .home-shell { height: auto; min-height: 100%; grid-template-rows: auto auto; }
+    .home-content { grid-template-rows: auto auto auto; }
+    .home-intro { min-height: 190px; }
+    .home-intro-mark { width: 135px; height: 135px; flex-basis: 135px; margin-right: .5rem; }
+    .home-mark-core { font-size: 1.2rem; }
+    .home-feature-grid { gap: .8rem; }
+    .home-lower-grid { grid-template-columns: 1fr; gap: .8rem; }
+}
+@media (max-width: 560px) {
+    .page-home .home-shell { height: auto; padding: 1rem; gap: .85rem; }
+    .home-intro { min-height: 0; padding: 1.3rem .25rem 1.5rem; }
+    .home-intro-mark { display: none; }
+    .home-intro h1 { font-size: clamp(2.8rem, 13vw, 4rem); }
+    .home-description { font-size: .86rem; }
+    .home-feature-grid { grid-template-columns: 1fr; }
+    .home-feature-card { min-height: 175px; }
+    .home-panel { padding: 1.1rem; }
+}
+
+/* Homepage spacing refinement: isolated content grid and explicit text flow. */
+
+
+/* Isolate homepage from typography.css's font-metric pseudo-elements.
+   Those negative-margin elements were collapsing the vertical space between text lines. */
+.page-home h1::before,
+.page-home h1::after,
+.page-home h2::before,
+.page-home h2::after,
+.page-home h3::before,
+.page-home h3::after,
+.page-home p::before,
+.page-home p::after {
+    content: none !important;
+    display: none !important;
+    margin: 0 !important;
+}
+
+.page-home .home-intro h1 {
+    display: block;
+    margin: .55rem 0 .8rem;
+    font-size: clamp(3.25rem, 7.1vw, 6rem);
+    line-height: .99;
+    font-weight: 800;
+    letter-spacing: -.065em;
+}
+
+.page-home .home-feature-rank,
+.page-home .home-feature-meta,
+.page-home .home-victory-label,
+.page-home .home-victory-description,
+.page-home .home-update-content p {
+    display: block;
+    position: static;
+    transform: none;
+}
+
+.page-home .home-feature-card h2 {
+    display: block;
+    position: static;
+    margin: 0;
+    padding: 0;
+    font-size: clamp(1.45rem, 2.5vw, 2rem);
+    line-height: 1.16;
+    font-weight: 800;
+    letter-spacing: -.045em;
+}
+
+.page-home .home-section-heading h2 {
+    display: block;
+    margin: .25rem 0 0;
+    font-size: clamp(1.15rem, 1.8vw, 1.4rem);
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: -.04em;
+}
+
+.page-home .home-victory h3 {
+    display: block;
+    margin: 0;
+    font-size: clamp(1.4rem, 2.2vw, 1.75rem);
+    line-height: 1.18;
+    font-weight: 800;
+    letter-spacing: -.045em;
+}
+
+.page-home .home-feature-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .12rem;
+    margin-top: .8rem;
+}
+
+.page-home .home-feature-card {
+    min-height: 184px;
+}
+
+.page-home .home-feature-bottom {
+    margin-top: auto;
+}
+
+.page-home .home-victory-label {
+    margin: .9rem 0 .2rem;
+    line-height: 1.25;
+}
+
+.page-home .home-victory-description {
+    margin: .15rem 0 .85rem;
+    line-height: 1.4;
+}
+
+
+/* Latest achievement: one clear event, with the level and rank as supporting details. */
+.page-home .home-victory {
+    align-self: start;
+    height: fit-content;
+    min-width: 0;
+    padding: clamp(1.1rem, 1.8vw, 1.45rem);
+    background: linear-gradient(150deg, rgba(220,174,73,.10), rgba(220,174,73,.025));
+}
+
+.page-home .home-achievement-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.page-home .home-achievement-heading h2 {
+    display: block;
+    margin: .28rem 0 0;
+    font-size: clamp(1.05rem, 1.55vw, 1.3rem);
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: -.035em;
+    text-transform: capitalize;
+}
+
+.page-home .home-achievement-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-width: 0;
+    margin: 1.25rem 0 1.1rem;
+}
+
+.page-home .home-achievement-copy { min-width: 0; }
+
+.page-home .home-achievement-copy h3 {
+    display: block;
+    margin: 0;
+    font-size: clamp(1.35rem, 2vw, 1.75rem);
+    line-height: 1.14;
+    font-weight: 800;
+    letter-spacing: -.045em;
+    overflow-wrap: anywhere;
+}
+
+.page-home .home-achievement-copy p {
+    margin: .3rem 0 0;
+    color: var(--color-on-background);
+    opacity: .72;
+    font-size: .78rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.page-home .home-achievement-rank {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: .2rem;
+    padding-left: .75rem;
+    border-left: 1px solid rgba(128,128,128,.2);
+}
+
+.page-home .home-achievement-rank strong {
+    color: #8bbb92;
+    font-size: clamp(1.65rem, 2.5vw, 2.1rem);
+    line-height: 1;
+    font-weight: 900;
+    letter-spacing: -.05em;
+}
+
+.page-home .home-achievement-rank span {
+    color: var(--color-on-background);
+    opacity: .58;
+    font-size: .57rem;
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: .08em;
+}
+
+.page-home .home-achievement-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .8rem;
+    padding-top: .75rem;
+    border-top: 1px solid rgba(128,128,128,.17);
+}
+
+.page-home .home-achievement-footer time {
+    color: var(--color-on-background);
+    opacity: .52;
+    font-size: .65rem;
+    line-height: 1.3;
+}
+
+.page-home .home-achievement-footer a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    min-height: 34px;
+    padding: 0 .8rem;
+    border: 1px solid rgba(139, 187, 146, .28);
+    border-radius: 6px;
+    color: #B7D8B9;
+    background: rgba(18, 84, 79, .42);
+    font-size: .7rem;
+    line-height: 1.2;
+    font-weight: 800;
+    text-decoration: none;
+    transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+
+.page-home .home-achievement-footer a:hover {
+    color: #092328;
+    background: #8BBB92;
+    border-color: #8BBB92;
+}
+
+.page-home .home-achievement-footer a span { margin-left: .3rem; }
+
+@media (max-width: 560px) {
+    .page-home .home-achievement-main { margin: 1rem 0; }
+}

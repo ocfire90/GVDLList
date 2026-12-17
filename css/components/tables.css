@@ -1,0 +1,121 @@
+/* GVDL shared ranking table foundations. Page layouts remain page-owned. */
+
+.page-list .list { width: 100%; border-collapse: collapse; }
+.page-list .list tr { border-bottom: 1px solid var(--gvdL-table-separator); }
+.page-list .list .rank { width: var(--gvdL-table-rank-width); padding: 0 8px 0 0; color: #77978A; font-variant-numeric: tabular-nums; }
+.page-list .list .rank p { font-size: 10px; font-weight: 800; }
+.page-list .list .level button {
+    display: flex; align-items: center; width: 100%; min-height: var(--gvdL-table-row-min-height); padding: 8px 10px;
+    color: #DDE9DF; background: transparent; border: 0; border-radius: 0; text-align: left;
+    font-size: 11px; font-weight: 750;
+}
+.page-list .list .level button:hover { color: var(--gvdL-sage); background: rgba(139,187,146,.055); }
+.page-list .list .level.active button { color: var(--gvdL-sage); background: rgba(139,187,146,.1); box-shadow: inset 2px 0 var(--gvdL-sage); }
+
+/* Leaderboard rows follow the Main List's simple, full-width row treatment. */
+.page-leaderboard .board {
+    display: table;
+    width: 100%;
+    max-width: 100%;
+    border-collapse: collapse;
+    border-spacing: 0;
+    table-layout: auto;
+}
+
+.page-leaderboard .board tbody {
+    width: 100%;
+}
+
+.page-leaderboard .board tr {
+    border-bottom: 1px solid var(--gvdL-table-separator);
+    background: transparent;
+}
+
+.page-leaderboard .board tr:first-child {
+    border-top: 1px solid var(--gvdL-table-separator);
+}
+
+.page-leaderboard .board .rank {
+    width: 1%;
+    padding: 10px 14px 10px 4px;
+    color: #7FA091;
+    text-align: right;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.page-leaderboard .board .rank p {
+    margin: 0;
+    font-family: "Manrope", sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.page-leaderboard .board .user {
+    width: 99%;
+    min-width: 0;
+    padding: 0;
+    vertical-align: middle;
+}
+
+.page-leaderboard .board .user .leaderboard-player-link {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2px;
+    width: 100%;
+    min-width: 0;
+    min-height: var(--gvdL-table-row-min-height);
+    margin: 0;
+    padding: 7px var(--gvdL-table-cell-x);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #DDE9DF;
+    text-align: left;
+    text-decoration: none;
+    box-sizing: border-box;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.page-leaderboard .board .user .leaderboard-player-link:hover,
+.page-leaderboard .board tr:hover .leaderboard-player-link {
+    background: var(--gvdL-table-row-hover);
+    color: var(--gvdL-sage);
+}
+
+.page-leaderboard .board tr.active .leaderboard-player-link,
+.page-leaderboard .board .user.active .leaderboard-player-link {
+    background: var(--gvdL-table-row-active);
+    color: var(--gvdL-sage);
+}
+
+.page-leaderboard .board .leaderboard-player-points {
+    display: block;
+    max-width: 100%;
+    color: #8BBB92;
+    font-family: "Manrope", sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.025em;
+    font-variant-numeric: tabular-nums;
+}
+
+.page-leaderboard .board .leaderboard-player-name {
+    display: block;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    color: inherit;
+    font-family: "Manrope", sans-serif;
+    font-size: 13px;
+    font-weight: 750;
+    line-height: 1.3;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+}

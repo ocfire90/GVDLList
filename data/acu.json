@@ -1,0 +1,26 @@
+{
+    "id": 61079355,
+    "name": "Acu",
+    "author": "neigefeu",
+    "creators": [],
+    "verifier": "XenolithGRAB",
+    "verification": "https://www.youtube.com/watch?v=1eqR7IQ_rR4",
+    "percentToQualify": "100",
+    "password": "Unknown",
+    "records": [
+        "TrivxVR",
+        "Kleptominer",
+        "foxo8"
+    ],
+    "firstVictor": "Duskt1lldawn",
+    "spreadsheetRank": 7,
+    "difficulty": "Extreme -",
+    "enjoyment": "A+",
+    "pointsReward": "276.5",
+    "_needsCompletion": [
+        "id",
+        "verification",
+        "password",
+        "records"
+    ]
+}

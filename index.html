@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>GVDL - GRAB VR Demon List</title>
+        <style>[v-cloak] { display: none !important; }</style>
+
+        <link rel="icon" href="./list_icon.png" />
+
+        <link rel="preconnect" href="https://unpkg.com" crossorigin />
+        <link rel="preconnect" href="https://esm.sh" crossorigin />
+        <link rel="preconnect" href="https://ggmbzscnyypytjpdjidh.supabase.co" crossorigin />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
+            rel="stylesheet"
+        />
+
+        <link rel="stylesheet" type="text/css" href="./css/reset.css" />
+        <link rel="stylesheet" type="text/css" href="./css/tokens.css" />
+        <link rel="stylesheet" type="text/css" href="./css/typography.css" />
+        <link rel="stylesheet" type="text/css" href="./css/main.css" />
+        <link rel="stylesheet" type="text/css" href="./css/pages/list.css" />
+        <link rel="stylesheet" type="text/css" href="./css/pages/home.css" />
+        <link
+            rel="stylesheet"
+            type="text/css"
+            href="./css/pages/leaderboard.css"
+        />
+        <link rel="stylesheet" type="text/css" href="./css/pages/roulette.css" />
+        <link rel="stylesheet" type="text/css" href="./css/pages/account.css" />
+        <link rel="stylesheet" type="text/css" href="./css/pages/notifications.css" />
+        <link rel="stylesheet" type="text/css" href="./css/pages/player.css" />
+        <link rel="stylesheet" type="text/css" href="./css/pages/submit-record.css" />
+        <link rel="stylesheet" type="text/css" href="./css/pages/submit-level.css" />
+        <link rel="stylesheet" type="text/css" href="./css/components/nav.css" />
+        <link rel="stylesheet" type="text/css" href="./css/components/btn.css" />
+        <link
+            rel="stylesheet"
+            type="text/css"
+            href="./css/components/tabs.css"
+        />
+        <link rel="stylesheet" type="text/css" href="./css/mobile.css" />
+        <link rel="stylesheet" type="text/css" href="./css/theme.css" />
+        <link rel="stylesheet" type="text/css" href="./css/components/surfaces.css" />
+        <link rel="stylesheet" type="text/css" href="./css/layout.css" />
+        <link rel="stylesheet" type="text/css" href="./css/redesign.css" />
+        <link rel="stylesheet" type="text/css" href="./css/components/system.css" />
+        <link rel="stylesheet" type="text/css" href="./css/components/forms.css" />
+        <link rel="stylesheet" type="text/css" href="./css/components/buttons.css" />
+        <link rel="stylesheet" type="text/css" href="./css/components/tables.css" />
+        <link rel="stylesheet" type="text/css" href="./css/components/cards.css" />
+        <link rel="stylesheet" type="text/css" href="./css/components/badges.css" />
+        <link rel="stylesheet" type="text/css" href="./css/components/modals.css" />
+        <link rel="stylesheet" type="text/css" href="./css/components/feedback.css" />
+
+        <script src="https://unpkg.com/vue@3.2.31/dist/vue.global.js"></script>
+        <script src="https://unpkg.com/vue-router@4.0.14/dist/vue-router.global.prod.js"></script>
+        <script type="module" src="./js/main.js"></script>
+    </head>
+
+    <body id="app" v-cloak>
+        <header class="app-rail" :class="{ dark: store.dark }">
+            <router-link class="logo rail-brand" to="/" aria-label="GVDL home">
+                <span class="brand-symbol">G</span>
+                <span class="brand-wordmark">
+                    <strong>GVDL</strong>
+                    <small>GRAB VR DEMON LIST</small>
+                </span>
+            </router-link>
+
+            <div class="mobile-header-actions" aria-label="Quick actions">
+                <router-link class="mobile-header-action" to="/notifications" aria-label="Notifications" title="Notifications" v-if="store.user">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg>
+                    <span v-if="store.notificationCountReady && Number(store.unreadNotificationCount) > 0" class="mobile-action-count">{{ store.unreadNotificationCount > 99 ? '99+' : store.unreadNotificationCount }}</span>
+                </router-link>
+                <router-link class="mobile-header-action" to="/account" aria-label="My Account" title="My Account">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.5 20c.8-3.5 3.3-5.3 7.5-5.3s6.7 1.8 7.5 5.3"></path></svg>
+                </router-link>
+                <router-link class="mobile-header-action mobile-submit-action" to="/submit-record" aria-label="Submit Record" title="Submit Record">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                </router-link>
+            </div>
+
+            <div class="rail-section">
+                <span class="rail-label">DISCOVER</span>
+                <nav class="nav">
+                    <router-link class="nav__tab rail-link" to="/">
+                        <span class="rail-icon">⌂</span>
+                        <span class="type-label-lg">Overview</span>
+                    </router-link>
+                    <router-link class="nav__tab rail-link" to="/list">
+                        <span class="rail-icon">≡</span>
+                        <span class="type-label-lg">Main List</span>
+                    </router-link>
+
+                    <router-link class="nav__tab rail-link" to="/leaderboard">
+                        <span class="rail-icon">↗</span>
+                        <span class="type-label-lg">Leaderboard</span>
+                    </router-link>
+                    <router-link class="nav__tab rail-link" to="/roulette">
+                        <span class="rail-icon">⟳</span>
+                        <span class="type-label-lg">Roulette</span>
+                    </router-link>
+                </nav>
+            </div>
+
+            <div class="rail-bottom">
+                <span class="rail-label">YOUR SPACE</span>
+                <router-link class="nav__tab rail-link" to="/account">
+                    <span class="rail-icon">◎</span>
+                    <span class="type-label-lg">{{ store.user ? 'My Account' : 'Account / Login' }}</span>
+                </router-link>
+                <router-link v-if="store.user" class="nav__tab rail-link rail-notifications-link" to="/notifications">
+                    <span class="rail-icon">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg>
+                    </span>
+                    <span class="type-label-lg">Notifications</span>
+                    <span v-if="store.notificationCountReady && Number(store.unreadNotificationCount) > 0" class="rail-notification-count">{{ store.unreadNotificationCount > 99 ? '99+' : store.unreadNotificationCount }}</span>
+                </router-link>
+                <router-link class="nav__tab rail-link rail-submit-record-link" to="/submit-record">
+                    <span class="rail-icon">＋</span>
+                    <span class="type-label-lg">Submit Record</span>
+                </router-link>
+                <a class="rail-discord" href="https://discord.gg/PzxyPEEQWh" target="_blank" rel="noopener noreferrer" aria-label="Discord">
+                    <img src="./assets/discord.svg" alt="" />
+                    <span>Community Discord</span>
+                    <span class="rail-external">↗</span>
+                </a>
+                <div class="rail-edition">
+                    <span class="rail-edition-dot"></span>
+                    <span>COMMUNITY-RUN RANKINGS</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="app-main">
+            <router-view v-slot="{ Component }">
+                <keep-alive>
+                    <component
+                        :is="Component"
+                        :key="$route.path"
+                        :class="{ dark: store.dark }"
+                    ></component>
+                </keep-alive>
+            </router-view>
+        </div>
+    </body>
+</html>

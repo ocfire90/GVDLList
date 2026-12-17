@@ -1,0 +1,34 @@
+/* Legacy .btn entry point, kept for components using this stylesheet. */
+.btn {
+    box-sizing: border-box;
+    min-height: var(--gvdL-control-height);
+    padding: 0 var(--gvdL-space-4);
+    border: 1px solid var(--gvdL-button-primary);
+    border-radius: var(--gvdL-control-radius);
+    background: var(--gvdL-button-primary);
+    color: var(--gvdL-button-primary-text);
+    font-family: var(--font-family);
+    font-size: var(--gvdL-font-size-sm);
+    font-weight: var(--gvdL-weight-bold);
+    cursor: pointer;
+    box-shadow: none;
+    transition:
+        color var(--gvdL-transition),
+        background-color var(--gvdL-transition),
+        border-color var(--gvdL-transition),
+        transform var(--gvdL-transition);
+}
+
+.btn:disabled {
+    border-color: var(--gvdL-border);
+    background: var(--gvdL-button-secondary);
+    color: var(--gvdL-text-muted);
+    opacity: .58;
+    cursor: not-allowed;
+}
+
+.btn:not(:disabled):hover:not(:active) {
+    border-color: var(--gvdL-button-primary-hover);
+    background: var(--gvdL-button-primary-hover);
+    transform: translateY(-1px);
+}

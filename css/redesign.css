@@ -1,0 +1,2112 @@
+/* GVDL / EDITORIAL COMPETITION SYSTEM
+   A complete visual direction: editorial, structured, human.
+   The existing Vue templates and behaviours remain intact. */
+
+
+/* Design tokens are centralized in tokens.css. */
+
+
+html, body, #app { width: 100%; min-width: 0; min-height: 100%; }
+body {
+    display: grid !important;
+    grid-template-columns: var(--gvdL-rail) minmax(0, 1fr);
+    grid-template-rows: minmax(100vh, 1fr);
+    overflow: hidden;
+    background: var(--gvdL-page) !important;
+    color: var(--gvdL-white);
+}
+#app { display: grid; grid-template-columns: var(--gvdL-rail) minmax(0, 1fr); grid-template-rows: minmax(100vh, 1fr); overflow: hidden; }
+
+/* The navigation is now a proper identity rail, not a top menu. */
+body > header.app-rail {
+    grid-column: 1;
+    grid-row: 1;
+    position: relative;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0;
+    width: var(--gvdL-rail);
+    min-width: 0;
+    min-height: 100vh;
+    padding: 30px 20px 22px;
+    color: var(--gvdL-white);
+    background: #071D21;
+    border: 0;
+    border-right: 1px solid var(--gvdL-line);
+    box-shadow: none;
+}
+.app-rail .rail-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 4px 30px;
+    border-bottom: 1px solid var(--gvdL-line);
+    color: var(--gvdL-white);
+    text-decoration: none;
+}
+.rail-brand .brand-symbol {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    color: #092328;
+    background: var(--gvdL-sage);
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: -.09em;
+}
+.rail-brand .brand-wordmark {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.rail-brand .brand-wordmark strong {
+    color: var(--gvdL-white);
+    font-size: 20px;
+    line-height: 1;
+    font-weight: 900;
+    letter-spacing: -.07em;
+}
+.rail-brand .brand-wordmark small {
+    color: var(--gvdL-muted);
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: .12em;
+}
+.rail-section { padding-top: 30px; }
+.rail-label,
+.rail-list-label {
+    display: block;
+    margin: 0 0 13px 8px;
+    color: #719487;
+    font-size: 9px;
+    line-height: 1.2;
+    font-weight: 900;
+    letter-spacing: .16em;
+}
+.app-rail .nav {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+    width: 100%;
+}
+.app-rail .nav__tab.rail-link {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    width: 100%;
+    min-height: 46px;
+    padding: 0 11px;
+    color: #A7BEB2;
+    background: transparent;
+    border: 0;
+    border-radius: 3px;
+    text-decoration: none;
+    transition: background .16s ease, color .16s ease;
+}
+.app-rail .nav__tab.rail-link .rail-icon {
+    display: grid;
+    place-items: center;
+    width: 23px;
+    flex: 0 0 23px;
+    color: #73988A;
+    font-size: 19px;
+    line-height: 1;
+}
+.app-rail .nav__tab.rail-link span:last-child {
+    font-size: 12px;
+    font-weight: 750;
+}
+.app-rail .nav__tab.rail-link:hover {
+    color: var(--gvdL-white);
+    background: rgba(139,187,146,.08);
+}
+.app-rail .nav__tab.rail-link.router-link-active {
+    color: var(--gvdL-white);
+    background: #103B38;
+    box-shadow: inset 3px 0 0 var(--gvdL-sage);
+}
+.app-rail .nav__tab.rail-link.router-link-active .rail-icon { color: var(--gvdL-sage); }
+.rail-list-label { margin-top: 27px; margin-bottom: 9px; }
+.app-rail .nav__list-selector { width: 100%; margin-bottom: 8px; }
+.app-rail .nav__dropdown {
+    width: 100%;
+    min-height: 43px;
+    padding: 0 34px 0 12px;
+    color: var(--gvdL-white);
+    background: #0D3032;
+    border: 1px solid var(--gvdL-line-strong);
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: 750;
+}
+.app-rail .nav__dropdown:focus-visible { outline: 2px solid var(--gvdL-sage); outline-offset: 2px; }
+.rail-bottom { display: flex; flex-direction: column; gap: 10px; margin-top: auto; }
+.rail-bottom .rail-label { margin-bottom: 2px; }
+.rail-discord {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 40px;
+    padding: 0 9px;
+    color: #A7BEB2;
+    border-top: 1px solid var(--gvdL-line);
+    text-decoration: none;
+    font-size: 10px;
+    font-weight: 700;
+}
+.rail-discord img { width: 16px; height: 16px; opacity: .8; }
+.rail-discord .rail-external { margin-left: auto; color: var(--gvdL-sage); font-size: 13px; }
+.rail-edition {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 8px 0;
+    border-top: 1px solid var(--gvdL-line);
+    color: #6F9184;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: .09em;
+}
+.rail-edition-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gvdL-sage); }
+
+/* Workspace */
+.app-main {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    height: 100vh;
+    overflow: hidden;
+    background:
+        linear-gradient(90deg, rgba(139,187,146,.025) 1px, transparent 1px),
+        var(--gvdL-page);
+    background-size: 72px 100%;
+}
+.app-main > main {
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    height: 0;
+    flex: 1 1 auto;
+    color: var(--gvdL-white);
+    background: transparent !important;
+}
+.app-main main > div { min-width: 0; }
+.app-main h1, .app-main h2, .app-main h3 { color: var(--gvdL-white); }
+.app-main a { color: var(--gvdL-sage); }
+.app-main button, .app-main .btn, .app-main input, .app-main select, .app-main textarea { font-family: Manrope, sans-serif; }
+.app-main input:not([type=checkbox]):not([type=radio]),
+.app-main select, .app-main textarea {
+    color: var(--gvdL-white);
+    background: #0A292C;
+    border: 1px solid var(--gvdL-line-strong);
+    border-radius: 3px;
+}
+.app-main :where(button,a,input,select,textarea):focus-visible { outline: 2px solid var(--gvdL-sage); outline-offset: 3px; }
+
+/* Shared editorial page heading language */
+.app-main .home-kicker,
+.app-main .home-card-topline .home-kicker,
+.app-main .submit-record-eyebrow,
+.app-main .content-tag {
+    color: var(--gvdL-sage);
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: .16em;
+}
+.app-main .home-section-heading,
+.app-main .content-heading { border-bottom: 1px solid var(--gvdL-line); padding-bottom: 15px; }
+.app-main .home-section-heading h2,
+.app-main .content-heading h1 { font-weight: 850; letter-spacing: -.055em; }
+
+/* Homepage: a publication front page with a feature story and activity rail. */
+main.page-home { display: block; height: 0; min-height: 0; overflow-y: auto; }
+.page-home .home-shell {
+    display: flex;
+    flex-direction: column;
+    width: min(100%, 1540px);
+    min-height: 100%;
+    height: auto;
+    margin: 0 auto;
+    padding: clamp(30px, 4vw, 58px) var(--gvdL-gutter) 56px;
+    gap: clamp(30px, 4vw, 54px);
+}
+.page-home .home-intro {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    min-height: 265px;
+    padding: 0 0 30px;
+    border-bottom: 1px solid var(--gvdL-line-strong);
+    background: transparent;
+}
+.page-home .home-intro::before { display: none; }
+.page-home .home-intro-copy { max-width: 760px; }
+.page-home .home-intro h1 {
+    margin: 16px 0 14px;
+    font-size: clamp(48px, 6.5vw, 94px);
+    line-height: .92;
+    letter-spacing: -.085em;
+    font-weight: 850;
+}
+.page-home .home-intro h1 span { color: var(--gvdL-sage); }
+.page-home .home-description { max-width: 470px; color: #A7BEB2; font-size: 13px; line-height: 1.7; }
+.page-home .home-actions { gap: 22px; margin-top: 24px; }
+.page-home .home-primary-link {
+    min-height: 44px;
+    padding: 0 17px;
+    color: #092328;
+    background: var(--gvdL-sage);
+    border-radius: 2px;
+    font-size: 11px;
+    font-weight: 900;
+}
+.page-home .home-secondary-link { color: var(--gvdL-white); font-size: 11px; }
+.page-home .home-intro-mark {
+    width: clamp(130px, 16vw, 220px);
+    height: clamp(130px, 16vw, 220px);
+    margin: 0 3vw 4px 20px;
+}
+.page-home .home-mark-ring { inset: 0; border: 1px solid var(--gvdL-line-strong); box-shadow: 0 0 0 18px rgba(139,187,146,.035), 0 0 0 38px rgba(139,187,146,.02); }
+.page-home .home-mark-core {
+    width: 57%; height: 57%; border: 1px solid var(--gvdL-line-strong);
+    border-radius: 0; color: var(--gvdL-sage); background: #0B2C30;
+    font-size: 25px; letter-spacing: -.09em;
+}
+.page-home .home-content { display: flex; flex-direction: column; gap: 38px; }
+.page-home .home-feature-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 0; border-top: 1px solid var(--gvdL-line); border-bottom: 1px solid var(--gvdL-line); }
+.page-home .home-feature-card {
+    min-height: 225px;
+    padding: 24px 30px 23px 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+.page-home .home-feature-card + .home-feature-card { padding-left: 30px; border-left: 1px solid var(--gvdL-line); }
+.page-home .home-hardest, .page-home .home-best-player { background: transparent; }
+.page-home .home-card-topline { justify-content: flex-start; gap: 14px; }
+.page-home .home-index { color: #78988A; }
+.page-home .home-feature-body { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: end; column-gap: 22px; margin-top: 26px; }
+.page-home .home-feature-rank { grid-row: span 2; color: var(--gvdL-sage); font-size: clamp(48px, 6vw, 78px); line-height: .8; letter-spacing: -.09em; font-weight: 850; }
+.page-home .home-feature-card h2 { font-size: clamp(23px, 2.8vw, 38px); line-height: 1.05; letter-spacing: -.06em; }
+.page-home .home-feature-meta { grid-column: 2; color: #A7BEB2; font-size: 11px; }
+.page-home .home-feature-bottom { margin-top: auto; padding-top: 18px; border-top: 1px solid var(--gvdL-line); }
+.page-home .home-feature-bottom a { color: var(--gvdL-sage); font-size: 10px; }
+.page-home .home-difficulty, .page-home .home-player-score { color: #B7CFC0; font-size: 10px; }
+.page-home .home-lower-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(260px, .7fr); gap: clamp(30px, 4vw, 58px); }
+.page-home .home-panel { padding: 0; border: 0; border-radius: 0; background: transparent; }
+.page-home .home-section-heading { align-items: flex-end; margin-bottom: 8px; }
+.page-home .home-section-heading h2 { font-size: 23px; }
+.page-home .home-section-heading .home-kicker { color: var(--gvdL-sage); }
+.page-home .home-section-heading > a { color: var(--gvdL-sage); font-size: 10px; }
+.page-home .home-update-item { gap: 16px; padding: 17px 0; border-top: 1px solid var(--gvdL-line); }
+.page-home .home-update-marker { width: 5px; height: 5px; flex-basis: 5px; border-radius: 0; background: var(--gvdL-sage); }
+.page-home .home-update-marker.is-removed { background: #D18A7C; }
+.page-home .home-update-content { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 14px; }
+.page-home .home-update-title { display: contents; }
+.page-home .home-update-title strong { font-size: 12px; }
+.page-home .home-update-type { color: var(--gvdL-sage); font-size: 9px; }
+.page-home .home-update-content p { grid-column: 1; color: #B1C5B8; font-size: 10px; }
+.page-home .home-update-content time { grid-column: 2; grid-row: 2; text-align: right; font-size: 9px; }
+.page-home .home-victory { padding-left: 24px; border-left: 1px solid var(--gvdL-line); }
+.page-home .home-victory .home-section-heading { border-bottom: 1px solid var(--gvdL-line); }
+.page-home .home-trophy { color: var(--gvdL-sage); background: transparent; font-size: 22px; }
+.page-home .home-victory-label { color: var(--gvdL-sage); font-size: 9px; }
+.page-home .home-victory h3 { font-size: 26px; letter-spacing: -.06em; }
+.page-home .home-victory-description { color: #A7BEB2; font-size: 11px; }
+.page-home .home-victory-rank { border-color: var(--gvdL-line); }
+.page-home .home-victory-rank span { color: #83A495; }
+.page-home .home-victory-rank strong { color: var(--gvdL-sage); font-size: 32px; letter-spacing: -.07em; }
+.page-home .home-victory-footer { flex-wrap: wrap; }
+.page-home .home-victory-footer a { font-size: 10px; }
+
+/* Main List: a ranking table with a detail canvas and editorial metadata. */
+main.page-list {
+    display: grid;
+    grid-template-columns: minmax(245px, .78fr) minmax(0, 1.65fr) minmax(190px, .62fr);
+    gap: 0;
+    padding: 0 var(--gvdL-gutter);
+    overflow: hidden;
+}
+.page-list > .list-container, .page-list > .level-container, .page-list > .meta-container {
+    min-width: 0; min-height: 0; padding: var(--gvdL-panel-padding-y) var(--gvdL-panel-padding-x); background: transparent; border: 0;
+}
+.page-list > .list-container { padding-left: 0; padding-right: 18px; border-right: 1px solid var(--gvdL-line); }
+.page-list > .level-container { padding-inline: clamp(22px, 3vw, 46px); }
+.page-list > .meta-container { padding-right: 0; padding-left: 20px; border-left: 1px solid var(--gvdL-line); }
+.page-list .level-container .level { max-width: none; padding: 0; gap: var(--gvdL-content-gap); }
+.page-list .level-container .level > h1 { font-size: clamp(30px, 4vw, 52px); line-height: 1; letter-spacing: -.075em; }
+.page-list .level-container .level .video { width: 100%; overflow: hidden; border: 1px solid var(--gvdL-line); }
+.page-list .level-container .level .stats { justify-content: space-between; gap: 12px; padding: 18px 0; border-top: 1px solid var(--gvdL-line); border-bottom: 1px solid var(--gvdL-line); }
+.page-list .level-container .level .stats li { align-items: flex-start; gap: 5px; }
+.page-list .level-container .level .stats li strong { color: var(--gvdL-sage); font-size: 20px; }
+.page-list .level-container .level .stats li span { color: #93B1A1; font-size: 9px; }
+.page-list .level-rating-pill { border-radius: 2px; background: #103B38; border-color: var(--gvdL-line); font-size: 10px; }
+.page-list .level-rating-pill.difficulty, .page-list .level-rating-pill.enjoyment { background: #103B38; border-color: var(--gvdL-line); }
+.page-list .level-container .level .records { gap: 0; margin: 0; border-top: 1px solid var(--gvdL-line); }
+.page-list .level-container .level .records .record {
+    padding: var(--gvdL-record-row-padding-y) var(--gvdL-record-row-padding-x); border: 0; border-bottom: 1px solid var(--gvdL-line); border-radius: 0; background: transparent;
+}
+.page-list .level-container .level .records .record .record-percent { color: var(--gvdL-sage) !important; font-size: 22px !important; }
+.page-list .placement-history { border-color: var(--gvdL-line); }
+.page-list .meta { gap: 30px; }
+.page-list .meta h2 { font-size: 12px; letter-spacing: -.02em; }
+.page-list .meta .editors li { padding: 7px 0; border-bottom: 1px solid var(--gvdL-line); font-size: 10px; }
+
+/* Leaderboard: standings at left, selected competitor at right. */
+main.page-leaderboard-container { padding: 0 var(--gvdL-gutter); overflow: hidden; }
+.page-leaderboard-container > .page-leaderboard {
+    width: 100%; max-width: 1540px; height: 100%; min-height: 0; margin: 0 auto;
+    grid-template-columns: minmax(290px, .72fr) minmax(0, 1.5fr); grid-template-rows: auto minmax(0,1fr);
+    column-gap: clamp(24px, 3vw, 48px); overflow: hidden;
+}
+.page-leaderboard .error-container { grid-column: 1 / -1; }
+.page-leaderboard .board-container, .page-leaderboard .player-container { padding: 25px 0; background: transparent; border: 0; }
+.page-leaderboard .board-container { border-right: 1px solid var(--gvdL-line); padding-right: 20px; }
+.page-leaderboard .player-container { padding-left: 5px; }
+.page-leaderboard .leaderboard-search { padding: 0 0 18px; border-bottom: 1px solid var(--gvdL-line); }
+.page-leaderboard .board tr { border-bottom: 1px solid var(--gvdL-line); }
+.page-leaderboard .board .rank { color: #7FA091; font-size: 10px; }
+.page-leaderboard .board .user .leaderboard-player-link { padding: 12px 10px; border-radius: 0; background: transparent; color: #DDE9DF; font-size: 11px; font-weight: 750; }
+.page-leaderboard .board tr:hover .leaderboard-player-link,
+.page-leaderboard .board tr.active .leaderboard-player-link { background: rgba(139,187,146,.09); color: var(--gvdL-sage); }
+.page-leaderboard .board .total { color: var(--gvdL-sage); font-size: 11px; font-weight: 850; }
+.page-leaderboard .player { padding: 0; gap: 22px; }
+.page-leaderboard .player-profile-card { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.page-leaderboard .player-profile-banner { height: 130px; border: 1px solid var(--gvdL-line); }
+.page-leaderboard .player-profile-main { padding: 0 0 20px; }
+.page-leaderboard .player-stats-grid { gap: 0; border-block: 1px solid var(--gvdL-line); }
+.page-leaderboard .player-stat { padding: 16px 12px; border-right: 1px solid var(--gvdL-line); background: transparent; }
+.page-leaderboard .player-stat strong { color: var(--gvdL-sage); font-size: 23px; }
+.page-leaderboard .player .records-table { border-spacing: 0; }
+.page-leaderboard .player .records-table .record-row td { padding: 12px 10px; border-bottom: 1px solid var(--gvdL-line); border-radius: 0; background: transparent !important; }
+.page-leaderboard .player .records-table .rank p { border-radius: 0; background: #174A43; color: var(--gvdL-sage); }
+.page-leaderboard .player .records-table .score p { color: var(--gvdL-sage); font-weight: 800; }
+
+/* Roulette: a control desk and a clear progression track. */
+main.page-roulette {
+    display: grid; grid-template-columns: minmax(220px, .62fr) minmax(0, 1.65fr) minmax(180px, .58fr);
+    gap: 0; padding: 28px var(--gvdL-gutter); overflow: auto;
+}
+.page-roulette > .sidebar { padding: 20px 20px 20px 0; border: 0; border-right: 1px solid var(--gvdL-line); border-radius: 0; background: transparent; }
+.page-roulette > .levels-container { padding: 0 clamp(20px, 3vw, 44px); overflow-y: auto; }
+.page-roulette .levels { gap: 0; }
+.page-roulette .levels .level { grid-template-columns: minmax(0, 1fr); border: 0; border-bottom: 1px solid var(--gvdL-line); border-radius: 0; background: transparent; }
+.page-roulette .levels .level .meta { padding: 13px 0; }
+.page-roulette .levels .level .actions { background: transparent; border-top: 1px solid var(--gvdL-line); }
+/* Keep roulette level cards independent of the level-name length. */
+.page-roulette .levels,
+.page-roulette .levels .level {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+}
+.page-roulette .levels .level {
+    grid-template-columns: 260px minmax(0, 1fr);
+    column-gap: 20px;
+    overflow: hidden;
+}
+.page-roulette .levels .level .video,
+.page-roulette .levels .level .meta,
+.page-roulette .levels .level .actions {
+    min-width: 0;
+    max-width: 100%;
+}
+.page-roulette .levels .level .video {
+    display: block;
+    width: 260px;
+    min-width: 0;
+    max-width: 100%;
+    justify-self: start;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+}
+@media (max-width: 900px) {
+    .page-roulette .levels .level {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 12px;
+    }
+
+    .page-roulette .levels .level .video {
+        width: 100%;
+        max-width: 260px;
+    }
+
+    .page-roulette .levels .level .actions {
+        grid-column: 1;
+    }
+}
+.page-roulette .levels .level .video img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.page-roulette .levels .level .meta h2 {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+.page-roulette > .toasts-container { padding-left: 18px; border-left: 1px solid var(--gvdL-line); }
+
+/* Account: a compact section index and an open workspace. */
+main.page-account { padding: 30px var(--gvdL-gutter); overflow-y: auto; }
+.page-account > .account-dashboard { grid-template-columns: 220px minmax(0,1fr); gap: 36px; width: min(100%, 1450px); }
+.page-account .account-sidebar { padding: 18px 0; border: 0; border-right: 1px solid var(--gvdL-line); border-radius: 0; background: transparent; }
+.page-account .account-sidebar-heading { padding: 0 14px 18px; border-bottom: 1px solid var(--gvdL-line); }
+.page-account .account-navigation { gap: 4px; padding: 16px 10px; }
+.page-account .account-navigation button { border-radius: 2px; text-align: left; }
+.page-account .account-navigation button.active { background: #103B38; box-shadow: inset 3px 0 var(--gvdL-sage); }
+.page-account .account-content { padding: 0 0 40px; border: 0; border-radius: 0; background: transparent; }
+.page-account .content-heading { margin-bottom: 24px; }
+.page-account .player-profile-card { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.page-account .player-stats-grid { gap: 0; border-top: 1px solid var(--gvdL-line); }
+.page-account .player-stat { border-right: 1px solid var(--gvdL-line); background: transparent; }
+.page-account .account-content-section { padding: 22px 0; border-bottom: 1px solid var(--gvdL-line); }
+
+/* Submissions: form as a working document, not two nested cards. */
+main.page-submit-record, main.page-submit-level { padding: 0 var(--gvdL-gutter); }
+.page-submit-record .submit-record-container, .page-submit-level .submit-record-container { width: min(100%, 1250px); padding: 42px 0 60px; }
+.page-submit-record .submit-record-heading { padding-bottom: 22px; border-bottom: 1px solid var(--gvdL-line); }
+.page-submit-record .submit-record-layout { gap: 36px; }
+.page-submit-record .submit-record-card, .page-submit-record .submit-record-guidelines {
+    padding: 22px 0; border: 0; border-radius: 0; background: transparent;
+}
+.page-submit-record .submit-record-guidelines { padding-left: 24px; border-left: 1px solid var(--gvdL-line); }
+.page-submit-record .submit-record-card-heading { border-color: var(--gvdL-line); }
+.page-submit-record .submit-record-field { color: #B5C9BD; }
+.page-submit-record .submit-record-button { border-radius: 2px; background: var(--gvdL-sage); color: #092328; font-weight: 900; }
+
+/* Public profiles and all page headings share the same open canvas. */
+main.page-public-player { padding: 34px var(--gvdL-gutter); }
+.page-public-player .public-player-content { max-width: 1100px; }
+.page-public-player .player-profile-card { border: 1px solid var(--gvdL-line); border-radius: 0; background: #0D3032; }
+.page-public-player .player-stats-grid { gap: 0; border-top: 1px solid var(--gvdL-line); }
+.page-public-player .player-stat { border-right: 1px solid var(--gvdL-line); background: transparent; }
+
+/* Responsive: rail becomes a compact top navigation on smaller screens. */
+@media (max-width: 900px) {
+    
+/* Design tokens are centralized in tokens.css. */
+
+    body { display: flex !important; flex-direction: column; overflow: auto; }
+    #app { display: flex; flex-direction: column; grid-template-columns: none; grid-template-rows: none; overflow: visible; }
+    body > header.app-rail {
+        position: relative; width: 100%; min-height: 0; padding: 12px 16px;
+        border-right: 0; border-bottom: 1px solid var(--gvdL-line);
+    }
+    .app-rail .rail-brand { padding: 0 0 12px; border-bottom: 0; }
+    .rail-brand .brand-symbol { width: 34px; height: 34px; flex-basis: 34px; font-size: 18px; }
+    .rail-brand .brand-wordmark strong { font-size: 17px; }
+    .rail-brand .brand-wordmark small { font-size: 7px; }
+    .rail-section { padding-top: 8px; }
+    .rail-label, .rail-list-label { display: none; }
+    .app-rail .nav { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 5px; }
+    .app-rail .nav__list-selector { flex: 1 1 100%; margin: 0 0 3px; }
+    .app-rail .nav__dropdown { min-height: 38px; }
+    .app-rail .nav__tab.rail-link { width: auto; flex: 1 1 auto; min-height: 38px; justify-content: center; padding: 0 9px; }
+    .app-rail .nav__tab.rail-link .rail-icon { display: none; }
+    .app-rail .nav__tab.rail-link[to="/"] { display: none; }
+    .app-rail .nav__tab.rail-link span:last-child { font-size: 10px; }
+    .rail-bottom { display: flex; flex-direction: row; align-items: center; justify-content: space-between; margin-top: 8px; gap: 8px; }
+    .rail-bottom .rail-label, .rail-edition { display: none; }
+    .rail-discord { min-height: 34px; padding: 0 8px; border: 0; }
+    .app-main { height: auto; min-height: calc(100vh - 140px); overflow: visible; background-size: 48px 100%; }
+    .app-main > main { height: auto; min-height: 0; flex: 1 1 auto; }
+    main.page-home { height: auto; }
+    .page-home .home-shell { padding: 30px 22px 40px; }
+    .page-home .home-intro { min-height: 210px; }
+    main.page-list { display: block; padding: 0 16px; overflow: visible; }
+    .page-list > .list-container, .page-list > .level-container { padding: 18px 0 26px; border: 0; }
+    .page-list > .meta-container { display: none; }
+    main.page-leaderboard-container { padding: 0 16px; overflow: visible; }
+    .page-leaderboard-container > .page-leaderboard { height: auto; grid-template-columns: minmax(0,1fr); grid-template-rows: auto auto auto; overflow: visible; }
+    .page-leaderboard .board-container { grid-column: 1; grid-row: 2; max-height: 400px; border: 0; border-bottom: 1px solid var(--gvdL-line); padding: 20px 0; }
+    .page-leaderboard .player-container { grid-column: 1; grid-row: 3; padding: 20px 0; }
+    main.page-roulette { grid-template-columns: minmax(0,1fr); padding: 20px 16px; overflow: visible; }
+    .page-roulette > .sidebar { padding: 0 0 18px; border: 0; border-bottom: 1px solid var(--gvdL-line); }
+    .page-roulette > .levels-container { padding: 18px 0; }
+    .page-roulette > .toasts-container { padding: 14px 0; border: 0; border-top: 1px solid var(--gvdL-line); }
+    main.page-account { padding: 20px 16px; }
+    .page-account > .account-dashboard { grid-template-columns: minmax(0,1fr); gap: 18px; }
+    .page-account .account-sidebar { border: 0; border-bottom: 1px solid var(--gvdL-line); }
+    .page-account .account-navigation { display: flex; flex-wrap: wrap; }
+    .page-account .account-content { padding: 10px 0 30px; }
+    .page-submit-record .submit-record-container, .page-submit-level .submit-record-container { padding: 30px 0 40px; }
+}
+@media (max-width: 600px) {
+    .page-home .home-intro { align-items: flex-start; }
+    .page-home .home-intro-mark { display: none; }
+    .page-home .home-feature-grid { grid-template-columns: minmax(0,1fr); }
+    .page-home .home-feature-card, .page-home .home-feature-card + .home-feature-card { padding: 20px 0; border-left: 0; }
+    .page-home .home-feature-card + .home-feature-card { border-top: 1px solid var(--gvdL-line); }
+    .page-home .home-lower-grid { grid-template-columns: minmax(0,1fr); }
+    .page-home .home-victory { padding: 22px 0 0; border-left: 0; border-top: 1px solid var(--gvdL-line); }
+    .page-list .level-container .level .stats { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .page-leaderboard .player-stats-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .page-account .account-navigation { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .page-submit-record .submit-record-guidelines { padding: 18px 0 0; border: 0; border-top: 1px solid var(--gvdL-line); }
+}
+
+
+/* REFINEMENT PASS: quieter separators, denser workspace, consistent account language. */
+
+/* Design tokens are centralized in tokens.css. */
+
+
+/* Keep the workspace calm and remove decorative grid lines behind content. */
+.app-main {
+    background: var(--gvdL-page);
+}
+
+/* Navigation now exposes only the Main List. Other list routes remain dormant
+   until their dedicated navigation is ready. */
+.app-rail .nav__list-selector,
+.app-rail .rail-list-label {
+    display: none !important;
+}
+.app-rail .nav {
+    gap: 3px;
+}
+.app-rail .nav__tab.rail-link {
+    min-height: 43px;
+}
+
+/* Fewer structural rules. Let alignment and spacing do more of the work. */
+.app-main .home-section-heading,
+.app-main .content-heading {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+.page-list > .list-container,
+.page-list > .level-container,
+.page-list > .meta-container,
+.page-leaderboard .board-container,
+.page-leaderboard .player-container,
+.page-roulette > .sidebar,
+.page-roulette > .toasts-container {
+    border-left: 0;
+    border-right: 0;
+}
+.page-list > .list-container { padding-right: 22px; }
+.page-list > .level-container { padding-inline: clamp(20px, 2.5vw, 36px); }
+.page-list > .meta-container { padding-left: 18px; }
+
+/* Homepage: tighten the vertical rhythm and reduce empty canvas. */
+main.page-home {
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+.page-home .home-shell {
+    width: min(100%, 1600px);
+    min-height: 100%;
+    padding: clamp(28px, 3vw, 44px) clamp(24px, 3vw, 46px) 38px;
+    gap: clamp(24px, 2.6vw, 36px);
+}
+.page-home .home-intro {
+    min-height: 205px;
+    padding: 0 0 24px;
+    align-items: center;
+}
+.page-home .home-intro h1 {
+    margin: 10px 0 12px;
+    font-size: clamp(46px, 5.8vw, 82px);
+}
+.page-home .home-description {
+    max-width: 520px;
+    line-height: 1.6;
+}
+.page-home .home-actions { margin-top: 19px; }
+.page-home .home-intro-mark {
+    width: clamp(116px, 13vw, 176px);
+    height: clamp(116px, 13vw, 176px);
+    margin-right: clamp(8px, 2vw, 26px);
+}
+.page-home .home-content { gap: clamp(24px, 2.6vw, 36px); }
+.page-home .home-feature-grid {
+    border-top: 0;
+    border-bottom: 1px solid var(--gvdL-line);
+}
+.page-home .home-feature-card {
+    min-height: 190px;
+    padding-top: 18px;
+    padding-bottom: 18px;
+}
+.page-home .home-feature-card + .home-feature-card {
+    border-left: 0;
+    padding-left: clamp(22px, 2.5vw, 36px);
+}
+.page-home .home-feature-body { margin-top: 20px; }
+.page-home .home-feature-rank { font-size: clamp(44px, 5vw, 66px); }
+.page-home .home-feature-bottom { padding-top: 13px; }
+.page-home .home-lower-grid {
+    grid-template-columns: minmax(0, 1.25fr) minmax(260px, .75fr);
+    gap: clamp(28px, 3vw, 44px);
+}
+.page-home .home-update-item {
+    padding: 12px 0;
+    border-top-color: rgba(139,187,146,.08);
+}
+.page-home .home-victory {
+    padding-left: clamp(20px, 2.4vw, 34px);
+    border-left: 0;
+}
+.page-home .home-victory .home-section-heading { border: 0; }
+.page-home .home-victory-rank {
+    padding: 11px 0;
+    border-color: rgba(139,187,146,.1);
+}
+
+/* Account page now uses the same open canvas, restrained rules and compact
+   hierarchy as the rest of the site instead of retaining its old card UI. */
+main.page-account {
+    min-height: 100%;
+    padding: clamp(28px, 3vw, 44px) var(--gvdL-gutter) 48px;
+    overflow-y: auto;
+}
+.page-account > .account-dashboard {
+    width: min(100%, 1500px);
+    grid-template-columns: minmax(190px, 220px) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(28px, 3.2vw, 48px);
+}
+.page-account .account-sidebar {
+    position: sticky;
+    top: 28px;
+    margin: 0;
+    padding: 0 18px 0 0;
+    border: 0;
+    border-right: 1px solid var(--gvdL-line);
+    background: transparent;
+}
+.page-account .account-sidebar-heading {
+    padding: 0 0 18px;
+    border-bottom: 1px solid var(--gvdL-line);
+}
+.page-account .account-sidebar-heading h1 {
+    color: var(--gvdL-white);
+    font-size: 21px;
+    letter-spacing: -.055em;
+}
+.page-account .account-sidebar-heading p {
+    color: var(--gvdL-muted);
+    font-size: 11px;
+}
+.page-account .account-navigation {
+    gap: 3px;
+    padding: 14px 0;
+}
+.page-account .account-navigation button {
+    min-height: 46px;
+    padding: 8px 9px;
+    border: 0;
+    border-radius: 2px;
+    color: #A7BEB2;
+    background: transparent;
+}
+.page-account .account-navigation button:hover {
+    color: var(--gvdL-white);
+    background: rgba(139,187,146,.055);
+}
+.page-account .account-navigation button.active {
+    color: var(--gvdL-white);
+    background: #103B38;
+    box-shadow: inset 3px 0 var(--gvdL-sage);
+}
+.page-account .account-nav-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 2px;
+    color: var(--gvdL-sage);
+    background: rgba(139,187,146,.08);
+}
+.page-account .account-nav-text strong {
+    color: inherit;
+    font-size: 11px;
+}
+.page-account .account-nav-text small {
+    color: #88A99A;
+    font-size: 9px;
+}
+.page-account .account-admin-nav .admin-nav-role {
+    border: 0;
+    border-radius: 2px;
+    color: var(--gvdL-sage);
+    background: rgba(139,187,146,.1);
+}
+.page-account .account-sidebar-footer {
+    padding-top: 14px;
+    border-top: 1px solid var(--gvdL-line);
+}
+.page-account .sidebar-user-avatar,
+.page-account .account-avatar {
+    border: 1px solid var(--gvdL-line-strong);
+    border-radius: 2px;
+    color: var(--gvdL-white);
+    background: #174A43;
+}
+.page-account .sidebar-user strong { color: var(--gvdL-white); font-size: 11px; }
+.page-account .sidebar-user small { color: var(--gvdL-muted); }
+.page-account .account-logout {
+    min-height: 36px;
+    padding: 8px 10px;
+    border: 1px solid rgba(209,138,124,.22);
+    border-radius: 2px;
+    background: transparent;
+    font-size: 10px;
+}
+.page-account .account-content {
+    min-width: 0;
+    padding: 0 0 42px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+.page-account .content-heading {
+    align-items: flex-end;
+    margin: 0 0 22px;
+    padding: 0 0 17px;
+    border-bottom: 1px solid var(--gvdL-line);
+}
+.page-account .content-heading h1 {
+    color: var(--gvdL-white);
+    font-size: clamp(25px, 3vw, 36px);
+    line-height: 1.05;
+    letter-spacing: -.065em;
+}
+.page-account .content-heading p {
+    margin-top: 7px;
+    color: var(--gvdL-muted);
+    font-size: 11px;
+}
+.page-account .content-tag {
+    padding: 0;
+    border: 0;
+    color: var(--gvdL-sage);
+    font-size: 9px;
+    letter-spacing: .14em;
+}
+.page-account .account-content-section {
+    padding: 22px 0;
+    border-top: 1px solid var(--gvdL-line);
+    border-bottom: 0;
+}
+.page-account .content-section-heading { margin-bottom: 17px; }
+.page-account .content-section-heading h2 {
+    color: var(--gvdL-white);
+    font-size: 15px;
+    letter-spacing: -.025em;
+}
+.page-account .content-section-heading p {
+    color: var(--gvdL-muted);
+    font-size: 11px;
+}
+.page-account .player-profile-card {
+    overflow: hidden;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+.page-account .player-profile-banner {
+    height: 150px;
+    background: #123B3A;
+}
+.page-account .banner-pattern {
+    background:
+        linear-gradient(135deg, transparent 49.7%, rgba(139,187,146,.08) 50%, transparent 50.3%),
+        linear-gradient(45deg, transparent 49.7%, rgba(139,187,146,.06) 50%, transparent 50.3%),
+        #123B3A;
+}
+.page-account .player-profile-avatar {
+    border: 4px solid #092328;
+    border-radius: 50%;
+    background: #174A43;
+}
+.page-account .player-profile-name h2 { color: var(--gvdL-white); }
+.page-account .player-role {
+    border: 1px solid var(--gvdL-line-strong);
+    border-radius: 2px;
+    color: var(--gvdL-sage);
+    background: rgba(139,187,146,.08);
+}
+.page-account .player-joined,
+.page-account .player-profile-bio,
+.page-account .player-profile-bio p { color: #A7BEB2; }
+.page-account .player-profile-bio h3,
+.page-account .player-stats-heading h3 {
+    color: var(--gvdL-sage);
+    font-size: 9px;
+    letter-spacing: .13em;
+}
+.page-account .player-profile-divider { background: var(--gvdL-line); }
+.page-account .player-stats-heading {
+    border-top: 1px solid var(--gvdL-line);
+    padding-top: 17px;
+}
+.page-account .player-stat {
+    border-right: 1px solid var(--gvdL-line);
+    background: transparent;
+}
+.page-account .player-stat strong { color: var(--gvdL-sage); }
+.page-account .player-stat span { color: var(--gvdL-muted); }
+.page-account .account-form input,
+.page-account .account-form textarea,
+.page-account .account-content input:not([type=checkbox]):not([type=radio]),
+.page-account .account-content select,
+.page-account .account-content textarea {
+    border: 1px solid var(--gvdL-line-strong);
+    border-radius: 2px;
+    color: var(--gvdL-white);
+    background: #0A292C;
+}
+.page-account .account-submit,
+.page-account .account-secondary,
+.page-account .account-avatar-button,
+.page-account .account-banner-button {
+    min-height: 38px;
+    border: 1px solid var(--gvdL-line-strong);
+    border-radius: 2px;
+    font-size: 10px;
+    font-weight: 850;
+}
+.page-account .account-submit {
+    color: #092328;
+    background: var(--gvdL-sage);
+}
+.page-account .account-submit:hover:not(:disabled) { background: #A0CBA5; }
+.page-account .account-secondary,
+.page-account .account-avatar-button,
+.page-account .account-banner-button {
+    color: var(--gvdL-white);
+    background: #103B38;
+}
+.page-account .account-banner-editor,
+.page-account .settings-coming-soon,
+.page-account .admin-welcome,
+.page-account .admin-overview-card,
+.page-account .admin-stat-card,
+.page-account .submission-card,
+.page-account .account-card {
+    border: 1px solid var(--gvdL-line);
+    border-radius: 2px;
+    background: #0D3032;
+}
+.page-account .account-message,
+.page-account .account-restriction-banner {
+    border-radius: 2px;
+}
+.page-account button:focus-visible,
+.page-account a:focus-visible,
+.page-account input:focus-visible,
+.page-account textarea:focus-visible,
+.page-account label:focus-visible {
+    outline-color: var(--gvdL-sage);
+}
+.page-account .admin-tabs button,
+.page-account .submission-filters button {
+    border-radius: 2px;
+}
+.page-account .submission-filters button.active {
+    border-color: var(--gvdL-line-strong);
+    color: var(--gvdL-white);
+    background: #174A43;
+}
+
+@media (max-width: 900px) {
+    .page-account > .account-dashboard {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+    }
+    .page-account .account-sidebar {
+        position: static;
+        padding: 0 0 12px;
+        border: 0;
+        border-bottom: 1px solid var(--gvdL-line);
+    }
+    .page-account .account-sidebar-heading { display: none; }
+    .page-account .account-navigation {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        padding: 0;
+    }
+    .page-account .account-navigation button { flex: 1 1 180px; }
+    .page-account .account-sidebar-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding-top: 10px;
+        border: 0;
+    }
+    .page-account .sidebar-user { margin: 0; }
+    .page-account .account-logout { width: auto; }
+}
+@media (max-width: 600px) {
+    .page-home .home-shell { padding: 26px 18px 34px; gap: 24px; }
+    .page-home .home-intro { min-height: 0; padding-bottom: 20px; }
+    .page-home .home-feature-card,
+    .page-home .home-feature-card + .home-feature-card { min-height: 0; }
+    .page-home .home-lower-grid { gap: 24px; }
+    .page-home .home-victory { padding: 20px 0 0; }
+    main.page-account { padding: 24px 18px 36px; }
+    .page-account .account-content { padding-bottom: 28px; }
+    .page-account .content-heading { align-items: flex-start; }
+    .page-account .content-tag { display: none; }
+}
+
+/* Keep archived Main List achievements visually distinct from active records. */
+.page-leaderboard .leaderboard-legacy-section {
+    margin-top: 0.5rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid rgba(139, 187, 146, 0.28);
+}
+
+.page-leaderboard .leaderboard-legacy-section h2 {
+    color: var(--gvdL-sage, #8BBB92);
+}
+
+/* The word "Legacy" needs more room than a numeric rank badge. */
+.page-leaderboard .player .records-table .legacy-rank {
+    width: 5.5rem;
+    min-width: 5.5rem;
+}
+
+.page-leaderboard .player .records-table .legacy-rank p {
+    min-width: 4.25rem;
+    justify-content: center;
+    text-align: center;
+}
+
+/* Homepage readability pass: strengthen secondary text and give key content
+   more scale without changing the established editorial layout. */
+.page-home .home-kicker {
+    color: #8BBB92;
+    font-size: 0.72rem;
+    line-height: 1.35;
+    font-weight: 900;
+    letter-spacing: 0.16em;
+}
+
+.page-home .home-index {
+    color: #789B8C;
+    font-size: 0.7rem;
+    line-height: 1.35;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+}
+
+.page-home .home-feature-rank {
+    font-size: clamp(4.6rem, 5.4vw, 5.6rem);
+    line-height: 0.9;
+}
+
+.page-home .home-feature-card h2 {
+    font-size: clamp(2rem, 2.8vw, 2.65rem);
+    line-height: 1.08;
+    letter-spacing: -0.055em;
+}
+
+.page-home .home-feature-meta {
+    margin-top: 0.3rem;
+    color: #B2C9BE;
+    font-size: 0.92rem;
+    line-height: 1.4;
+}
+
+.page-home .home-feature-bottom {
+    min-height: 43px;
+    font-size: 0.83rem;
+}
+
+.page-home .home-difficulty,
+.page-home .home-player-score {
+    color: #C0D5CA;
+    font-size: 0.84rem;
+    font-weight: 750;
+}
+
+.page-home .home-feature-bottom a,
+.page-home .home-section-heading > a,
+.page-home .home-victory-footer a {
+    font-size: 0.82rem;
+    font-weight: 850;
+}
+
+.page-home .home-section-heading h2 {
+    font-size: clamp(1.65rem, 2.1vw, 1.95rem);
+    line-height: 1.14;
+    letter-spacing: -0.045em;
+}
+
+.page-home .home-empty-state {
+    padding-top: 1.35rem;
+}
+
+.page-home .home-empty-state strong {
+    color: #F0F5F1;
+    font-size: 1rem;
+    line-height: 1.4;
+    font-weight: 800;
+}
+
+.page-home .home-empty-state p {
+    max-width: 42rem;
+    margin-top: 0.35rem;
+    color: #AFC4BA;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    opacity: 1;
+}
+
+.page-home .home-victory-label {
+    margin-top: 1.1rem;
+    color: #8BBB92;
+    font-size: 0.72rem;
+    line-height: 1.4;
+    letter-spacing: 0.14em;
+}
+
+.page-home .home-victory h3 {
+    font-size: clamp(1.9rem, 2.5vw, 2.25rem);
+    line-height: 1.12;
+}
+
+.page-home .home-victory-description {
+    color: #B1C7BC;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    opacity: 1;
+}
+
+.page-home .home-victory-rank {
+    padding: 0.95rem 0;
+}
+
+.page-home .home-victory-rank span {
+    color: #9BB5A8;
+    font-size: 0.72rem;
+    line-height: 1.4;
+    letter-spacing: 0.1em;
+    opacity: 1;
+}
+
+.page-home .home-victory-rank strong {
+    font-size: 2rem;
+}
+
+.page-home .home-victory-footer time {
+    color: #AFC4BA;
+    font-size: 0.82rem;
+    line-height: 1.45;
+}
+
+@media (max-width: 760px) {
+    .page-home .home-feature-card h2 {
+        font-size: clamp(1.85rem, 7vw, 2.35rem);
+    }
+
+    .page-home .home-section-heading h2 {
+        font-size: 1.6rem;
+    }
+}
+
+/* Homepage return to a compact, box-led layout. The page keeps its editorial
+   typography, but feature areas are now distinct surfaces instead of long rules. */
+.page-home .home-feature-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(14px, 1.5vw, 22px);
+    border: 0;
+}
+
+.page-home .home-feature-card,
+.page-home .home-feature-card + .home-feature-card {
+    min-width: 0;
+    min-height: 218px;
+    padding: clamp(18px, 2vw, 26px);
+    border: 1px solid rgba(139, 187, 146, 0.2);
+    border-radius: 5px;
+    background: #0D3032;
+}
+
+.page-home .home-feature-card + .home-feature-card {
+    padding-left: clamp(18px, 2vw, 26px);
+}
+
+.page-home .home-feature-body {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    column-gap: clamp(14px, 1.5vw, 22px);
+    align-items: center;
+    margin-top: 22px;
+}
+
+.page-home .home-feature-rank {
+    grid-row: 1 / span 2;
+    align-self: center;
+    margin: 0;
+    font-size: clamp(3.6rem, 5vw, 4.8rem);
+}
+
+.page-home .home-feature-card h2 {
+    min-width: 0;
+    align-self: end;
+    margin: 0;
+    font-size: clamp(1.05rem, 2vw, 1.9rem);
+    line-height: 1.12;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.page-home .home-feature-meta {
+    min-width: 0;
+    align-self: start;
+    margin-top: 4px;
+    font-size: 0.88rem;
+}
+
+.page-home .home-feature-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 18px;
+    padding-top: 13px;
+    border-top: 1px solid rgba(139, 187, 146, 0.12);
+}
+
+.page-home .home-lower-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+    gap: clamp(14px, 1.5vw, 22px);
+}
+
+.page-home .home-panel {
+    min-width: 0;
+    padding: clamp(18px, 2vw, 26px);
+    border: 1px solid rgba(139, 187, 146, 0.2);
+    border-radius: 5px;
+    background: #0D3032;
+}
+
+.page-home .home-victory {
+    padding-left: clamp(18px, 2vw, 26px);
+    border-left: 1px solid rgba(139, 187, 146, 0.2);
+}
+
+.page-home .home-victory-rank {
+    margin-top: 14px;
+    padding: 12px 0;
+    border-top: 1px solid rgba(139, 187, 146, 0.12);
+    border-bottom: 1px solid rgba(139, 187, 146, 0.12);
+}
+
+.page-home .home-update-item {
+    border-top-color: rgba(139, 187, 146, 0.1);
+}
+
+@media (max-width: 900px) {
+    .page-home .home-feature-card,
+    .page-home .home-feature-card + .home-feature-card {
+        min-height: 205px;
+    }
+
+    .page-home .home-lower-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .page-home .home-feature-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .page-home .home-feature-card,
+    .page-home .home-feature-card + .home-feature-card {
+        min-height: 0;
+        padding: 18px;
+    }
+
+    .page-home .home-feature-card h2 {
+        font-size: clamp(1.15rem, 5.4vw, 1.65rem);
+    }
+
+    .page-home .home-feature-rank {
+        font-size: clamp(3.2rem, 15vw, 4.2rem);
+    }
+
+    .page-home .home-panel {
+        padding: 18px;
+    }
+
+    .page-home .home-victory {
+        padding-left: 18px;
+    }
+}
+
+
+/* Main List: remove the obsolete right information rail and give level details
+   the room it needs. The stats strip becomes a single intentional information panel. */
+main.page-list {
+    grid-template-columns: minmax(250px, .78fr) minmax(0, 2.2fr);
+    gap: clamp(22px, 3vw, 44px);
+}
+.page-list > .list-container,
+.page-list > .level-container {
+    min-width: 0;
+}
+.page-list > .level-container {
+    padding-inline: clamp(8px, 1.2vw, 18px);
+}
+.page-list .level-container .level {
+    width: 100%;
+    max-width: none;
+    gap: 22px;
+}
+.page-list .level-container .level .stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 0;
+    width: 100%;
+    margin: -2px 0 0;
+    padding: 18px 0;
+    border: 1px solid rgba(139, 187, 146, .18);
+    border-radius: 5px;
+    background: linear-gradient(135deg, rgba(18, 84, 79, .42), rgba(13, 48, 50, .72));
+    text-align: left;
+}
+.page-list .level-container .level .stats li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 7px;
+    min-width: 0;
+    padding: 2px clamp(12px, 1.5vw, 22px);
+}
+.page-list .level-container .level .stats li + li {
+    border-left: 1px solid rgba(139, 187, 146, .16);
+}
+.page-list .level-container .level .stats li .type-title-sm {
+    color: #8BBB92;
+    font-size: 10px;
+    line-height: 1.35;
+    font-weight: 850;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+.page-list .level-container .level .stats li p {
+    color: #F0F5F1;
+    font-size: clamp(15px, 1.35vw, 19px);
+    line-height: 1.3;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+@media (max-width: 900px) {
+    main.page-list {
+        display: block;
+        padding: 0 16px;
+    }
+    .page-list > .level-container {
+        padding: 18px 0 26px;
+    }
+}
+@media (max-width: 600px) {
+    .page-list .level-container .level .stats {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 4px 0;
+    }
+    .page-list .level-container .level .stats li {
+        padding: 13px 16px;
+    }
+    .page-list .level-container .level .stats li + li {
+        border-top: 1px solid rgba(139, 187, 146, .16);
+        border-left: 0;
+    }
+}
+
+
+/* The level information strip now has two fields: points and Geometry Dash ID. */
+.page-list .level-container .level .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 600px) {
+    .page-list .level-container .level .stats {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+
+/* Keep difficulty and enjoyment inside the same information bar as Points and ID. */
+.page-list .level-container .level .stats {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.35fr);
+}
+.page-list .level-container .level .stats li.stats-ratings {
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+}
+.page-list .level-container .level .stats .level-rating-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+}
+.page-list .level-container .level .stats .level-rating-pill {
+    padding: 7px 10px;
+    font-size: 11px;
+}
+@media (max-width: 600px) {
+    .page-list .level-container .level .stats {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .page-list .level-container .level .stats li.stats-ratings {
+        align-items: flex-start;
+    }
+}
+
+
+/* Four balanced columns: points, ID, difficulty and enjoyment. */
+.page-list .level-container .level .stats {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+}
+.page-list .level-container .level .stats li.stats-rating {
+    align-items: flex-start;
+    justify-content: center;
+}
+.page-list .level-container .level .stats li.stats-rating .level-rating-pill {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 6px;
+    min-height: 54px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+.page-list .level-container .level .stats li.stats-rating .level-rating-pill strong {
+    color: #8BBB92;
+    font-size: 10px;
+    line-height: 1.35;
+    font-weight: 850;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+.page-list .level-container .level .stats li.stats-rating .level-rating-pill > span {
+    color: #F0F5F1;
+    font-size: clamp(15px, 1.2vw, 18px);
+    line-height: 1.3;
+    font-weight: 750;
+}
+.page-list .level-container .level .stats li.stats-rating .difficulty-value {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.page-list .level-container .level .stats li.stats-rating .difficulty-value img {
+    width: 17px;
+    height: 17px;
+    object-fit: contain;
+}
+@media (max-width: 900px) {
+    .page-list .level-container .level .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 600px) {
+    .page-list .level-container .level .stats {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+
+/* Match all four level information columns: Points, ID, Difficulty, Enjoyment. */
+.page-list .level-container .level .stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.page-list .level-container .level .stats li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 7px;
+    min-width: 0;
+}
+.page-list .level-container .level .stats li .type-title-sm {
+    color: #8BBB92;
+    font-size: 10px;
+    line-height: 1.35;
+    font-weight: 850;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+.page-list .level-container .level .stats li p {
+    color: #F0F5F1;
+    font-size: clamp(15px, 1.2vw, 18px);
+    line-height: 1.3;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+.page-list .level-container .level .stats li p.stats-difficulty-value {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.page-list .level-container .level .stats li p.stats-difficulty-value img {
+    width: 17px;
+    height: 17px;
+    object-fit: contain;
+}
+@media (max-width: 900px) {
+    .page-list .level-container .level .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 600px) {
+    .page-list .level-container .level .stats {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Lower only the Difficulty heading to align it with the other three labels. */
+.page-list .level-container .level .stats li:nth-child(3) .type-title-sm {
+    position: relative;
+    top: 4px;
+}
+
+
+/* Admin bulk update */
+.admin-bulk-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 18px 0;
+}
+.admin-bulk-toolbar label {
+    color: #8BBB92;
+    font-weight: 700;
+}
+.admin-bulk-toolbar select {
+    min-width: 190px;
+    padding: 10px 12px;
+    border: 1px solid rgba(139, 187, 146, .28);
+    border-radius: 8px;
+    background: #092328;
+    color: #f2f7f2;
+    font: inherit;
+}
+.admin-bulk-toolbar > span {
+    color: #8BBB92;
+    font-size: .9rem;
+}
+.admin-bulk-toolbar .admin-import-button {
+    margin-left: auto;
+}
+.admin-bulk-list {
+    display: grid;
+    gap: 7px;
+}
+.admin-bulk-row {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) minmax(220px, 1.2fr);
+    align-items: center;
+    gap: 16px;
+    padding: 11px 14px;
+    border: 1px solid rgba(139, 187, 146, .16);
+    border-radius: 8px;
+    background: rgba(18, 84, 79, .22);
+}
+.admin-bulk-row strong {
+    min-width: 0;
+    color: #f2f7f2;
+    overflow-wrap: anywhere;
+}
+.admin-bulk-row input {
+    width: 100%;
+    min-width: 0;
+    padding: 9px 11px;
+    border: 1px solid rgba(139, 187, 146, .25);
+    border-radius: 7px;
+    background: #092328;
+    color: #f2f7f2;
+    font: inherit;
+}
+.admin-bulk-row.is-missing {
+    border-color: rgba(220, 78, 78, .65);
+    background: rgba(150, 35, 35, .12);
+}
+.admin-bulk-row.is-missing input {
+    border-color: rgba(220, 78, 78, .65);
+}
+.admin-bulk-row.is-dirty {
+    border-color: rgba(235, 183, 74, .78);
+    background: rgba(190, 133, 28, .16);
+}
+.admin-bulk-row.is-dirty input {
+    border-color: rgba(235, 183, 74, .78);
+    background: rgba(60, 43, 15, .32);
+}
+.admin-bulk-row.is-saved {
+    border-color: rgba(91, 177, 119, .68);
+    background: rgba(42, 131, 95, .18);
+}
+.admin-bulk-row.is-saved input {
+    border-color: rgba(91, 177, 119, .58);
+}
+@media (max-width: 640px) {
+    .admin-bulk-toolbar {
+        align-items: stretch;
+    }
+    .admin-bulk-toolbar select,
+    .admin-bulk-toolbar .admin-import-button {
+        width: 100%;
+        margin-left: 0;
+    }
+    .admin-bulk-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+}
+
+
+/* Primary player action in the Your Space rail section. */
+.app-rail .nav__tab.rail-submit-record-link {
+    margin-top: 3px;
+    color: #092328;
+    background: var(--gvdL-sage);
+    border: 1px solid var(--gvdL-sage);
+}
+.app-rail .nav__tab.rail-submit-record-link .rail-icon {
+    color: #092328;
+    font-size: 21px;
+    font-weight: 800;
+}
+.app-rail .nav__tab.rail-submit-record-link:hover {
+    color: #092328;
+    background: #A2CBA7;
+}
+.app-rail .nav__tab.rail-submit-record-link.router-link-active {
+    color: #092328;
+    background: #A2CBA7;
+    box-shadow: inset 3px 0 0 #092328;
+}
+.app-rail .nav__tab.rail-submit-record-link.router-link-active .rail-icon {
+    color: #092328;
+}
+
+
+/* Compact header: one consistent layout whenever the desktop rail is too narrow. */
+.mobile-header-actions { display: none; }
+
+@media (max-width: 1100px) {
+    html,
+    body#app {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        display: flex !important;
+        flex-direction: column;
+        align-items: stretch;
+        min-height: 100vh;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    body#app > header.app-rail {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        display: flex !important;
+        flex: 0 0 auto;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        gap: 0;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        min-height: 0;
+        overflow: hidden;
+        padding: max(12px, env(safe-area-inset-top)) 14px 12px;
+        box-sizing: border-box;
+        border: 0;
+        border-bottom: 1px solid var(--gvdL-line);
+    }
+
+    body#app > header.app-rail > .rail-brand {
+        order: 0;
+        display: flex;
+        align-items: center;
+        width: 100%;
+        min-width: 0;
+        min-height: 42px;
+        padding: 0 150px 0 0;
+        border: 0;
+        box-sizing: border-box;
+    }
+
+    .rail-brand .brand-symbol {
+        width: 38px;
+        height: 38px;
+        flex: 0 0 38px;
+        font-size: 20px;
+    }
+
+    .rail-brand .brand-wordmark { min-width: 0; }
+    .rail-brand .brand-wordmark strong { font-size: 19px; }
+    .rail-brand .brand-wordmark small { font-size: 8px; }
+
+    body#app > header.app-rail > .mobile-header-actions {
+        position: absolute;
+        top: max(12px, env(safe-area-inset-top));
+        right: 14px;
+        display: flex !important;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        height: 38px;
+    }
+
+    .mobile-header-action {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        flex: 0 0 38px;
+        border: 1px solid rgba(139,187,146,.18);
+        border-radius: 9px;
+        background: #0D3032;
+        color: #C6DCCB;
+        text-decoration: none;
+    }
+
+    .mobile-header-action svg {
+        display: block;
+        width: 19px;
+        height: 19px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .mobile-header-action.mobile-submit-action {
+        color: #092328;
+        background: var(--gvdL-sage);
+        border-color: var(--gvdL-sage);
+    }
+
+    .mobile-header-action.mobile-submit-action svg { stroke-width: 2.4; }
+
+    .mobile-action-count {
+        position: absolute;
+        top: -4px;
+        right: -4px;
+        display: grid;
+        place-items: center;
+        min-width: 15px;
+        height: 15px;
+        padding: 0 3px;
+        border: 2px solid #071D21;
+        border-radius: 999px;
+        background: #8BBB92;
+        color: #092328;
+        font-size: 8px;
+        font-weight: 900;
+        line-height: 1;
+        pointer-events: none;
+    }
+
+    body#app > header.app-rail > .rail-section {
+        order: 1;
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        flex: 0 0 auto !important;
+        box-sizing: border-box !important;
+        overflow: hidden;
+        padding: 11px 0 0;
+    }
+
+    body#app > header.app-rail .rail-label,
+    body#app > header.app-rail > .rail-bottom {
+        display: none !important;
+    }
+
+    body#app > header.app-rail .rail-section > nav.nav {
+        display: grid !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        grid-auto-flow: row !important;
+        align-items: stretch;
+        gap: 7px !important;
+        box-sizing: border-box !important;
+        overflow: hidden;
+    }
+
+    body#app > header.app-rail .rail-section > nav.nav > a {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        min-height: 43px;
+        flex: none !important;
+        grid-column: auto !important;
+        padding: 7px 4px !important;
+        box-sizing: border-box !important;
+        overflow: hidden;
+        border: 1px solid rgba(139,187,146,.16);
+        border-radius: 9px;
+        background: #0D3032;
+        color: #A7BEB2;
+        text-align: center;
+        text-decoration: none;
+        box-shadow: none;
+    }
+
+    /* Overview is reached through the logo. The three main destinations stay visible. */
+    body#app > header.app-rail .rail-section > nav.nav > a:first-child {
+        display: none !important;
+    }
+
+    body#app > header.app-rail .rail-section > nav.nav > a:nth-child(2),
+    body#app > header.app-rail .rail-section > nav.nav > a:nth-child(3),
+    body#app > header.app-rail .rail-section > nav.nav > a:nth-child(4) {
+        display: flex !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+
+    body#app > header.app-rail .rail-section > nav.nav > a .rail-icon {
+        display: none !important;
+    }
+
+    body#app > header.app-rail .rail-section > nav.nav > a span:last-child {
+        display: block;
+        min-width: 0;
+        max-width: 100%;
+        overflow: hidden;
+        font-size: clamp(10px, 1.5vw, 12px);
+        font-weight: 800;
+    }
+
+    body#app > header.app-rail .rail-section > nav.nav > a.router-link-active {
+        border-color: var(--gvdL-sage);
+        background: #12544F;
+        color: #F1F6F0;
+        box-shadow: inset 0 -2px 0 var(--gvdL-sage);
+    }
+
+    body#app > .app-main {
+        display: flex;
+        flex: 1 0 auto;
+        flex-direction: column;
+        width: 100%;
+        min-width: 0;
+        min-height: calc(100vh - 112px);
+        height: auto;
+        overflow: visible;
+    }
+}
+
+@media (max-width: 380px) {
+    body#app > header.app-rail { padding-inline: 10px; }
+    body#app > header.app-rail > .rail-brand { padding-right: 116px; }
+    body#app > header.app-rail > .mobile-header-actions {
+        right: 10px;
+        gap: 5px;
+    }
+    .mobile-header-action {
+        width: 34px;
+        height: 34px;
+        flex-basis: 34px;
+    }
+    body#app > header.app-rail > .mobile-header-actions { height: 34px; }
+}
+
+/* Leaderboard mobile layout: keep these rules in redesign.css because it
+   loads after the page stylesheet and owns the final responsive cascade. */
+@media (max-width: 760px) {
+    main.page-leaderboard-container {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        padding: 0 12px 28px;
+        box-sizing: border-box;
+        overflow: visible;
+    }
+
+    main.page-leaderboard-container > .page-leaderboard {
+        display: block;
+        width: 100%;
+        max-width: none;
+        min-width: 0;
+        height: auto;
+        min-height: 0;
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        overflow: visible;
+    }
+
+    main.page-leaderboard-container > .page-leaderboard > .board-container {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        max-width: none;
+        min-width: 0;
+        max-height: none;
+        margin: 0;
+        padding: 12px 0 18px;
+        box-sizing: border-box;
+        border: 0;
+        overflow: visible;
+    }
+
+    .page-leaderboard .leaderboard-search {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+        padding: 0 0 14px;
+        box-sizing: border-box;
+    }
+
+    .page-leaderboard .leaderboard-search input {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    .page-leaderboard .leaderboard-list-scroll {
+        display: block;
+        width: 100%;
+        max-width: none;
+        min-width: 0;
+        overflow: visible;
+        box-sizing: border-box;
+    }
+
+    .page-leaderboard .board {
+        display: table;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        table-layout: fixed;
+        box-sizing: border-box;
+    }
+
+    .page-leaderboard .board .rank {
+        width: 3.25rem;
+        padding-inline: 0.35rem;
+    }
+
+    .page-leaderboard .board .total {
+        width: 4.5rem;
+        padding-inline: 0.35rem;
+    }
+
+    .page-leaderboard .board .user {
+        width: auto;
+        min-width: 0;
+    }
+
+    .page-leaderboard .board .user .leaderboard-player-link {
+        width: 100%;
+        min-width: 0;
+        min-height: 44px;
+        padding: 0.75rem 0.5rem;
+        box-sizing: border-box;
+        overflow-wrap: anywhere;
+        touch-action: manipulation;
+    }
+
+    .page-leaderboard .player-container {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    .page-leaderboard.mobile-player-open > .board-container {
+        display: none;
+    }
+
+    .page-leaderboard.mobile-player-open > .player-container {
+        display: block;
+    }
+}
+
+
+/* Shared loading indicator used across all page-level and inline loading states. */
+.gvd-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 11px;
+    width: 100%;
+    min-height: 54px;
+    box-sizing: border-box;
+    color: #BBD3BE;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.gvd-loading-wheel {
+    display: inline-block;
+    flex: 0 0 22px;
+    width: 22px;
+    height: 22px;
+    box-sizing: border-box;
+    border: 3px solid rgba(139, 187, 146, 0.22);
+    border-top-color: #8BBB92;
+    border-right-color: #2A835F;
+    border-radius: 50%;
+    animation: gvd-loading-spin 0.8s linear infinite;
+}
+
+.gvd-loading-message {
+    min-width: 0;
+}
+
+@keyframes gvd-loading-spin {
+    to { transform: rotate(360deg); }
+}
+
+.home-loading .gvd-loading,
+.page-leaderboard-container > .gvd-loading,
+.page-roulette > .gvd-loading {
+    min-height: 180px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gvd-loading-wheel {
+        animation-duration: 2.4s;
+    }
+}
+
+
+/* Optional country flags displayed beside public player names. */
+.player-profile-name {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.player-profile-name h2 { margin: 0; }
+.player-country-flag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.35em;
+    font-size: 1.25rem;
+    line-height: 1;
+    vertical-align: middle;
+}
+
+
+/* Tablet-width leaderboard: retain the two-pane layout until the true mobile breakpoint. */
+@media (min-width: 761px) and (max-width: 900px) {
+    main.page-leaderboard-container {
+        min-width: 0;
+        overflow: hidden;
+    }
+
+    main.page-leaderboard-container > .page-leaderboard {
+        display: grid;
+        width: 100%;
+        max-width: none;
+        height: 100%;
+        min-height: 0;
+        margin: 0;
+        grid-template-columns: minmax(250px, 0.78fr) minmax(0, 1.45fr);
+        grid-template-rows: auto minmax(0, 1fr);
+        column-gap: 22px;
+        overflow: hidden;
+    }
+
+    .page-leaderboard > .board-container {
+        grid-column: 1;
+        grid-row: 2;
+        min-width: 0;
+        max-height: none;
+        padding: 18px 14px 18px 0;
+        border-right: 1px solid var(--gvdL-line);
+        border-bottom: 0;
+        overflow: hidden;
+    }
+
+    .page-leaderboard > .player-container {
+        grid-column: 2;
+        grid-row: 2;
+        min-width: 0;
+        padding: 18px 0;
+        overflow-y: auto;
+    }
+
+    .page-leaderboard .leaderboard-list-scroll {
+        min-width: 0;
+        overflow-y: auto;
+    }
+
+    .page-leaderboard .player-stats-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+
+/* Final compact-header sizing: prevent desktop nav widths from leaking into
+   the three-column top-bar layout at tablet and mid-wide sizes. */
+
+
+
+@media (max-width: 760px) {
+    .page-leaderboard .board {
+        width: 100%;
+        min-width: 0;
+        table-layout: fixed;
+    }
+
+    .page-leaderboard .board .rank {
+        width: 42px;
+        padding-inline: 4px 8px;
+    }
+
+    .page-leaderboard .board .user {
+        width: auto;
+    }
+
+    .page-leaderboard .board .user .leaderboard-player-link {
+        min-height: 48px;
+        padding-inline: 8px;
+    }
+}

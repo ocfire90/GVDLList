@@ -2082,169 +2082,79 @@ main.page-list {
 }
 
 
-/* The desktop rail needs more room than the page content. Switch the app shell
-   to a top-bar structure before the desktop navigation starts compressing. */
-@media (min-width: 901px) and (max-width: 1100px) {
-    :root { --gvdL-rail: 100%; }
-
+/* Final compact-header sizing: prevent desktop nav widths from leaking into
+   the three-column top-bar layout at tablet and mid-wide sizes. */
+@media (max-width: 1100px) {
+    html,
     body#app {
-        display: flex !important;
-        flex-direction: column;
-        overflow: auto;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        overflow-x: hidden;
     }
 
     body#app > header.app-rail {
-        grid-column: auto;
-        grid-row: auto;
-        position: sticky;
-        top: 0;
-        width: 100%;
-        min-height: 0;
-        padding: 12px 14px;
-        border-right: 0;
-        border-bottom: 1px solid var(--gvdL-line);
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+        overflow: hidden;
     }
 
-    body#app > .app-main {
-        width: 100%;
-        min-width: 0;
-        min-height: calc(100vh - 112px);
-        height: auto;
-        overflow: visible;
-    }
-}
-
-
-/* Keep all three primary destinations visible in the compact header.
-   Overview remains available through the logo. */
-@media (max-width: 1100px) {
-    .app-rail .nav > a[href="/list"],
-    .app-rail .nav > a[href="/leaderboard"],
-    .app-rail .nav > a[href="/roulette"] {
-        display: flex !important;
-        visibility: visible !important;
-        opacity: 1 !important;
-        min-width: 0;
-    }
-
-    .app-rail .nav {
-        display: grid !important;
-        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    }
-}
-
-
-/* Final compact-header navigation reset. The nav's first child is Overview;
-   the next three are the only destinations shown in the compact bar. */
-@media (max-width: 1100px) {
     body#app > header.app-rail > .rail-section {
         display: block !important;
-        visibility: visible !important;
         width: 100% !important;
-    }
-
-    body#app > header.app-rail .rail-section > nav.nav {
-        display: grid !important;
-        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-        flex-direction: initial !important;
-        flex-wrap: initial !important;
-        gap: 7px !important;
-        width: 100% !important;
-    }
-
-    body#app > header.app-rail .rail-section > nav.nav > a:nth-child(2),
-    body#app > header.app-rail .rail-section > nav.nav > a:nth-child(3),
-    body#app > header.app-rail .rail-section > nav.nav > a:nth-child(4) {
-        display: flex !important;
-        visibility: visible !important;
-        opacity: 1 !important;
-        width: 100% !important;
+        max-width: 100% !important;
         min-width: 0 !important;
-        flex: initial !important;
+        flex: 0 0 auto !important;
+        box-sizing: border-box !important;
+        overflow: hidden;
+    }
+
+    body#app > header.app-rail > .rail-section > nav.nav {
+        display: grid !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        grid-auto-flow: row !important;
+        gap: 7px !important;
+        box-sizing: border-box !important;
+        overflow: hidden;
+    }
+
+    body#app > header.app-rail > .rail-section > nav.nav > a {
+        display: flex !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        min-height: 42px;
+        flex: none !important;
         grid-column: auto !important;
-    }
-
-    body#app > header.app-rail .rail-section > nav.nav > a:first-child {
-        display: none !important;
-    }
-}
-
-
-/* Compact top bar for every width where the desktop rail no longer fits. */
-@media (min-width: 901px) and (max-width: 1100px) {
-    body#app > header.app-rail {
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: stretch !important;
-        justify-content: flex-start !important;
-        gap: 0 !important;
-        box-sizing: border-box;
-    }
-    body#app > header.app-rail > .rail-brand {
-        display: flex !important;
-        align-items: center;
-        min-width: 0;
-        padding: 0 150px 12px 0 !important;
-        border-bottom: 0 !important;
-    }
-    body#app > header.app-rail .brand-wordmark { min-width: 0; }
-    body#app > header.app-rail .mobile-header-actions {
-        position: absolute !important;
-        top: 12px !important;
-        right: 14px !important;
-        display: flex !important;
-        align-items: center;
-        gap: 8px;
-        height: 38px;
-    }
-    body#app > header.app-rail > .rail-section {
-        display: block !important;
-        width: 100% !important;
-        min-width: 0;
-        padding: 8px 0 0 !important;
-    }
-    body#app > header.app-rail .rail-label,
-    body#app > header.app-rail > .rail-bottom { display: none !important; }
-    body#app > header.app-rail .rail-section > nav.nav {
-        display: grid !important;
-        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-        gap: 7px !important;
-        width: 100% !important;
-        min-width: 0;
-    }
-    body#app > header.app-rail .rail-section > nav.nav > a {
-        display: flex !important;
-        align-items: center;
+        box-sizing: border-box !important;
         justify-content: center;
-        width: 100% !important;
-        min-width: 0 !important;
-        min-height: 43px;
-        padding: 7px 4px;
-        box-sizing: border-box;
         overflow: hidden;
-        border: 1px solid rgba(139,187,146,.16);
-        border-radius: 9px;
-        background: #0D3032;
-        color: #A7BEB2;
-        text-align: center;
+        padding-inline: 4px !important;
     }
-    body#app > header.app-rail .rail-section > nav.nav > a:first-child {
+
+    body#app > header.app-rail > .rail-section > nav.nav > a:first-child {
         display: none !important;
     }
-    body#app > header.app-rail .rail-section > nav.nav > a .rail-icon {
-        display: none !important;
+
+    body#app > header.app-rail > .rail-section > nav.nav > a:nth-child(2),
+    body#app > header.app-rail > .rail-section > nav.nav > a:nth-child(3),
+    body#app > header.app-rail > .rail-section > nav.nav > a:nth-child(4) {
+        display: flex !important;
+        visibility: visible !important;
+        opacity: 1 !important;
     }
-    body#app > header.app-rail .rail-section > nav.nav > a span:last-child {
+
+    body#app > header.app-rail > .rail-section > nav.nav > a > span:last-child {
+        display: block;
         min-width: 0;
+        max-width: 100%;
         overflow: hidden;
-        font-size: 12px;
-        font-weight: 800;
         text-overflow: ellipsis;
         white-space: nowrap;
-    }
-    body#app > header.app-rail .rail-section > nav.nav > a.router-link-active {
-        border-color: var(--gvdL-sage);
-        background: #12544F;
-        color: #F1F6F0;
     }
 }

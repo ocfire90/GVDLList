@@ -284,39 +284,6 @@ textarea:focus {
     border-bottom-color: var(--gvdL-sage);
 }
 
-/* Shared page surfaces: one surface per content group, not nested panels */
-.home-feature-card,
-.home-panel,
-.page-list .list-container,
-.page-list .level-container,
-.page-list .meta-container,
-.page-leaderboard .board-container,
-.page-leaderboard .player-container,
-.account-sidebar,
-.account-content,
-.submit-record-card,
-.submit-record-guidelines {
-    color: var(--gvdL-text);
-    background-color: var(--gvdL-surface);
-    border-color: var(--gvdL-border);
-    box-shadow: none;
-}
-
-.home-feature-card,
-.home-panel,
-.submit-record-card,
-.submit-record-guidelines {
-    border-radius: var(--gvdL-radius-lg);
-}
-
-.home-feature-card:hover {
-    border-color: var(--gvdL-border-strong);
-}
-
-.home-panel {
-    padding: clamp(18px, 2vw, 26px);
-}
-
 .account-sidebar {
     background: #0B2B2E;
     border-right: 1px solid var(--gvdL-border);

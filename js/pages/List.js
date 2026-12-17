@@ -1,5 +1,5 @@
 import { store } from "../main.js";
-import { embed, normalizeDifficulty, getDifficultyFaceUrl } from "../util.js";
+import { embed, normalizeDifficulty, getDifficultyFaceUrl, localize } from "../util.js";
 import { score } from "../score.js";
 import { fetchList } from "../content.js";
 
@@ -72,7 +72,7 @@ export default {
                     <ul class="stats">
                         <li>
                             <div class="type-title-sm">Points</div>
-                            <p>{{ score(selected + 1, 100, level.percentToQualify) }}</p>
+                            <p>{{ localize(score(selected + 1, 100, level.percentToQualify)) }}</p>
                         </li>
                         <li>
                             <div class="type-title-sm">ID</div>

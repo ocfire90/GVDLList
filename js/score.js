@@ -1,10 +1,15 @@
 /**
- * Numbers of decimal digits to round to
+ * Round a point value upward to two decimal places.
  */
-const scale = 3;
+export function round(num) {
+    const value = Number(num) || 0;
+    return Math.ceil((value - 1e-10) * 100) / 100;
+}
 
 /**
- * Calculate the score awarded when having a certain percentage on a list level
+ * Calculate the points awarded for a list level or progress record.
+ * Rank 1 is worth 200 points and rank 150 is worth 5 points.
+ * The existing curve shape is preserved between those endpoints.
  * @param {Number} rank Position on the list
  * @param {Number} percent Percentage of completion
  * @param {Number} minPercent Minimum percentage required
@@ -18,37 +23,14 @@ export function score(rank, percent, minPercent) {
         return 0;
     }
 
-    // Old formula
-    /*
-    let score = (100 / Math.sqrt((rank - 1) / 50 + 0.444444) - 50) *
-        ((percent - (minPercent - 1)) / (100 - (minPercent - 1)));
-    */
-    // New formula
-    let score = (-24.9975*Math.pow(rank-1, 0.4) + 200) *
-        ((percent - (minPercent - 1)) / (100 - (minPercent - 1)));
+    const rankProgress = Math.pow((rank - 1) / 149, 0.4);
+    let points = 200 - 195 * rankProgress;
+    points *= (percent - (minPercent - 1)) / (100 - (minPercent - 1));
+    points = Math.max(0, points);
 
-    score = Math.max(0, score);
-
-    if (percent != 100) {
-        return round(score - score / 3);
+    if (percent !== 100) {
+        points -= points / 3;
     }
 
-    return Math.max(round(score), 0);
-}
-
-export function round(num) {
-    if (!('' + num).includes('e')) {
-        return +(Math.round(num + 'e+' + scale) + 'e-' + scale);
-    } else {
-        var arr = ('' + num).split('e');
-        var sig = '';
-        if (+arr[1] + scale > 0) {
-            sig = '+';
-        }
-        return +(
-            Math.round(+arr[0] + 'e' + sig + (+arr[1] + scale)) +
-            'e-' +
-            scale
-        );
-    }
+    return Math.max(round(points), 0);
 }

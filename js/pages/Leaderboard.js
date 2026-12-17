@@ -369,10 +369,9 @@ export default {
     methods: {
         formatLeaderboardPoints(points) {
             const value = Number(points) || 0;
-            const decimalPlaces = value > 10000 ? 1 : 2;
             return value.toLocaleString(undefined, {
-                minimumFractionDigits: decimalPlaces,
-                maximumFractionDigits: decimalPlaces,
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
             });
         },
 

@@ -155,6 +155,25 @@
     --gvdL-card-border: var(--gvdL-border);
     --gvdL-card-shadow: var(--gvdL-shadow-none);
 
+    /* Semantic feedback */
+    --gvdL-success: #8BBB92;
+    --gvdL-success-surface: rgba(42, 131, 95, 0.12);
+    --gvdL-warning: #D9B45E;
+    --gvdL-warning-surface: rgba(217, 180, 94, 0.12);
+    --gvdL-danger: #D77C78;
+    --gvdL-danger-surface: rgba(215, 124, 120, 0.12);
+    --gvdL-info: #A9C0B3;
+    --gvdL-info-surface: rgba(169, 192, 179, 0.12);
+
+    /* Home page accents */
+    --gvdL-home-glow: rgba(139, 187, 146, 0.13);
+    --gvdL-home-glow-strong: rgba(139, 187, 146, 0.22);
+    --gvdL-home-ring: rgba(139, 187, 146, 0.2);
+    --gvdL-home-feature-primary-start: #0D3032;
+    --gvdL-home-feature-primary-end: #174A43;
+    --gvdL-home-feature-secondary-start: #103A39;
+    --gvdL-home-feature-secondary-end: #123B3A;
+
     /* Application geometry */
     --gvdL-rail: 244px;
 }

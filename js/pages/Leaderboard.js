@@ -1,4 +1,4 @@
-import { fetchLeaderboard, fetchPlayerAccount, fetchPlayerFollowSummary, invalidatePlayerFollowCache } from '../content.js';
+import { fetchLeaderboard, fetchPlayerAccount, fetchPlayerFollowSummary, getCachedPlayerFollowSummary, invalidatePlayerFollowCache } from '../content.js';
 import { localize } from '../util.js';
 import { store, supabase } from '../main.js';
 import Spinner from '../components/Spinner.js';
@@ -475,7 +475,7 @@ export default {
                 if (request !== this.profileRequest) return;
                 this.playerIdentity = identity || null;
                 this.profile = profile || null;
-                await this.loadLeaderboardFollowData();
+                this.loadLeaderboardFollowData();
             } catch (error) {
                 console.error('Failed to load selected player profile:', error);
                 if (request === this.profileRequest) {
@@ -489,8 +489,16 @@ export default {
         async loadLeaderboardFollowData() {
             const identityId = this.playerIdentity?.id;
             if (!identityId) return;
+            const accountId = this.playerIdentity.account_id;
+            const userId = this.store.user?.id;
+            const cached = getCachedPlayerFollowSummary(identityId, accountId, userId);
+            if (cached) {
+                this.followerCount = cached.followerCount;
+                this.isFollowing = cached.isFollowing;
+            }
+
             try {
-                const summary = await fetchPlayerFollowSummary(identityId, this.playerIdentity.account_id, this.store.user?.id);
+                const summary = await fetchPlayerFollowSummary(identityId, accountId, userId);
                 this.followerCount = summary.followerCount;
                 this.isFollowing = summary.isFollowing;
             } catch (error) {

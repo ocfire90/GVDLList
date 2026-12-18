@@ -316,10 +316,7 @@ async function fetchDatabaseList(listKey) {
 }
 
 async function fetchStaticList(indexFile = '_list.json') {
-    // The build creates one complete Main List payload, avoiding a waterfall
-    // of 150 separate level-file requests when the database is slow.
-    if (indexFile === '_list.json') {
-        const controller = new AbortController();
+    const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 5000);
         try {
             const response = await fetch(`${dir}/_main_list_bundle.json`, {
@@ -352,11 +349,16 @@ async function fetchStaticList(indexFile = '_list.json') {
 }
 
 async function fetchListUncached(indexFile = '_list.json') {
+    // Keep the Main List on its original, proven format: load the index file,
+    // then load each level's own JSON data. This preserves all per-level fields
+    // and records without relying on generated bundle files or DB translation.
+    if (indexFile === '_list.json') {
+        return fetchStaticList(indexFile);
+    }
+
     const listKey = databaseListKeys[indexFile];
 
     if (listKey) {
-        // The database contains the current authoritative level metadata and
-        // records. Use the static bundle only if the database request fails.
         const staticListPromise = fetchStaticList(indexFile);
         try {
             const databaseList = await fetchDatabaseList(listKey);

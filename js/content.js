@@ -355,18 +355,16 @@ async function fetchListUncached(indexFile = '_list.json') {
     const listKey = databaseListKeys[indexFile];
 
     if (listKey) {
-        // Start both complete data sources at once. The first fully assembled
-        // list wins, so the page never waits for a slow database before using
-        // the prebuilt static Main List.
+        // The database contains the current authoritative level metadata and
+        // records. Use the static bundle only if the database request fails.
         const staticListPromise = fetchStaticList(indexFile);
-        const databaseListPromise = fetchDatabaseList(listKey)
-            .then(list => list || staticListPromise)
-            .catch(error => {
-                console.error(`Database list load failed for ${listKey}:`, error);
-                return staticListPromise;
-            });
-
-        return Promise.race([databaseListPromise, staticListPromise]);
+        try {
+            const databaseList = await fetchDatabaseList(listKey);
+            if (databaseList) return databaseList;
+        } catch (error) {
+            console.error(`Database list load failed for ${listKey}:`, error);
+        }
+        return staticListPromise;
     }
 
     return fetchStaticList(indexFile);

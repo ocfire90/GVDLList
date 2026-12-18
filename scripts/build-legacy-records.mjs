@@ -29,7 +29,7 @@ async function visit(directory) {
 
             // Every level file gets a bundle entry. Levels without historical
             // records are represented by an empty array, not a missing key.
-            bundle[key] = Array.isArray(parsed.records) ? parsed.records : [];
+            bundle[key] = { ...parsed, records: Array.isArray(parsed.records) ? parsed.records : [] };
         } catch (error) {
             console.warn('Skipping invalid legacy level file ' + fullPath + ':', error.message);
         }

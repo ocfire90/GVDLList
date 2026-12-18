@@ -41,9 +41,7 @@ export default {
 
         qualifyingPercentage() {
             if (!this.selectedLevel) return 100;
-            return this.selectedLevel.position <= 75
-                ? Number(this.selectedLevel.percentToQualify || 100)
-                : 100;
+            return this.selectedLevel.position <= 75 ? 65 : 100;
         },
 
         isCompletion() {
@@ -207,8 +205,8 @@ export default {
             }
 
             if (!Number.isFinite(percentage) || percentage <= 0 || percentage > 100 ||
-                percentage < (level.position > 75 ? 100 : level.percentToQualify)) {
-                this.errorMessage = `This level requires at least ${level.position > 75 ? 100 : level.percentToQualify}% to qualify for a GVDL record.`;
+                percentage < this.qualifyingPercentage) {
+                this.errorMessage = `This level requires at least ${this.qualifyingPercentage}% to qualify for a GVDL record.`;
                 return;
             }
 
@@ -353,7 +351,7 @@ export default {
                                         id="record-percentage"
                                         v-model="draft.percentage"
                                         type="number"
-                                         :min="selectedLevel ? (selectedLevel.position > 75 ? 100 : qualifyingPercentage) : 0.01"
+                                         :min="selectedLevel ? qualifyingPercentage : 0.01"
                                         max="100"
                                         step="0.01"
                                         placeholder="100"
@@ -362,7 +360,7 @@ export default {
                                     <span>%</span>
                                 </div>
                                 <small v-if="selectedLevel">
-                                    {{ isCompletion ? '100% is recorded as a completion.' : 'At least ' + (selectedLevel.position > 75 ? 100 : qualifyingPercentage) + '% is required. Accepted results below 100% are recorded as progress.' }}
+                                    {{ isCompletion ? '100% is recorded as a completion.' : 'At least ' + qualifyingPercentage + '% is required. Accepted results below 100% are recorded as progress.' }}
                                 </small>
                                 <small v-else>Enter the highest percentage you achieved.</small>
                             </div>
@@ -413,6 +411,8 @@ export default {
 
                     <aside class="submit-record-guidelines">
                         <h2>Submission requirements</h2>
+                        <p>Top 75 levels require at least 65%. Levels ranked #76–150 require 100%.</p>
+                        <p>Legacy levels (#151 and below) are closed to new record submissions. Existing historical records remain visible.</p>
                         <p>Video proof is optional. When supplied, it must clearly demonstrate the submitted record and follow the GVDL rules.</p>
                         <ul>
                             <li>No hacks. FPS bypass is allowed up to 360 FPS.</li>

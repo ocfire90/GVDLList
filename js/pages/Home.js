@@ -23,7 +23,11 @@ const changeLabel = action => ({
 
 const primaryListUpdates = levels => {
     const sorted = (levels || [])
-        .filter(item => item.main_list_change?.changed_at && item.main_list_change.is_primary_change !== false)
+        .filter(item => {
+            const change = item.main_list_change;
+            if (!change?.changed_at || change.is_primary_change === false) return false;
+            return !(change.action === 'moved' && Number(change.old_position) > 150 && Number(change.new_position) > 150);
+        })
         .sort((a, b) => new Date(b.main_list_change.changed_at) - new Date(a.main_list_change.changed_at));
 
     // Older events predate the primary-change marker. Collapse rapid batches
@@ -206,11 +210,19 @@ export default {
         positionLabel(position) {
             return position > 150 ? 'Legacy' : `#${position}`;
         },
+        entryDisplacementText(change) {
+            const details = [];
+            if (change.pushed_to_extended) details.push(`pushing ${change.pushed_to_extended} into the Extended List`);
+            if (change.pushed_to_legacy) details.push(`${change.pushed_to_legacy} into Legacy`);
+            return details.length ? ', ' + details.join(' and ') : '';
+        },
         positionText(change) {
             if (change.action === 'added') {
-                return change.new_position > 150
-                    ? 'Entered the Legacy List'
-                    : change.new_position ? `Entered at #${change.new_position}` : 'Added to the list';
+                if (change.new_position > 150) return 'Entered the Legacy List';
+                if (change.new_position && change.new_position <= 75) {
+                    return `Entered at #${change.new_position}${this.entryDisplacementText(change)}`;
+                }
+                return change.new_position ? `Entered at #${change.new_position}` : 'Added to the list';
             }
             if (change.action === 'removed') {
                 return change.old_position > 150
@@ -218,7 +230,16 @@ export default {
                     : change.old_position ? `Removed from #${change.old_position}` : 'Removed from the list';
             }
             if (change.action === 'moved') {
-                if (change.old_position > 150 && change.new_position > 150) return 'Moved within the Legacy List';
+                if (change.old_position > 150 && change.new_position <= 150) {
+                    return change.new_position <= 75
+                        ? `Left Legacy and entered at #${change.new_position}${this.entryDisplacementText(change)}`
+                        : `Left the Legacy List for #${change.new_position}`;
+                }
+                if (change.old_position <= 150 && change.new_position > 150) return 'Entered the Legacy List';
+                if (change.old_position > 150 && change.new_position > 150) return '';
+                if (change.old_position > 75 && change.new_position <= 75) {
+                    return `Moved into the Top 75 at #${change.new_position}${this.entryDisplacementText(change)}`;
+                }
                 return `Moved from ${this.positionLabel(change.old_position)} to ${this.positionLabel(change.new_position)}`;
             }
             return 'Main List updated';

@@ -2141,3 +2141,189 @@ main.page-list {
     stroke-linecap: round;
     stroke-linejoin: round;
 }
+
+
+/* Submit Record desktop layout guard.
+   Keep the page's original two-column form and compact field hierarchy
+   after the shared component styles are loaded. */
+@media (min-width: 851px) {
+    body#app .app-main main.page-submit-record {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        min-height: 0;
+        height: auto;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    body#app .app-main .page-submit-record .submit-record-container {
+        width: min(1120px, 100%);
+        min-height: 100%;
+        margin: 0 auto;
+        padding: 54px 32px 70px;
+        box-sizing: border-box;
+    }
+
+    body#app .app-main .page-submit-record .submit-record-heading {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 30px;
+    }
+
+    body#app .app-main .page-submit-record .submit-record-heading h1 {
+        margin: 0;
+        font-size: 38px;
+        line-height: 1.15;
+        font-weight: 800;
+        letter-spacing: -1.2px;
+    }
+
+    body#app .app-main .page-submit-record .submit-record-heading p {
+        max-width: 580px;
+        margin: 10px 0 0;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    body#app .app-main .page-submit-record .submit-record-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.55fr) minmax(260px, .85fr);
+        align-items: start;
+        gap: 20px;
+    }
+
+    body#app .app-main .page-submit-record .submit-record-card,
+    body#app .app-main .page-submit-record .submit-record-guidelines {
+        min-width: 0;
+        box-sizing: border-box;
+        padding: 28px;
+        border: 1px solid var(--gvdL-card-border);
+        border-radius: var(--gvdL-panel-radius);
+        background: #0D3032;
+        box-shadow: var(--gvdL-card-shadow);
+    }
+
+    body#app .app-main .page-submit-record .submit-record-form {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    body#app .app-main .page-submit-record .submit-record-card-heading {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 20px;
+        margin-bottom: 4px;
+        border-bottom: 1px solid var(--gvdL-line);
+    }
+
+    body#app .app-main .page-submit-record .submit-record-card-heading h2,
+    body#app .app-main .page-submit-record .submit-record-guidelines h2 {
+        margin: 0;
+        font-size: 20px;
+        line-height: 1.25;
+        font-weight: 800;
+    }
+
+    body#app .app-main .page-submit-record .submit-record-card-heading p {
+        margin: 5px 0 0;
+        font-size: 12px;
+    }
+
+    body#app .app-main .page-submit-record .submit-record-field {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        min-width: 0;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    body#app .app-main .page-submit-record .submit-record-field > label,
+    body#app .app-main .page-submit-record label.submit-record-field,
+    body#app .app-main .page-submit-record .submit-record-field > span {
+        font-size: 12px;
+        line-height: 1.4;
+        font-weight: 700;
+    }
+
+    body#app .app-main .page-submit-record .submit-record-field input,
+    body#app .app-main .page-submit-record .submit-record-field select,
+    body#app .app-main .page-submit-record .submit-record-choose-level {
+        width: 100%;
+        min-width: 0;
+        min-height: 44px;
+        box-sizing: border-box;
+        padding: 10px 13px;
+        border: 1px solid var(--gvdL-control-border);
+        border-radius: var(--gvdL-control-radius);
+        background: #092328;
+        color: var(--gvdL-text);
+        font-family: var(--font-family);
+        font-size: 13px;
+        line-height: 1.4;
+    }
+
+    body#app .app-main .page-submit-record .submit-record-field small {
+        font-size: 11px;
+        line-height: 1.55;
+    }
+
+    body#app .app-main .page-submit-record .submit-record-percentage-input {
+        position: relative;
+        width: min(220px, 100%);
+    }
+
+    body#app .app-main .page-submit-record .submit-record-percentage-input input {
+        padding-right: 42px;
+    }
+
+    body#app .app-main .page-submit-record .submit-record-preview {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 14px;
+        padding: 15px;
+        border: 1px solid rgba(139,187,146,.22);
+        border-radius: 8px;
+        background: rgba(18,84,79,.16);
+    }
+
+    body#app .app-main .page-submit-record .submit-record-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding-top: 18px;
+        border-top: 1px solid var(--gvdL-line);
+    }
+
+    body#app .app-main .page-submit-record .submit-record-footer p {
+        max-width: 320px;
+        margin: 0;
+        font-size: 11px;
+        line-height: 1.55;
+    }
+
+    body#app .app-main .page-submit-record .submit-record-button {
+        min-height: 44px;
+        padding: 0 18px;
+        font-size: 12px;
+    }
+
+    body#app .app-main .page-submit-record .submit-record-guidelines {
+        padding: 24px;
+    }
+
+    body#app .app-main .page-submit-record .submit-record-guidelines > p,
+    body#app .app-main .page-submit-record .submit-record-guidelines li,
+    body#app .app-main .page-submit-record .submit-record-review-note p {
+        font-size: 12px;
+        line-height: 1.65;
+    }
+}

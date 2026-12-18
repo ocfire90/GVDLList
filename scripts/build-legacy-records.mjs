@@ -25,7 +25,7 @@ async function visit(directory) {
 
             const key = relative(dataDirectory.pathname, fullPath)
                 .replace(/\\\\/g, '/')
-                .replace(/\\.json$/i, '');
+                .replace(/\.json$/i, '');
 
             // Every level file gets a bundle entry. Levels without historical
             // records are represented by an empty array, not a missing key.

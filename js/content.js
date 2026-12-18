@@ -312,17 +312,37 @@ async function fetchListUncached(indexFile = '_list.json') {
     const listKey = databaseListKeys[indexFile];
 
     if (listKey) {
-        const databaseList = await fetchDatabaseList(listKey);
+        // The database-backed list is preferred, but it must never be able
+        // to hold the entire page on its loading state indefinitely.
+        let databaseTimeout;
+        const databaseList = await Promise.race([
+            fetchDatabaseList(listKey),
+            new Promise(resolve => {
+                databaseTimeout = setTimeout(() => resolve(null), 8000);
+            }),
+        ]).finally(() => clearTimeout(databaseTimeout));
 
         if (databaseList) {
             return databaseList;
         }
+
+        console.warn(`The ${listKey} database list did not finish in time; using the static list fallback.`);
     }
 
-    // Preserve the original JSON fallback.
-    const listResult = await fetch(`${dir}/${indexFile}`);
+    // Preserve the original JSON fallback, with a bounded network request.
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    let listResult;
+    try {
+        listResult = await fetch(`${dir}/${indexFile}`, {
+            signal: controller.signal,
+        });
+    } finally {
+        clearTimeout(timeout);
+    }
 
     try {
+        if (!listResult.ok) throw new Error(`HTTP ${listResult.status}`);
         const list = await listResult.json();
 
         return await Promise.all(

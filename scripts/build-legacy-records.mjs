@@ -38,3 +38,16 @@ async function visit(directory) {
 await visit(dataDirectory.pathname);
 await writeFile(outputPath, JSON.stringify(bundle));
 console.log('Built legacy records bundle with ' + Object.keys(bundle).length + ' levels.');
+
+const mainListPaths = JSON.parse(await readFile(new URL('../data/_list.json', import.meta.url), 'utf8'));
+const mainListBundle = await Promise.all(mainListPaths.map(async path => {
+    try {
+        const level = JSON.parse(await readFile(join(dataDirectory.pathname, path + '.json'), 'utf8'));
+        return [{ ...level, path, records: Array.isArray(level.records) ? level.records : [] }, null];
+    } catch (error) {
+        console.warn('Skipping unavailable Main List level ' + path + ':', error.message);
+        return [null, path];
+    }
+}));
+await writeFile(new URL('../data/_main_list_bundle.json', import.meta.url), JSON.stringify(mainListBundle));
+console.log('Built Main List bundle with ' + mainListBundle.length + ' levels.');

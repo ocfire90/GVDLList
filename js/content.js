@@ -324,14 +324,13 @@ async function fetchListUncached(indexFile = '_list.json') {
     const listKey = databaseListKeys[indexFile];
 
     if (listKey) {
-        const staticListPromise = fetchStaticList(indexFile);
         try {
             const databaseList = await fetchDatabaseList(listKey);
             if (databaseList) return databaseList;
         } catch (error) {
             console.error(`Database list load failed for ${listKey}:`, error);
         }
-        return staticListPromise;
+        return fetchStaticList(indexFile);
     }
 
     return fetchStaticList(indexFile);

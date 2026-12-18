@@ -91,29 +91,30 @@ async function fetchJsonLevel(path, rank) {
 
 async function formatDatabaseLevel(databaseLevel, rank, databaseRecords = null, legacyRecordsBundle = null) {
     const legacyPath = databaseLevel.legacy_path;
+    let legacyLevel = null;
     let legacyRecords = [];
 
-    // Use the single generated bundle for historical records. Fall back to
-    // individual JSON files only when the bundle is unavailable or incomplete.
+    // The generated bundle carries the complete original JSON object so the
+    // database can supply current list membership while legacy files fill
+    // fields that have not yet been migrated.
     if (legacyPath) {
-        const bundledRecords = legacyRecordsBundle?.[legacyPath];
-        if (Array.isArray(bundledRecords)) {
-            legacyRecords = bundledRecords;
+        const bundledLevel = legacyRecordsBundle?.[legacyPath];
+
+        if (bundledLevel && !Array.isArray(bundledLevel) && typeof bundledLevel === 'object') {
+            legacyLevel = bundledLevel;
+        } else if (Array.isArray(bundledLevel)) {
+            // Backwards compatibility with the previous records-only bundle.
+            legacyRecords = bundledLevel;
         } else {
             try {
-                const legacyLevel = await fetchLevelJson(legacyPath);
-                legacyRecords = Array.isArray(legacyLevel.records)
-                    ? legacyLevel.records
-                    : [];
+                legacyLevel = await fetchLevelJson(legacyPath);
             } catch (error) {
-                console.error(
-                    `Could not load complete legacy data for ${legacyPath}:`,
-                    error
-                );
-                // Keep each level atomic: if its historical records cannot be
-                // loaded, show an error row rather than a partially populated level.
-                return [null, legacyPath];
+                console.error(`Could not load legacy data for ${legacyPath}:`, error);
             }
+        }
+
+        if (Array.isArray(legacyLevel?.records)) {
+            legacyRecords = legacyLevel.records;
         }
     }
 
@@ -122,11 +123,7 @@ async function formatDatabaseLevel(databaseLevel, rank, databaseRecords = null, 
             .filter(record => !record.is_first_victor)
             .map(record => {
                 const percentage = Number(record.percentage);
-
-                if (percentage >= 100) {
-                    return record.player_name;
-                }
-
+                if (percentage >= 100) return record.player_name;
                 return {
                     user: record.player_name,
                     percent: percentage,
@@ -136,55 +133,46 @@ async function formatDatabaseLevel(databaseLevel, rank, databaseRecords = null, 
             .filter(record => typeof record === 'string' ? !!record : !!record.user)
         : [];
 
-    // Keep legacy entries first so their existing links and formatting survive.
-    // Merge database-only records and avoid duplicate player/percentage entries.
     const records = [];
     const seenRecords = new Set();
-
     [...legacyRecords, ...databaseLevelRecords].forEach(record => {
         const key = typeof record === 'string'
             ? `completion:${record.trim().toLowerCase()}`
             : `progress:${String(record.user || '').trim().toLowerCase()}:${Number(record.percent)}`;
-
         if (!key || key.endsWith(':') || seenRecords.has(key)) return;
         seenRecords.add(key);
         records.push(record);
     });
 
+    const legacy = legacyLevel || {};
+    const creators = Array.isArray(databaseLevel.creators) && databaseLevel.creators.length
+        ? databaseLevel.creators
+        : (legacy.creators || []);
+
     return [
         {
-            id:
-                databaseLevel.game_id == null
-                    ? null
-                    : Number(databaseLevel.game_id),
-
+            id: databaseLevel.game_id == null
+                ? (legacy.id ?? null)
+                : Number(databaseLevel.game_id),
             databaseId: databaseLevel.id,
-            name: databaseLevel.name,
-            author: databaseLevel.author || '',
-            creators: databaseLevel.creators || [],
-            verifier: databaseLevel.verifier || '',
-            verification: databaseLevel.verification_url || '',
-            showcase: databaseLevel.showcase_url || '',
-
-            percentToQualify:
-                databaseLevel.percent_to_qualify == null
-                    ? 100
-                    : String(databaseLevel.percent_to_qualify),
-
+            name: databaseLevel.name || legacy.name || '',
+            author: databaseLevel.author || legacy.author || '',
+            creators,
+            verifier: databaseLevel.verifier || legacy.verifier || '',
+            verification: databaseLevel.verification_url || legacy.verification || '',
+            showcase: databaseLevel.showcase_url || legacy.showcase || '',
+            percentToQualify: databaseLevel.percent_to_qualify == null
+                ? (legacy.percentToQualify == null ? '100' : String(legacy.percentToQualify))
+                : String(databaseLevel.percent_to_qualify),
+            password: legacy.password || 'Unknown',
             records,
-
-            firstVictor: databaseLevel.first_victor_name || '',
-            spreadsheetRank:
-                databaseLevel.spreadsheet_rank || rank + 1,
-
-            difficulty: databaseLevel.difficulty || '',
-            enjoyment: databaseLevel.enjoyment || '',
-
-            pointsReward:
-                databaseLevel.points_reward == null
-                    ? ''
-                    : String(databaseLevel.points_reward),
-
+            firstVictor: databaseLevel.first_victor_name || legacy.firstVictor || '',
+            spreadsheetRank: databaseLevel.spreadsheet_rank || legacy.spreadsheetRank || rank + 1,
+            difficulty: databaseLevel.difficulty || legacy.difficulty || '',
+            enjoyment: databaseLevel.enjoyment || legacy.enjoyment || '',
+            pointsReward: databaseLevel.points_reward == null
+                ? (legacy.pointsReward == null ? '' : String(legacy.pointsReward))
+                : String(databaseLevel.points_reward),
             path: legacyPath || databaseLevel.id,
         },
         null,
@@ -270,16 +258,7 @@ async function fetchDatabaseList(listKey) {
             }
         }
 
-        // The database path is only usable when the generated legacy bundle
-        // contains every required level. Otherwise let the complete static list
-        // bundle win instead of triggering dozens of individual file requests.
         const legacyRecordsBundle = await legacyRecordsBundlePromise;
-        if (data.some(entry => {
-            const path = entry.levels?.legacy_path;
-            return path && !Array.isArray(legacyRecordsBundle?.[path]);
-        })) {
-            return null;
-        }
 
         return await Promise.all(
             data.map(async (entry, index) => {
@@ -342,13 +321,6 @@ async function fetchStaticList(indexFile = '_list.json') {
 }
 
 async function fetchListUncached(indexFile = '_list.json') {
-    // Keep the Main List on its original, proven format: load the index file,
-    // then load each level's own JSON data. This preserves all per-level fields
-    // and records without relying on generated bundle files or DB translation.
-    if (indexFile === '_list.json') {
-        return fetchStaticList(indexFile);
-    }
-
     const listKey = databaseListKeys[indexFile];
 
     if (listKey) {

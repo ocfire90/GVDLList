@@ -317,29 +317,22 @@ async function fetchDatabaseList(listKey) {
 
 async function fetchStaticList(indexFile = '_list.json') {
     const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 5000);
-        try {
-            const response = await fetch(`${dir}/_main_list_bundle.json`, {
-                signal: controller.signal,
-            });
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            return await response.json();
-        } catch (error) {
-            console.warn('Main List bundle unavailable; using individual level files:', error);
-        } finally {
-            clearTimeout(timeout);
-        }
-    }
-
-    const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 8000);
+
     try {
         const response = await fetch(`${dir}/${indexFile}`, {
             signal: controller.signal,
         });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
         const list = await response.json();
-        return await Promise.all(list.map((path, rank) => fetchJsonLevel(path, rank)));
+        if (!Array.isArray(list)) {
+            throw new Error(`Invalid list index: ${indexFile}`);
+        }
+
+        return await Promise.all(
+            list.map((path, rank) => fetchJsonLevel(path, rank))
+        );
     } catch (error) {
         console.error('Failed to load static list:', error);
         return null;

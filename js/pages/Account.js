@@ -202,24 +202,18 @@ export default {
             }
             if (this.bulkUpdateSort !== 'missing-first') return levels;
 
-            const fixedDrafts = new Set(
-                levels.filter(level => this.isBulkUpdateDirty(level)).map(level => level.id)
-            );
-            const sortable = levels
-                .filter(level => !fixedDrafts.has(level.id))
+            // Sort from persisted values only. Draft input must never change row
+            // positions while the administrator is typing; saved data refreshes
+            // the order after saveBulkUpdate updates the level objects.
+            return levels
                 .map((level, index) => ({ level, index }))
                 .sort((a, b) => {
                     const missingDifference =
-                        Number(this.isBulkUpdateMissing(b.level)) -
-                        Number(this.isBulkUpdateMissing(a.level));
+                        Number(this.isBulkUpdateFieldMissing(b.level, this.bulkUpdateType)) -
+                        Number(this.isBulkUpdateFieldMissing(a.level, this.bulkUpdateType));
                     return missingDifference || a.index - b.index;
                 })
                 .map(item => item.level);
-
-            let nextSortableIndex = 0;
-            return levels.map(level => (
-                fixedDrafts.has(level.id) ? level : sortable[nextSortableIndex++]
-            ));
         },
 
         filteredBulkUpdateLevels() {

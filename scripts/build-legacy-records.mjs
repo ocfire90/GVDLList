@@ -22,13 +22,14 @@ async function visit(directory) {
 
         try {
             const parsed = JSON.parse(await readFile(fullPath, 'utf8'));
-            if (!Array.isArray(parsed.records)) continue;
 
             const key = relative(dataDirectory.pathname, fullPath)
-                .replace(/\\/g, '/')
-                .replace(/\.json$/i, '');
+                .replace(/\\\\/g, '/')
+                .replace(/\\.json$/i, '');
 
-            bundle[key] = parsed.records;
+            // Every level file gets a bundle entry. Levels without historical
+            // records are represented by an empty array, not a missing key.
+            bundle[key] = Array.isArray(parsed.records) ? parsed.records : [];
         } catch (error) {
             console.warn('Skipping invalid legacy level file ' + fullPath + ':', error.message);
         }

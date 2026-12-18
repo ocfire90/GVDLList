@@ -2327,3 +2327,41 @@ main.page-list {
         line-height: 1.65;
     }
 }
+
+
+/* Tighten the requirements panel's internal rhythm on desktop. */
+@media (min-width: 851px) {
+    body#app .app-main .page-submit-record .submit-record-guidelines {
+        padding: 24px 22px 22px;
+    }
+
+    body#app .app-main .page-submit-record .submit-record-guidelines h2 {
+        margin: 0 0 7px;
+    }
+
+    body#app .app-main .page-submit-record .submit-record-guidelines > p {
+        margin: 0;
+        line-height: 1.55;
+    }
+
+    body#app .app-main .page-submit-record .submit-record-guidelines ul {
+        display: grid;
+        gap: 8px;
+        padding-left: 17px;
+        margin: 14px 0 0;
+    }
+
+    body#app .app-main .page-submit-record .submit-record-guidelines li {
+        padding-left: 1px;
+        line-height: 1.55;
+    }
+
+    body#app .app-main .page-submit-record .submit-record-review-note {
+        padding: 13px 14px;
+        margin-top: 17px;
+    }
+
+    body#app .app-main .page-submit-record .submit-record-review-note strong {
+        margin-bottom: 4px;
+    }
+}

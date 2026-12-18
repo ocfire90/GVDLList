@@ -540,7 +540,7 @@ export default {
             const normalized = String(value).trim().toLowerCase();
             if (type === 'minimum-percent') {
                 if (normalized === '' || normalized === 'unknown') return true;
-                return false;
+                return Number(normalized) === 100;
             }
             return normalized === '' || normalized === '0' || normalized === 'unknown';
         },

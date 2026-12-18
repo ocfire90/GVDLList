@@ -1,7 +1,7 @@
 import { supabase, store } from '../main.js';
 
 const ENJOYMENT_GRADES = ['S+', 'S', 'A+', 'A', 'B+', 'B', 'C+', 'C', 'D', 'F', 'F-'];
-const DIFFICULTIES = ['Easy', 'Medium', 'Hard -', 'Hard', 'Hard +', 'Extreme -', 'Extreme', 'Extreme +', 'Insane -', 'Insane', 'Insane +'];
+const DIFFICULTIES = ['Easy Demon', 'Medium Demon', 'Hard Demon', 'Insane Demon', 'Extreme Demon', 'Non-demon'];
 
 export default {
     data: () => ({
@@ -12,10 +12,11 @@ export default {
             verifier: '',
             gameId: '',
             verificationUrl: '',
-            difficulty: 'Hard',
+            difficulty: 'Hard Demon',
             enjoyment: 'B',
             position: 75,
         },
+        difficulties: DIFFICULTIES,
         submitting: false,
         errorMessage: '',
         successMessage: '',
@@ -85,7 +86,7 @@ export default {
                     verifier: '',
                     gameId: '',
                     verificationUrl: '',
-                    difficulty: 'Hard',
+                    difficulty: 'Hard Demon',
                     enjoyment: 'B',
                     position: 75,
                 };
@@ -155,14 +156,14 @@ export default {
                         </label>
 
                         <label class="submit-record-field">
-                            <span>GRAB Game ID <small>(optional)</small></span>
+                            <span>Level ID <small>(optional)</small></span>
                             <input v-model.trim="draft.gameId" placeholder="Level ID" />
                         </label>
 
                         <label class="submit-record-field">
                             <span>Recommended difficulty</span>
                             <select v-model="draft.difficulty" required>
-                                <option v-for="difficulty in ['Easy', 'Medium', 'Hard -', 'Hard', 'Hard +', 'Extreme -', 'Extreme', 'Extreme +', 'Insane -', 'Insane', 'Insane +']" :key="difficulty" :value="difficulty">{{ difficulty }}</option>
+                                <option v-for="difficulty in difficulties" :key="difficulty" :value="difficulty">{{ difficulty }}</option>
                             </select>
                         </label>
 

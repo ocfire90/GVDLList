@@ -3625,8 +3625,8 @@ export default {
                                                     </label>
                                                     <label>Difficulty
                                                         <select v-model="levelEditorDraft.difficulty">
-                                                            <option value="Extreme Demon">Extreme Demon</option>
                                                             <option value="Insane Demon">Insane Demon</option>
+                                                            <option value="Extreme Demon">Extreme Demon</option>
                                                             <option value="Hard Demon">Hard Demon</option>
                                                             <option value="Medium Demon">Medium Demon</option>
                                                             <option value="Easy Demon">Easy Demon</option>

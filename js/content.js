@@ -270,9 +270,16 @@ async function fetchDatabaseList(listKey) {
             }
         }
 
-        // One small static bundle replaces a separate request for every
-        // legacy level file, avoiding a long waterfall of network requests.
+        // The database path is only usable when the generated legacy bundle
+        // contains every required level. Otherwise let the complete static list
+        // bundle win instead of triggering dozens of individual file requests.
         const legacyRecordsBundle = await legacyRecordsBundlePromise;
+        if (data.some(entry => {
+            const path = entry.levels?.legacy_path;
+            return path && !Array.isArray(legacyRecordsBundle?.[path]);
+        })) {
+            return null;
+        }
 
         return await Promise.all(
             data.map(async (entry, index) => {
@@ -308,52 +315,61 @@ async function fetchDatabaseList(listKey) {
     }
 }
 
+async function fetchStaticList(indexFile = '_list.json') {
+    // The build creates one complete Main List payload, avoiding a waterfall
+    // of 150 separate level-file requests when the database is slow.
+    if (indexFile === '_list.json') {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 5000);
+        try {
+            const response = await fetch(`${dir}/_main_list_bundle.json`, {
+                signal: controller.signal,
+            });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            return await response.json();
+        } catch (error) {
+            console.warn('Main List bundle unavailable; using individual level files:', error);
+        } finally {
+            clearTimeout(timeout);
+        }
+    }
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    try {
+        const response = await fetch(`${dir}/${indexFile}`, {
+            signal: controller.signal,
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const list = await response.json();
+        return await Promise.all(list.map((path, rank) => fetchJsonLevel(path, rank)));
+    } catch (error) {
+        console.error('Failed to load static list:', error);
+        return null;
+    } finally {
+        clearTimeout(timeout);
+    }
+}
+
 async function fetchListUncached(indexFile = '_list.json') {
     const listKey = databaseListKeys[indexFile];
 
     if (listKey) {
-        // The database-backed list is preferred, but it must never be able
-        // to hold the entire page on its loading state indefinitely.
-        let databaseTimeout;
-        const databaseList = await Promise.race([
-            fetchDatabaseList(listKey),
-            new Promise(resolve => {
-                databaseTimeout = setTimeout(() => resolve(null), 8000);
-            }),
-        ]).finally(() => clearTimeout(databaseTimeout));
+        // Start both complete data sources at once. The first fully assembled
+        // list wins, so the page never waits for a slow database before using
+        // the prebuilt static Main List.
+        const staticListPromise = fetchStaticList(indexFile);
+        const databaseListPromise = fetchDatabaseList(listKey)
+            .then(list => list || staticListPromise)
+            .catch(error => {
+                console.error(`Database list load failed for ${listKey}:`, error);
+                return staticListPromise;
+            });
 
-        if (databaseList) {
-            return databaseList;
-        }
-
-        console.warn(`The ${listKey} database list did not finish in time; using the static list fallback.`);
+        return Promise.race([databaseListPromise, staticListPromise]);
     }
 
-    // Preserve the original JSON fallback, with a bounded network request.
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 8000);
-    let listResult;
-    try {
-        listResult = await fetch(`${dir}/${indexFile}`, {
-            signal: controller.signal,
-        });
-    } finally {
-        clearTimeout(timeout);
-    }
-
-    try {
-        if (!listResult.ok) throw new Error(`HTTP ${listResult.status}`);
-        const list = await listResult.json();
-
-        return await Promise.all(
-            list.map(async (path, rank) => {
-                return fetchJsonLevel(path, rank);
-            })
-        );
-    } catch (error) {
-        console.error('Failed to load list:', error);
-        return null;
-    }
+    return fetchStaticList(indexFile);
 }
 
 export function fetchList(indexFile = '_list.json') {

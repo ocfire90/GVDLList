@@ -3326,7 +3326,7 @@ export default {
                                                     <label>
                                                         Final difficulty
                                                         <select v-model="submission.reviewDifficulty">
-                                                            <option v-for="difficulty in ['Extreme Demon', 'Insane Demon', 'Hard Demon', 'Medium Demon', 'Easy Demon', 'Non-demon']" :key="difficulty" :value="difficulty">{{ difficulty }}</option>
+                                                            <option v-for="difficulty in ['Insane Demon', 'Extreme Demon', 'Hard Demon', 'Medium Demon', 'Easy Demon', 'Non-demon']" :key="difficulty" :value="difficulty">{{ difficulty }}</option>
                                                         </select>
                                                     </label>
                                                     <label>

@@ -185,6 +185,8 @@ export default {
         mobileLevelOpen: false,
         errors: [],
         placementHistory: [],
+        placementDisplacement: { extended: null, legacy: null },
+        latestPlacementChangeAt: null,
         placementHistoryLoading: false,
         placementHistoryError: false,
         placementHistoryRequestId: 0,
@@ -306,8 +308,31 @@ export default {
                     .order('changed_at', { ascending: false });
 
                 if (error) throw error;
+
+                const [{ data: latestChange, error: latestChangeError }, { data: boundaryLevels, error: boundaryError }] = await Promise.all([
+                    supabase
+                        .from('level_placement_history')
+                        .select('changed_at')
+                        .eq('list_key', 'main')
+                        .order('changed_at', { ascending: false })
+                        .limit(1)
+                        .maybeSingle(),
+                    supabase
+                        .from('levels')
+                        .select('name, spreadsheet_rank')
+                        .in('spreadsheet_rank', [76, 151])
+                ]);
+
+                if (latestChangeError) throw latestChangeError;
+                if (boundaryError) throw boundaryError;
+
                 if (requestId === this.placementHistoryRequestId) {
                     this.placementHistory = data || [];
+                    this.latestPlacementChangeAt = latestChange?.changed_at || null;
+                    this.placementDisplacement = {
+                        extended: boundaryLevels?.find(level => level.spreadsheet_rank === 76)?.name || null,
+                        legacy: boundaryLevels?.find(level => level.spreadsheet_rank === 151)?.name || null
+                    };
                 }
             } catch (error) {
                 console.error('Failed to load level placement history:', error);
@@ -343,9 +368,21 @@ export default {
 
         placementEventDescription(event) {
             if (event.action === 'added') {
-                return event.new_position > 150
-                    ? 'Entered the Legacy List'
-                    : event.new_position ? `Entered at #${event.new_position}` : 'Added to the list';
+                if (event.new_position > 150) return 'Entered the Legacy List';
+                if (!event.new_position) return 'Added to the list';
+
+                const isLatestListUpdate = this.latestPlacementChangeAt
+                    && new Date(event.changed_at).getTime() === new Date(this.latestPlacementChangeAt).getTime();
+
+                if (isLatestListUpdate && event.new_position <= 75) {
+                    const extended = this.placementDisplacement.extended;
+                    const legacy = this.placementDisplacement.legacy;
+                    if (extended && legacy) {
+                        return `Entered at #${event.new_position}, pushing ${extended} into the Extended List and ${legacy} into Legacy`;
+                    }
+                }
+
+                return `Entered at #${event.new_position}`;
             }
             if (event.action === 'removed') {
                 return event.old_position > 150

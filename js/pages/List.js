@@ -253,6 +253,7 @@ export default {
         embed,
         score,
         normalizeDifficulty,
+        localize,
 
         playerUrl(player) {
             return `#/leaderboard?player=${encodeURIComponent(player)}`;

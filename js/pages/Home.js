@@ -146,7 +146,12 @@ export default {
                                     <span class="home-update-marker" :class="'is-' + update.change.action"></span>
                                     <div class="home-update-content">
                                         <div class="home-update-title">
-                                            <strong>{{ update.levelName }}</strong>
+                                            <router-link
+                                                v-if="update.levelPath"
+                                                :to="{ path: '/list', query: { level: update.levelPath } }"
+                                                class="home-update-level-link"
+                                            >{{ update.levelName }}</router-link>
+                                            <strong v-else>{{ update.levelName }}</strong>
                                             <span class="home-update-type">{{ changeText(update.change.action) }}</span>
                                         </div>
                                         <p>{{ positionText(update.change) }}</p>
@@ -274,6 +279,7 @@ export default {
                 .map(item => ({
                     id: item.id,
                     levelName: item.name,
+                    levelPath: list?.find(([level]) => level?.databaseId === item.id)?.[0]?.path || null,
                     change: item.main_list_change,
                 }));
 

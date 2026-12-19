@@ -51,8 +51,13 @@ main.page-submit-record {
 }
 
 .submit-record-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     flex: 0 0 auto;
-    padding: 10px 14px;
+    min-height: 44px;
+    padding: 10px 16px;
+    text-align: center;
     border: 1px solid color-mix(in srgb, var(--color-on-background) 15%, transparent);
     border-radius: 7px;
     color: inherit;
@@ -413,6 +418,7 @@ main.page-submit-record {
 .submit-record-heading-actions {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
     flex-wrap: wrap;
     gap: 8px;
 }

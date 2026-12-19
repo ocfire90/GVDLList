@@ -25,7 +25,7 @@ export default {
                     />
                 </div>
                 <table class="list" v-if="list">
-                    <template v-for="entry in filteredList" :key="entry.level?.path || entry.err || entry.index">
+                    <template v-for="entry in filteredList" :key="entry.index">
                         <tr v-if="!searchQuery && (entry.index === 0 || entry.index === 75 || entry.index === 150)" class="list-section-divider">
                             <td colspan="2">
                                 <div class="list-section-divider-content">
@@ -42,7 +42,7 @@ export default {
                             </td>
                             <td class="level" :class="{ 'active': selected === entry.index, 'error': !entry.level }">
                                 <button @click="selectLevel(entry.index)">
-                                    <span class="type-label-lg">{{ entry.level?.name || ('Error (' + entry.err + '.json)') }}</span>
+                                    <span class="type-label-lg">{{ entry.level ? entry.level.name : ('Error (' + entry.err + '.json)') }}</span>
                                 </button>
                             </td>
                         </tr>

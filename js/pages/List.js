@@ -42,7 +42,7 @@ export default {
                             </td>
                             <td class="level" :class="{ 'active': selected === entry.index, 'error': !entry.level }">
                                 <button @click="selectLevel(entry.index)">
-                                    <span class="type-label-lg">{{ entry.level?.name || `Error (${entry.err}.json)` }}</span>
+                                    <span class="type-label-lg">{{ entry.level?.name || ('Error (' + entry.err + '.json)') }}</span>
                                 </button>
                             </td>
                         </tr>

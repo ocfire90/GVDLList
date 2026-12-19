@@ -1,6 +1,6 @@
 export default [
     { path: '/', component: () => import('./pages/Home.js') },
-    { path: '/list', component: () => import('./pages/List.js') },
+    { path: '/list', component: () => import('./pages/List.js?v=20261219-list-recovery') },
     { path: '/leaderboard', component: () => import('./pages/Leaderboard.js') },
     { path: '/roulette', component: () => import('./pages/Roulette.js') },
     { path: '/account', component: () => import('./pages/Account.js') },
@@ -10,22 +10,22 @@ export default [
     { path: '/player/:username', component: () => import('./pages/Player.js') },
     {
         path: '/platformer',
-        component: () => import('./pages/List.js'),
+        component: () => import('./pages/List.js?v=20261219-list-recovery'),
         props: { indexFile: '_platformer.json' },
     },
     {
         path: '/challenge',
-        component: () => import('./pages/List.js'),
+        component: () => import('./pages/List.js?v=20261219-list-recovery'),
         props: { indexFile: '_challenge.json' },
     },
     {
         path: '/created',
-        component: () => import('./pages/List.js'),
+        component: () => import('./pages/List.js?v=20261219-list-recovery'),
         props: { indexFile: '_created.json' },
     },
     {
         path: '/upcoming',
-        component: () => import('./pages/List.js'),
+        component: () => import('./pages/List.js?v=20261219-list-recovery'),
         props: { indexFile: '_upcoming.json' },
     },
 ];

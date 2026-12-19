@@ -54,9 +54,11 @@ main.page-submit-record {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    flex: 0 0 auto;
+    flex: 0 0 132px;
+    width: 132px;
     min-height: 44px;
     padding: 10px 16px;
+    text-align: center;
     text-align: center;
     border: 1px solid color-mix(in srgb, var(--color-on-background) 15%, transparent);
     border-radius: 7px;

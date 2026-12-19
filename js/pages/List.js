@@ -16,29 +16,40 @@ export default {
         </main>
         <main v-else class="page-list" :class="{ 'mobile-level-open': mobileLevelOpen }">
             <div class="list-container">
+                <div class="list-search">
+                    <input
+                        v-model.trim="searchQuery"
+                        type="search"
+                        placeholder="Search levels..."
+                        aria-label="Search levels"
+                    />
+                </div>
                 <table class="list" v-if="list">
-                    <template v-for="([level, err], i) in list" :key="level?.path || err || i">
-                        <tr v-if="i === 0 || i === 75 || i === 150" class="list-section-divider">
+                    <template v-for="entry in filteredList" :key="entry.level?.path || entry.err || entry.index">
+                        <tr v-if="!searchQuery && (entry.index === 0 || entry.index === 75 || entry.index === 150)" class="list-section-divider">
                             <td colspan="2">
                                 <div class="list-section-divider-content">
                                     <div class="list-section-divider-line"></div>
-                                    <span>{{ i === 0 ? 'Main List' : i === 75 ? 'Extended List' : 'Legacy List' }}</span>
+                                    <span>{{ entry.index === 0 ? 'Main List' : entry.index === 75 ? 'Extended List' : 'Legacy List' }}</span>
                                     <div class="list-section-divider-line"></div>
                                 </div>
                             </td>
                         </tr>
                         <tr>
-                        <td class="rank">
-                            <p v-if="i + 1 <= 150" class="type-label-lg">#{{ i + 1 }}</p>
-                            <p v-else class="type-label-lg">Legacy</p>
-                        </td>
-                        <td class="level" :class="{ 'active': selected == i, 'error': !level }">
-                            <button @click="selectLevel(i)">
-                                <span class="type-label-lg">{{ level?.name || \`Error (\${err}.json)\` }}</span>
-                            </button>
-                        </td>
+                            <td class="rank">
+                                <p v-if="entry.index + 1 <= 150" class="type-label-lg">#{{ entry.index + 1 }}</p>
+                                <p v-else class="type-label-lg">Legacy</p>
+                            </td>
+                            <td class="level" :class="{ 'active': selected === entry.index, 'error': !entry.level }">
+                                <button @click="selectLevel(entry.index)">
+                                    <span class="type-label-lg">{{ entry.level?.name || `Error (${entry.err}.json)` }}</span>
+                                </button>
+                            </td>
                         </tr>
                     </template>
+                    <tr v-if="filteredList.length === 0">
+                        <td colspan="2" class="list-search-empty">No levels found.</td>
+                    </tr>
                 </table>
             </div>
 
@@ -183,6 +194,7 @@ export default {
         loading: true,
         selected: 0,
         mobileLevelOpen: false,
+        searchQuery: '',
         errors: [],
         placementHistory: [],
         placementDisplacement: { extended: null, legacy: null },
@@ -193,6 +205,12 @@ export default {
         store
     }),
     computed: {
+        filteredList() {
+            const query = this.searchQuery.toLocaleLowerCase();
+            return this.list
+                .map(([level, err], index) => ({ level, err, index }))
+                .filter(({ level }) => !query || level?.name?.toLocaleLowerCase().includes(query));
+        },
         level() {
             return this.list[this.selected]?.[0] || null;
         },

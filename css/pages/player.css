@@ -1,3 +1,23 @@
+.player-profile-back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    margin-bottom: 14px;
+    padding: 0 12px;
+    border: 1px solid var(--gvdL-control-border);
+    border-radius: var(--gvdL-control-radius);
+    background: transparent;
+    color: var(--gvdL-text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: color var(--gvdL-transition), background-color var(--gvdL-transition), border-color var(--gvdL-transition);
+}
+.player-profile-back:hover {
+    border-color: var(--gvdL-sage);
+    background: var(--gvdL-surface-raised);
+    color: var(--gvdL-text);
+}
 .player-social-row {
     display: flex;
     align-items: center;

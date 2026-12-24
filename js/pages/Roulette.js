@@ -186,7 +186,7 @@ export default {
         getYoutubeIdFromUrl,
         onPercentageInput(event) {
             this.percentage = event.target.value;
-            this.percentageError = this.percentage !== '' && !/^\\d+$/.test(this.percentage);
+            this.percentageError = this.percentage !== '' && ![...this.percentage].every(char => char >= '0' && char <= '9');
         },
         async onStart() {
             if (this.isActive) {
@@ -251,7 +251,7 @@ export default {
                 return;
             }
 
-            if (!/^\\d+$/.test(this.percentage)) {
+            if (![...this.percentage].every(char => char >= '0' && char <= '9')) {
                 this.percentageError = true;
                 this.showToast('Percentages must be whole numbers. Decimals aren\'t allowed.');
                 return;

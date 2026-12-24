@@ -61,7 +61,8 @@
         <script type="module" src="./js/main.js?v=20261224-roulette-reload"></script>
     </head>
 
-    <body id="app" v-cloak>
+    <body>
+        <div id="app" v-cloak>
         <header class="app-rail" :class="{ dark: store.dark }">
             <router-link class="logo rail-brand" to="/" aria-label="GVDL home">
                 <span class="brand-symbol">G</span>
@@ -137,13 +138,8 @@
         </header>
 
         <div class="app-main">
-            <router-view v-slot="{ Component }">
-                <component
-                    :is="Component"
-                    :key="$route.path"
-                    :class="{ dark: store.dark }"
-                ></component>
-            </router-view>
+            <router-view></router-view>
+        </div>
         </div>
     </body>
 </html>

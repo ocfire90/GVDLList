@@ -2,7 +2,7 @@ export default [
     { path: '/', component: () => import('./pages/Home.js') },
     { path: '/list', component: () => import('./pages/List.js?v=20261219-list-recovery') },
     { path: '/leaderboard', component: () => import('./pages/Leaderboard.js') },
-    { path: '/roulette', component: () => import('./pages/Roulette.js?v=20261224-roulette-navigation-fix') },
+    { path: '/roulette', component: () => import('./pages/Roulette.js') },
     { path: '/account', component: () => import('./pages/Account.js') },
     { path: '/notifications', component: () => import('./pages/Notifications.js') },
     { path: '/submit-record', component: () => import('./pages/SubmitRecord.js') },

@@ -1620,7 +1620,7 @@ main.page-list {
 
 @media (max-width: 1100px) {
     html,
-    body#app {
+    #app {
         width: 100%;
         max-width: 100%;
         min-width: 0;
@@ -1632,7 +1632,7 @@ main.page-list {
         overflow-y: auto;
     }
 
-    body#app > header.app-rail {
+    #app > header.app-rail {
         position: sticky;
         top: 0;
         z-index: 100;
@@ -1653,7 +1653,7 @@ main.page-list {
         border-bottom: 1px solid var(--gvdL-line);
     }
 
-    body#app > header.app-rail > .rail-brand {
+    #app > header.app-rail > .rail-brand {
         order: 0;
         display: flex;
         align-items: center;
@@ -1676,7 +1676,7 @@ main.page-list {
     .rail-brand .brand-wordmark strong { font-size: 19px; }
     .rail-brand .brand-wordmark small { font-size: 8px; }
 
-    body#app > header.app-rail > .mobile-header-actions {
+    #app > header.app-rail > .mobile-header-actions {
         position: absolute;
         top: max(12px, env(safe-area-inset-top));
         right: 14px;
@@ -1739,7 +1739,7 @@ main.page-list {
         pointer-events: none;
     }
 
-    body#app > header.app-rail > .rail-section {
+    #app > header.app-rail > .rail-section {
         order: 1;
         display: block !important;
         width: 100% !important;
@@ -1751,12 +1751,12 @@ main.page-list {
         padding: 11px 0 0;
     }
 
-    body#app > header.app-rail .rail-label,
-    body#app > header.app-rail > .rail-bottom {
+    #app > header.app-rail .rail-label,
+    #app > header.app-rail > .rail-bottom {
         display: none !important;
     }
 
-    body#app > header.app-rail .rail-section > nav.nav {
+    #app > header.app-rail .rail-section > nav.nav {
         display: grid !important;
         width: 100% !important;
         max-width: 100% !important;
@@ -1769,7 +1769,7 @@ main.page-list {
         overflow: hidden;
     }
 
-    body#app > header.app-rail .rail-section > nav.nav > a {
+    #app > header.app-rail .rail-section > nav.nav > a {
         display: flex !important;
         align-items: center;
         justify-content: center;
@@ -1792,23 +1792,23 @@ main.page-list {
     }
 
     /* Overview is reached through the logo. The three main destinations stay visible. */
-    body#app > header.app-rail .rail-section > nav.nav > a:first-child {
+    #app > header.app-rail .rail-section > nav.nav > a:first-child {
         display: none !important;
     }
 
-    body#app > header.app-rail .rail-section > nav.nav > a:nth-child(2),
-    body#app > header.app-rail .rail-section > nav.nav > a:nth-child(3),
-    body#app > header.app-rail .rail-section > nav.nav > a:nth-child(4) {
+    #app > header.app-rail .rail-section > nav.nav > a:nth-child(2),
+    #app > header.app-rail .rail-section > nav.nav > a:nth-child(3),
+    #app > header.app-rail .rail-section > nav.nav > a:nth-child(4) {
         display: flex !important;
         visibility: visible !important;
         opacity: 1 !important;
     }
 
-    body#app > header.app-rail .rail-section > nav.nav > a .rail-icon {
+    #app > header.app-rail .rail-section > nav.nav > a .rail-icon {
         display: none !important;
     }
 
-    body#app > header.app-rail .rail-section > nav.nav > a span:last-child {
+    #app > header.app-rail .rail-section > nav.nav > a span:last-child {
         display: block;
         min-width: 0;
         max-width: 100%;
@@ -1817,14 +1817,14 @@ main.page-list {
         font-weight: 800;
     }
 
-    body#app > header.app-rail .rail-section > nav.nav > a.router-link-active {
+    #app > header.app-rail .rail-section > nav.nav > a.router-link-active {
         border-color: var(--gvdL-sage);
         background: #12544F;
         color: #F1F6F0;
         box-shadow: inset 0 -2px 0 var(--gvdL-sage);
     }
 
-    body#app > .app-main {
+    #app > .app-main {
         display: flex;
         flex: 1 0 auto;
         flex-direction: column;
@@ -1837,9 +1837,9 @@ main.page-list {
 }
 
 @media (max-width: 380px) {
-    body#app > header.app-rail { padding-inline: 10px; }
-    body#app > header.app-rail > .rail-brand { padding-right: 116px; }
-    body#app > header.app-rail > .mobile-header-actions {
+    #app > header.app-rail { padding-inline: 10px; }
+    #app > header.app-rail > .rail-brand { padding-right: 116px; }
+    #app > header.app-rail > .mobile-header-actions {
         right: 10px;
         gap: 5px;
     }
@@ -1848,7 +1848,7 @@ main.page-list {
         height: 34px;
         flex-basis: 34px;
     }
-    body#app > header.app-rail > .mobile-header-actions { height: 34px; }
+    #app > header.app-rail > .mobile-header-actions { height: 34px; }
 }
 
 /* Leaderboard mobile layout: keep these rules in redesign.css because it
@@ -2147,7 +2147,7 @@ main.page-list {
    Keep the page's original two-column form and compact field hierarchy
    after the shared component styles are loaded. */
 @media (min-width: 851px) {
-    body#app .app-main main.page-submit-record {
+    #app .app-main main.page-submit-record {
         display: block;
         width: 100%;
         min-width: 0;
@@ -2157,7 +2157,7 @@ main.page-list {
         overflow-y: auto;
     }
 
-    body#app .app-main .page-submit-record .submit-record-container {
+    #app .app-main .page-submit-record .submit-record-container {
         width: min(1120px, 100%);
         min-height: 100%;
         margin: 0 auto;
@@ -2165,7 +2165,7 @@ main.page-list {
         box-sizing: border-box;
     }
 
-    body#app .app-main .page-submit-record .submit-record-heading {
+    #app .app-main .page-submit-record .submit-record-heading {
         display: flex;
         align-items: flex-end;
         justify-content: space-between;
@@ -2173,7 +2173,7 @@ main.page-list {
         margin-bottom: 30px;
     }
 
-    body#app .app-main .page-submit-record .submit-record-heading h1 {
+    #app .app-main .page-submit-record .submit-record-heading h1 {
         margin: 0;
         font-size: 38px;
         line-height: 1.15;
@@ -2181,22 +2181,22 @@ main.page-list {
         letter-spacing: -1.2px;
     }
 
-    body#app .app-main .page-submit-record .submit-record-heading p {
+    #app .app-main .page-submit-record .submit-record-heading p {
         max-width: 580px;
         margin: 10px 0 0;
         font-size: 13px;
         line-height: 1.7;
     }
 
-    body#app .app-main .page-submit-record .submit-record-layout {
+    #app .app-main .page-submit-record .submit-record-layout {
         display: grid;
         grid-template-columns: minmax(0, 1.55fr) minmax(260px, .85fr);
         align-items: start;
         gap: 20px;
     }
 
-    body#app .app-main .page-submit-record .submit-record-card,
-    body#app .app-main .page-submit-record .submit-record-guidelines {
+    #app .app-main .page-submit-record .submit-record-card,
+    #app .app-main .page-submit-record .submit-record-guidelines {
         min-width: 0;
         box-sizing: border-box;
         padding: 28px;
@@ -2206,13 +2206,13 @@ main.page-list {
         box-shadow: var(--gvdL-card-shadow);
     }
 
-    body#app .app-main .page-submit-record .submit-record-form {
+    #app .app-main .page-submit-record .submit-record-form {
         display: flex;
         flex-direction: column;
         gap: 20px;
     }
 
-    body#app .app-main .page-submit-record .submit-record-card-heading {
+    #app .app-main .page-submit-record .submit-record-card-heading {
         display: flex;
         align-items: flex-start;
         justify-content: space-between;
@@ -2222,20 +2222,20 @@ main.page-list {
         border-bottom: 1px solid var(--gvdL-line);
     }
 
-    body#app .app-main .page-submit-record .submit-record-card-heading h2,
-    body#app .app-main .page-submit-record .submit-record-guidelines h2 {
+    #app .app-main .page-submit-record .submit-record-card-heading h2,
+    #app .app-main .page-submit-record .submit-record-guidelines h2 {
         margin: 0;
         font-size: 20px;
         line-height: 1.25;
         font-weight: 800;
     }
 
-    body#app .app-main .page-submit-record .submit-record-card-heading p {
+    #app .app-main .page-submit-record .submit-record-card-heading p {
         margin: 5px 0 0;
         font-size: 12px;
     }
 
-    body#app .app-main .page-submit-record .submit-record-field {
+    #app .app-main .page-submit-record .submit-record-field {
         display: flex;
         flex-direction: column;
         align-items: stretch;
@@ -2245,17 +2245,17 @@ main.page-list {
         font-weight: 700;
     }
 
-    body#app .app-main .page-submit-record .submit-record-field > label,
-    body#app .app-main .page-submit-record label.submit-record-field,
-    body#app .app-main .page-submit-record .submit-record-field > span {
+    #app .app-main .page-submit-record .submit-record-field > label,
+    #app .app-main .page-submit-record label.submit-record-field,
+    #app .app-main .page-submit-record .submit-record-field > span {
         font-size: 12px;
         line-height: 1.4;
         font-weight: 700;
     }
 
-    body#app .app-main .page-submit-record .submit-record-field input,
-    body#app .app-main .page-submit-record .submit-record-field select,
-    body#app .app-main .page-submit-record .submit-record-choose-level {
+    #app .app-main .page-submit-record .submit-record-field input,
+    #app .app-main .page-submit-record .submit-record-field select,
+    #app .app-main .page-submit-record .submit-record-choose-level {
         width: 100%;
         min-width: 0;
         min-height: 44px;
@@ -2270,21 +2270,21 @@ main.page-list {
         line-height: 1.4;
     }
 
-    body#app .app-main .page-submit-record .submit-record-field small {
+    #app .app-main .page-submit-record .submit-record-field small {
         font-size: 11px;
         line-height: 1.55;
     }
 
-    body#app .app-main .page-submit-record .submit-record-percentage-input {
+    #app .app-main .page-submit-record .submit-record-percentage-input {
         position: relative;
         width: min(220px, 100%);
     }
 
-    body#app .app-main .page-submit-record .submit-record-percentage-input input {
+    #app .app-main .page-submit-record .submit-record-percentage-input input {
         padding-right: 42px;
     }
 
-    body#app .app-main .page-submit-record .submit-record-preview {
+    #app .app-main .page-submit-record .submit-record-preview {
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         gap: 14px;
@@ -2294,7 +2294,7 @@ main.page-list {
         background: rgba(18,84,79,.16);
     }
 
-    body#app .app-main .page-submit-record .submit-record-footer {
+    #app .app-main .page-submit-record .submit-record-footer {
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -2303,26 +2303,26 @@ main.page-list {
         border-top: 1px solid var(--gvdL-line);
     }
 
-    body#app .app-main .page-submit-record .submit-record-footer p {
+    #app .app-main .page-submit-record .submit-record-footer p {
         max-width: 320px;
         margin: 0;
         font-size: 11px;
         line-height: 1.55;
     }
 
-    body#app .app-main .page-submit-record .submit-record-button {
+    #app .app-main .page-submit-record .submit-record-button {
         min-height: 44px;
         padding: 0 18px;
         font-size: 12px;
     }
 
-    body#app .app-main .page-submit-record .submit-record-guidelines {
+    #app .app-main .page-submit-record .submit-record-guidelines {
         padding: 24px;
     }
 
-    body#app .app-main .page-submit-record .submit-record-guidelines > p,
-    body#app .app-main .page-submit-record .submit-record-guidelines li,
-    body#app .app-main .page-submit-record .submit-record-review-note p {
+    #app .app-main .page-submit-record .submit-record-guidelines > p,
+    #app .app-main .page-submit-record .submit-record-guidelines li,
+    #app .app-main .page-submit-record .submit-record-review-note p {
         font-size: 12px;
         line-height: 1.65;
     }
@@ -2331,37 +2331,37 @@ main.page-list {
 
 /* Tighten the requirements panel's internal rhythm on desktop. */
 @media (min-width: 851px) {
-    body#app .app-main .page-submit-record .submit-record-guidelines {
+    #app .app-main .page-submit-record .submit-record-guidelines {
         padding: 24px 22px 22px;
     }
 
-    body#app .app-main .page-submit-record .submit-record-guidelines h2 {
+    #app .app-main .page-submit-record .submit-record-guidelines h2 {
         margin: 0 0 7px;
     }
 
-    body#app .app-main .page-submit-record .submit-record-guidelines > p {
+    #app .app-main .page-submit-record .submit-record-guidelines > p {
         margin: 0;
         line-height: 1.55;
     }
 
-    body#app .app-main .page-submit-record .submit-record-guidelines ul {
+    #app .app-main .page-submit-record .submit-record-guidelines ul {
         display: grid;
         gap: 8px;
         padding-left: 17px;
         margin: 14px 0 0;
     }
 
-    body#app .app-main .page-submit-record .submit-record-guidelines li {
+    #app .app-main .page-submit-record .submit-record-guidelines li {
         padding-left: 1px;
         line-height: 1.55;
     }
 
-    body#app .app-main .page-submit-record .submit-record-review-note {
+    #app .app-main .page-submit-record .submit-record-review-note {
         padding: 13px 14px;
         margin-top: 17px;
     }
 
-    body#app .app-main .page-submit-record .submit-record-review-note strong {
+    #app .app-main .page-submit-record .submit-record-review-note strong {
         margin-bottom: 4px;
     }
 }

@@ -66,7 +66,7 @@ export default {
                                 <p>Publisher: {{ currentLevel.author || 'Unknown' }}</p>
                             </div>
                             <form class="actions" v-if="!givenUp">
-                                <input type="number" :value="percentage" @input="onPercentageInput" :placeholder="placeholder" :min="currentPercentage + 1" max="100" step="1">
+                                <input type="text" inputmode="decimal" autocomplete="off" :value="percentage" @input="onPercentageInput" :placeholder="placeholder">
                                 <p v-if="percentageError" class="percentage-warning" role="alert">Percentages must be whole numbers. Decimals aren't allowed.</p>
                                 <Btn @click.native.prevent="onDone">Done</Btn>
                                 <Btn @click.native.prevent="onGiveUp" style="background-color: #e91e63;">End Run</Btn>

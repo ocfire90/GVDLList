@@ -650,21 +650,33 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        min-height: 42px;
-        margin: 0 0 1rem 0.5rem;
-        padding: 0.65rem 0.95rem;
-        border: 1px solid rgba(139, 187, 146, 0.35);
-        border-radius: 8px;
-        background: #12544F;
-        color: #e8f0eb;
+        gap: 8px;
+        min-height: 38px;
+        margin: 0 0 18px;
+        padding: 7px 11px 7px 8px;
+        border: 1px solid var(--color-border, rgba(128, 128, 128, .25));
+        border-radius: 9px;
+        background: var(--color-background);
+        color: var(--color-on-background);
         font: inherit;
-        font-size: 0.88rem;
+        font-size: 13px;
         font-weight: 700;
         cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .page-leaderboard .leaderboard-mobile-back svg {
+        display: block;
+        flex: 0 0 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
     }
 
     .page-leaderboard .leaderboard-mobile-back:active {
-        background: #2A835F;
+        background: var(--color-background-hover);
     }
 }
 

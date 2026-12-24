@@ -1,4 +1,4 @@
-import routes from './routes.js?v=20261224-roulette-navigation-fix';
+import routes from './routes.js';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 // Supabase configuration

@@ -91,7 +91,7 @@ export default {
                                 <p v-if="entry.index + 1 <= 150" class="type-label-lg">#{{ entry.index + 1 }}</p>
                                 <p v-else class="type-label-lg">Legacy</p>
                             </td>
-                            <td class="level" :class="{ 'active': selected === entry.index, 'error': !entry.level }">
+                            <td class="level" :class="{ 'active': selected === entry.index, 'completed': isCompletedByCurrentUser(entry.level), 'error': !entry.level }">
                                 <div
                                     class="list-level-row"
                                     @mouseenter="setHoveredFavourite(entry.level)"
@@ -335,18 +335,7 @@ export default {
                         && !this.selectedDifficulties.includes(normalizeDifficulty(level?.difficulty || ''))) return false;
                     if (this.selectedEnjoyments.length
                         && !this.selectedEnjoyments.includes(String(level?.enjoyment ?? ''))) return false;
-                    if (this.beatenOnly) {
-                        if (!this.currentUsername) return false;
-                        const username = this.currentUsername;
-                        const completed = [
-                            level?.verifier,
-                            level?.firstVictor,
-                            ...(Array.isArray(level?.records) ? level.records.filter(record =>
-                                typeof record === 'string' || (record && Number(record.percent) >= 100)
-                            ) : []),
-                        ].filter(Boolean).some(player => String(player).trim().toLocaleLowerCase() === username);
-                        if (!completed) return false;
-                    }
+                    if (this.beatenOnly && !this.isCompletedByCurrentUser(level)) return false;
                     return true;
                 });
         },
@@ -432,6 +421,19 @@ export default {
 
         isFavourite(level) {
             return !!level?.path && this.favourites.includes(String(level.path));
+        },
+
+        isCompletedByCurrentUser(level) {
+            if (!this.currentUsername || !level) return false;
+            const username = this.currentUsername;
+            const matchesUser = player => String(player || '').trim().toLocaleLowerCase() === username;
+
+            if (matchesUser(level.verifier) || matchesUser(level.firstVictor)) return true;
+
+            return Array.isArray(level.records) && level.records.some(record => {
+                if (typeof record === 'string') return matchesUser(record);
+                return record && Number(record.percent) >= 100 && matchesUser(record.user);
+            });
         },
 
         setHoveredFavourite(level) {

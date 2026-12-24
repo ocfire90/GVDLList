@@ -328,7 +328,9 @@ export default {
                         const completed = [
                             level?.verifier,
                             level?.firstVictor,
-                            ...(Array.isArray(level?.records) ? level.records.filter(record => typeof record === 'string') : []),
+                            ...(Array.isArray(level?.records) ? level.records.filter(record =>
+                                typeof record === 'string' || (record && Number(record.percent) >= 100)
+                            ) : []),
                         ].filter(Boolean).some(player => String(player).trim().toLocaleLowerCase() === username);
                         if (!completed) return false;
                     }

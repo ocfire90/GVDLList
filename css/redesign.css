@@ -8,9 +8,8 @@
 
 html, body, #app { width: 100%; min-width: 0; min-height: 100%; }
 body {
-    display: grid !important;
-    grid-template-columns: var(--gvdL-rail) minmax(0, 1fr);
-    grid-template-rows: minmax(100vh, 1fr);
+    /* The application shell now owns the two-column layout. */
+    display: block !important;
     overflow: hidden;
     background: var(--gvdL-page) !important;
     color: var(--gvdL-white);
@@ -18,7 +17,7 @@ body {
 #app { display: grid; grid-template-columns: var(--gvdL-rail) minmax(0, 1fr); grid-template-rows: minmax(100vh, 1fr); overflow: hidden; }
 
 /* The navigation is now a proper identity rail, not a top menu. */
-body > header.app-rail {
+#app > header.app-rail {
     grid-column: 1;
     grid-row: 1;
     position: relative;

@@ -14,7 +14,7 @@ export default {
         <main v-if="loading">
             <Spinner></Spinner>
         </main>
-        <main v-else class="page-list" :class="{ 'mobile-level-open': mobileLevelOpen }">
+        <main v-else class="page-list" :class="{ 'mobile-level-open': mobileLevelOpen }" :style="{ '--completed-highlight-color': completedHighlightColor }">
             <div class="list-container">
                 <div class="list-search">
                     <div class="list-search-controls">
@@ -91,7 +91,7 @@ export default {
                                 <p v-if="entry.index + 1 <= 150" class="type-label-lg">#{{ entry.index + 1 }}</p>
                                 <p v-else class="type-label-lg">Legacy</p>
                             </td>
-                            <td class="level" :class="{ 'active': selected === entry.index, 'completed': isCompletedByCurrentUser(entry.level), 'error': !entry.level }">
+                            <td class="level" :class="{ 'active': selected === entry.index, 'completed': completedHighlightEnabled && isCompletedByCurrentUser(entry.level), 'error': !entry.level }">
                                 <div
                                     class="list-level-row"
                                     @mouseenter="setHoveredFavourite(entry.level)"
@@ -282,6 +282,8 @@ export default {
         selectedEnjoyments: [],
         favourites: [],
         hoveredFavouritePath: null,
+        completedHighlightEnabled: true,
+        completedHighlightColor: '#438FC5',
         errors: [],
         placementHistory: [],
         placementDisplacement: { extended: null, legacy: null },
@@ -294,6 +296,15 @@ export default {
     computed: {
         isMainList() {
             return !this.indexFile || this.indexFile === '_list.json';
+        },
+        
+        completedHighlightBackground() {
+            const hex = /^#[0-9a-f]{6}$/i.test(this.completedHighlightColor) ? this.completedHighlightColor : '#438FC5';
+            const value = hex.slice(1);
+            const red = parseInt(value.slice(0, 2), 16);
+            const green = parseInt(value.slice(2, 4), 16);
+            const blue = parseInt(value.slice(4, 6), 16);
+            return `rgba(${red}, ${green}, ${blue}, 0.27)`;
         },
         currentUsername() {
             return String(this.store.profile?.username || '').trim().toLocaleLowerCase();
@@ -366,6 +377,8 @@ export default {
     },
     async mounted() {
         document.addEventListener('click', this.handleDocumentClick);
+        this.loadCompletedHighlightSettings();
+        window.addEventListener('gvdl-completed-highlight-change', this.handleCompletedHighlightSettingsChange);
         try {
             if (this.isMainList) {
                 try {
@@ -408,6 +421,7 @@ export default {
     },
     beforeUnmount() {
         document.removeEventListener('click', this.handleDocumentClick);
+        window.removeEventListener('gvdl-completed-highlight-change', this.handleCompletedHighlightSettingsChange);
     },
     methods: {
         embed,
@@ -417,6 +431,23 @@ export default {
 
         playerUrl(player) {
             return `#/leaderboard?player=${encodeURIComponent(player)}`;
+        },
+
+        loadCompletedHighlightSettings() {
+            let saved = {};
+            try {
+                saved = JSON.parse(localStorage.getItem('gvdl-completed-highlight-settings') || '{}');
+            } catch {
+                saved = {};
+            }
+            this.completedHighlightEnabled = saved.enabled !== false;
+            this.completedHighlightColor = /^#[0-9a-f]{6}$/i.test(saved.color || '') ? saved.color : '#438FC5';
+        },
+
+        handleCompletedHighlightSettingsChange(event) {
+            const settings = event.detail || {};
+            this.completedHighlightEnabled = settings.enabled !== false;
+            this.completedHighlightColor = /^#[0-9a-f]{6}$/i.test(settings.color || '') ? settings.color : '#438FC5';
         },
 
         isFavourite(level) {

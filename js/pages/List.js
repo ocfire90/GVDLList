@@ -70,8 +70,8 @@ export default {
                                                     stroke-linejoin="round"
                                                 />
                                             </svg>
-                                        </button
-                                    </transition>>
+                                        </button>
+                                    </transition>
                                 </div>
                             </td>
                         </tr>

@@ -543,3 +543,21 @@
     color: var(--gvdL-text-subtle);
     text-align: center;
 }
+
+
+/* Keep favourite-star styling distinct from the level-opening button states. */
+.page-list .list .level .level-favourite:hover,
+.page-list .list .level.active .level-favourite:hover {
+    background: var(--gvdL-success-surface);
+    color: var(--gvdL-emerald);
+}
+
+.page-list .list .level.active .level-favourite {
+    background: var(--color-background);
+    color: var(--gvdL-text-subtle);
+}
+
+.page-list .list .level.active .level-favourite.is-favourite {
+    background: var(--gvdL-success-surface);
+    color: var(--gvdL-emerald);
+}

@@ -36,7 +36,8 @@ export default {
                                 <span>Filters</span>
                                 <span v-if="activeFilterCount" class="list-filter-count">{{ activeFilterCount }}</span>
                             </button>
-                            <div v-if="filtersOpen" class="list-filter-popover" role="dialog" aria-label="Filter levels" @click.stop>
+                            <div v-if="filtersOpen" class="list-filter-backdrop" aria-hidden="true" @click.stop="filtersOpen = false"></div>
+                            <div v-if="filtersOpen" class="list-filter-popover" role="dialog" aria-modal="true" aria-label="Filter levels" @click.stop>
                                 <div class="list-filter-heading">
                                     <strong>Filter levels</strong>
                                     <button type="button" class="list-filter-close" aria-label="Close filters" @click="filtersOpen = false">×</button>

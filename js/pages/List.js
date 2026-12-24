@@ -41,7 +41,10 @@ export default {
                                 <p v-else class="type-label-lg">Legacy</p>
                             </td>
                             <td class="level" :class="{ 'active': selected === entry.index, 'error': !entry.level }">
-                                <div class="list-level-row">
+                                <div
+                                    class="list-level-row"
+                                    @mouseleave="clearFavouriteSuppression"
+                                >
                                     <button class="list-level-open" @click="selectLevel(entry.index)">
                                         <span class="type-label-lg">{{ entry.level ? entry.level.name : ('Error (' + entry.err + '.json)') }}</span>
                                     </button>
@@ -49,12 +52,25 @@ export default {
                                         v-if="isMainList && entry.level"
                                         class="level-favourite"
                                         type="button"
-                                        :class="{ 'is-favourite': isFavourite(entry.level) }"
+                                        :class="{
+                                            'is-favourite': isFavourite(entry.level),
+                                            'is-hidden-after-unstar': suppressedFavouritePath === String(entry.level.path)
+                                        }"
                                         :aria-pressed="isFavourite(entry.level) ? 'true' : 'false'"
                                         :aria-label="(isFavourite(entry.level) ? 'Remove ' : 'Add ') + entry.level.name + (isFavourite(entry.level) ? ' from' : ' to') + ' favourites'"
                                         :title="isFavourite(entry.level) ? 'Remove from favourites' : 'Add to favourites'"
                                         @click.stop="toggleFavourite(entry.level)"
-                                    >{{ isFavourite(entry.level) ? '★' : '☆' }}</button>
+                                    >
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="M12 2.8 14.8 8.5 21.1 9.4 16.55 13.85 17.62 20.1 12 17.15 6.38 20.1 7.45 13.85 2.9 9.4 9.2 8.5Z"
+                                                :fill="isFavourite(entry.level) ? 'currentColor' : 'none'"
+                                                stroke="currentColor"
+                                                stroke-width="1.8"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                            />
+                                        </svg>
+                                    </button>
                                 </div>
                             </td>
                         </tr>
@@ -208,6 +224,7 @@ export default {
         mobileLevelOpen: false,
         searchQuery: '',
         favourites: [],
+        suppressedFavouritePath: null,
         errors: [],
         placementHistory: [],
         placementDisplacement: { extended: null, legacy: null },
@@ -311,14 +328,23 @@ export default {
             const path = level?.path;
             if (!path || !this.isMainList) return;
             const key = String(path);
-            this.favourites = this.isFavourite(level)
-                ? this.favourites.filter(item => item !== key)
-                : [...this.favourites, key];
+            if (this.isFavourite(level)) {
+                this.favourites = this.favourites.filter(item => item !== key);
+                // Hide the just-unstarred icon until the pointer leaves the row.
+                this.suppressedFavouritePath = key;
+            } else {
+                this.favourites = [...this.favourites, key];
+                this.suppressedFavouritePath = null;
+            }
             try {
                 localStorage.setItem('gvdl-main-list-favourites', JSON.stringify(this.favourites));
             } catch (error) {
                 console.error('Could not save level favourites:', error);
             }
+        },
+
+        clearFavouriteSuppression() {
+            this.suppressedFavouritePath = null;
         },
 
         async selectLevel(index) {

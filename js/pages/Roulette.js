@@ -67,7 +67,6 @@ export default {
                             </div>
                             <form class="actions" v-if="!givenUp">
                                 <input type="text" inputmode="decimal" autocomplete="off" :value="percentage" @input="onPercentageInput" :placeholder="placeholder">
-                                <p v-if="percentageError" class="percentage-warning" role="alert">Percentages must be whole numbers. Decimals aren't allowed.</p>
                                 <Btn @click.native.prevent="onDone">Done</Btn>
                                 <Btn @click.native.prevent="onGiveUp" style="background-color: #e91e63;">End Run</Btn>
                             </form>
@@ -253,7 +252,7 @@ export default {
 
             if (![...this.percentage].every(char => char >= '0' && char <= '9')) {
                 this.percentageError = true;
-                this.showToast('Percentages must be whole numbers. Decimals aren\'t allowed.');
+                this.showToast('Enter a whole-number percentage.');
                 return;
             }
 

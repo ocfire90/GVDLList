@@ -43,7 +43,7 @@ export default {
                             <td class="level" :class="{ 'active': selected === entry.index, 'error': !entry.level }">
                                 <div
                                     class="list-level-row"
-                                    @mouseleave="clearFavouriteSuppression"
+                                    @mouseenter="clearFavouriteSuppression"
                                 >
                                     <button class="list-level-open" @click="selectLevel(entry.index)">
                                         <span class="type-label-lg">{{ entry.level ? entry.level.name : ('Error (' + entry.err + '.json)') }}</span>

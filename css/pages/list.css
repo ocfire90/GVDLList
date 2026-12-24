@@ -58,6 +58,8 @@
     opacity: 1;
     transform: translateY(-50%);
     transition: opacity 150ms ease;
+    outline: none;
+    box-shadow: none;
 }
 
 .page-list .favourite-star-enter-active,
@@ -70,6 +72,16 @@
     opacity: 0;
 }
 
+.page-list .list .level .level-favourite:hover,
+.page-list .list .level .level-favourite:focus,
+.page-list .list .level .level-favourite:focus-visible,
+.page-list .list .level .level-favourite:active {
+    background: transparent !important;
+    color: inherit;
+    outline: none;
+    box-shadow: none;
+}
+
 .page-list .list .level .level-favourite svg {
     display: block;
     width: 1.55rem;
@@ -78,7 +90,7 @@
 }
 
 
-.page-list .list .level button {
+.page-list .list .level .list-level-open {
     background-color: var(--color-background);
     color: var(--color-on-background);
     border: none;
@@ -90,18 +102,18 @@
     cursor: pointer;
 }
 
-.page-list .list .level.error button {
+.page-list .list .level.error .list-level-open {
     color: var(--color-error);
     cursor: not-allowed;
     text-decoration: line-through;
 }
 
-.page-list .list .level button:hover {
+.page-list .list .level .list-level-open:hover {
     background-color: var(--color-background-hover);
     color: var(--color-on-background-hover);
 }
 
-.page-list .list .level.active button {
+.page-list .list .level.active .list-level-open {
     background-color: var(--color-primary);
     color: var(--color-on-primary);
 }

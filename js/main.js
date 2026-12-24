@@ -1,4 +1,4 @@
-import routes from './routes.js';
+import routes from './routes.js?v=20261224-roulette-reload';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 // Supabase configuration

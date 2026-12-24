@@ -181,7 +181,15 @@ export default {
                 </section>
 
                 <section class="player-container">
-                    <button type="button" class="leaderboard-mobile-back" @click="backToLeaderboard">← Back to leaderboard</button>
+                    <button
+                        class="leaderboard-mobile-back"
+                        type="button"
+                        @click="backToLeaderboard"
+                        aria-label="Back to the leaderboard"
+                    >
+                        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+                        <span>Back to leaderboard</span>
+                    </button>
                     <div v-if="!entry" class="player-empty">
                         <h2>Select a player</h2>
                         <p>Choose someone from the leaderboard to view their profile and records.</p>

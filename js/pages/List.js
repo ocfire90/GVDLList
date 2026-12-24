@@ -299,14 +299,26 @@ export default {
             return String(this.store.profile?.username || '').trim().toLocaleLowerCase();
         },
         availableDifficulties() {
+            const order = ['Extreme Demon', 'Insane Demon', 'Hard Demon', 'Medium Demon', 'Easy Demon'];
             return [...new Set(this.list
                 .map(([level]) => level?.difficulty ? normalizeDifficulty(level.difficulty) : '')
-                .filter(Boolean))].sort((a, b) => a.localeCompare(b));
+                .filter(Boolean))]
+                .sort((a, b) => {
+                    const ai = order.indexOf(a);
+                    const bi = order.indexOf(b);
+                    return (ai === -1 ? order.length : ai) - (bi === -1 ? order.length : bi) || a.localeCompare(b);
+                });
         },
         availableEnjoyments() {
+            const order = ['S+', 'S', 'A+', 'A', 'B+', 'B', 'C+', 'C', 'D', 'F', 'F-'];
             return [...new Set(this.list
                 .map(([level]) => level?.enjoyment == null || level.enjoyment === '' ? '' : String(level.enjoyment))
-                .filter(Boolean))].sort((a, b) => Number(a) - Number(b) || a.localeCompare(b));
+                .filter(Boolean))]
+                .sort((a, b) => {
+                    const ai = order.indexOf(a);
+                    const bi = order.indexOf(b);
+                    return (ai === -1 ? order.length : ai) - (bi === -1 ? order.length : bi) || a.localeCompare(b);
+                });
         },
         activeFilterCount() {
             return Number(this.favouritesOnly) + Number(this.beatenOnly)

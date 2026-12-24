@@ -50,7 +50,7 @@ export default {
                                 <img :src="getThumbnailFromId(getYoutubeIdFromUrl(level.video))" alt="">
                             </a>
                             <div class="meta">
-                                <p>{{ level.rank > 150 ? 'Legacy' : `#${level.rank}` }}</p>
+                                <p>{{ level.rank > 150 ? 'Legacy' : '#' + level.rank }}</p>
                                 <h2>{{ level.name }}</h2>
                                 <p style="color: #00b54b; font-weight: 700">{{ progression[i] }}%</p>
                             </div>
@@ -61,7 +61,7 @@ export default {
                                 <img :src="getThumbnailFromId(getYoutubeIdFromUrl(currentLevel.video))" alt="">
                             </a>
                             <div class="meta">
-                                <p>{{ currentLevel.rank > 150 ? 'Legacy' : `#${currentLevel.rank}` }}</p>
+                                <p>{{ currentLevel.rank > 150 ? 'Legacy' : '#' + currentLevel.rank }}</p>
                                 <h2>{{ currentLevel.name }}</h2>
                                 <p>Publisher: {{ currentLevel.author || 'Unknown' }}</p>
                             </div>
@@ -85,7 +85,7 @@ export default {
                                     <img :src="getThumbnailFromId(getYoutubeIdFromUrl(level.video))" alt="">
                                 </a>
                                 <div class="meta">
-                                    <p>{{ level.rank > 150 ? 'Legacy' : `#${level.rank}` }}</p>
+                                    <p>{{ level.rank > 150 ? 'Legacy' : '#' + level.rank }}</p>
                                     <h2>{{ level.name }}</h2>
                                     <p style="color: #d50000; font-weight: 700">{{ currentPercentage + 2 + i }}%</p>
                                 </div>

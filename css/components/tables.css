@@ -4,13 +4,20 @@
 .page-list .list tr { border-bottom: 1px solid var(--gvdL-table-separator); }
 .page-list .list .rank { width: var(--gvdL-table-rank-width); padding: 0 8px 0 0; color: #77978A; font-variant-numeric: tabular-nums; }
 .page-list .list .rank p { font-size: 10px; font-weight: 800; }
-.page-list .list .level button {
+.page-list .list .level .list-level-open {
     display: flex; align-items: center; width: 100%; min-height: var(--gvdL-table-row-min-height); padding: 8px 10px;
     color: #DDE9DF; background: transparent; border: 0; border-radius: 0; text-align: left;
     font-size: 11px; font-weight: 750;
 }
-.page-list .list .level button:hover { color: var(--gvdL-sage); background: rgba(139,187,146,.055); }
-.page-list .list .level.active button { color: var(--gvdL-sage); background: rgba(139,187,146,.1); box-shadow: inset 2px 0 var(--gvdL-sage); }
+.page-list .list .level .list-level-open:hover {
+    color: #DDE9DF;
+    background: transparent;
+}
+.page-list .list .level.active .list-level-open {
+    color: #DDE9DF;
+    background: transparent;
+    box-shadow: none;
+}
 
 /* Leaderboard rows follow the Main List's simple, full-width row treatment. */
 .page-leaderboard .board {

@@ -51,14 +51,13 @@
     height: 1.75rem;
     padding: 0;
     border: 0;
-    border-radius: 0.35rem;
+    border-radius: 0;
     background: transparent !important;
-    color: var(--color-on-background);
+    color: inherit;
     cursor: pointer;
-    opacity: 0;
-    pointer-events: none;
+    opacity: 1;
     transform: translateY(-50%);
-    transition: opacity 150ms ease, color 150ms ease;
+    transition: opacity 150ms ease;
 }
 
 .page-list .list .level .level-favourite svg {
@@ -68,29 +67,10 @@
     overflow: visible;
 }
 
-.page-list .list-level-row:hover .level-favourite,
-.page-list .list-level-row:focus-within .level-favourite,
-.page-list .list .level .level-favourite.is-favourite {
-    opacity: 1;
-    pointer-events: auto;
-}
-
-.page-list .list .level .level-favourite.is-hidden-after-unstar {
-    opacity: 0 !important;
-    pointer-events: none !important;
-}
-
-.page-list .list .level .level-favourite:hover {
-    color: var(--gvdL-emerald);
-}
-
-.page-list .list .level.active .level-favourite {
-    color: var(--color-on-primary);
-}
-
 .page-list .list .level .level-favourite:focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid currentColor;
     outline-offset: 2px;
+    border-radius: 0.3rem;
 }
 
 .page-list .list .level button {
@@ -564,20 +544,3 @@
     text-align: center;
 }
 
-
-/* Keep favourite-star styling distinct from the level-opening button states. */
-.page-list .list .level .level-favourite:hover,
-.page-list .list .level.active .level-favourite:hover {
-    background: var(--gvdL-success-surface);
-    color: var(--gvdL-emerald);
-}
-
-.page-list .list .level.active .level-favourite {
-    background: var(--color-background);
-    color: var(--gvdL-text-subtle);
-}
-
-.page-list .list .level.active .level-favourite.is-favourite {
-    background: var(--gvdL-success-surface);
-    color: var(--gvdL-emerald);
-}

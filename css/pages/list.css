@@ -60,6 +60,16 @@
     transition: opacity 150ms ease;
 }
 
+.page-list .favourite-star-enter-active,
+.page-list .favourite-star-leave-active {
+    transition: opacity 150ms ease;
+}
+
+.page-list .favourite-star-enter-from,
+.page-list .favourite-star-leave-to {
+    opacity: 0;
+}
+
 .page-list .list .level .level-favourite svg {
     display: block;
     width: 1.55rem;
@@ -67,11 +77,6 @@
     overflow: visible;
 }
 
-.page-list .list .level .level-favourite:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 2px;
-    border-radius: 0.3rem;
-}
 
 .page-list .list .level button {
     background-color: var(--color-background);

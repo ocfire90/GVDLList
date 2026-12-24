@@ -66,7 +66,8 @@ export default {
                                 <p>Publisher: {{ currentLevel.author || 'Unknown' }}</p>
                             </div>
                             <form class="actions" v-if="!givenUp">
-                                <input type="number" v-model="percentage" :placeholder="placeholder" :min="currentPercentage + 1" max=100>
+                                <input type="number" :value="percentage" @input="onPercentageInput" :placeholder="placeholder" :min="currentPercentage + 1" max="100" step="1">
+                                <p v-if="percentageError" class="percentage-warning" role="alert">Percentages must be whole numbers. Decimals aren't allowed.</p>
                                 <Btn @click.native.prevent="onDone">Done</Btn>
                                 <Btn @click.native.prevent="onGiveUp" style="background-color: #e91e63;">End Run</Btn>
                             </form>
@@ -107,7 +108,8 @@ export default {
         loading: false,
         levels: [],
         progression: [], // list of percentages completed
-        percentage: undefined,
+        percentage: '',
+        percentageError: false,
         givenUp: false,
         showRemaining: false,
         useMainList: true,
@@ -182,6 +184,10 @@ export default {
         shuffle,
         getThumbnailFromId,
         getYoutubeIdFromUrl,
+        onPercentageInput(event) {
+            this.percentage = event.target.value;
+            this.percentageError = this.percentage !== '' && !/^\\d+$/.test(this.percentage);
+        },
         async onStart() {
             if (this.isActive) {
                 this.showToast('Give up before starting a new roulette.');
@@ -199,7 +205,7 @@ export default {
             if (fullList.filter(([_, err]) => err).length > 0) {
                 this.loading = false;
                 this.showToast(
-                    'List is currently broken. Wait until it\'s fixed to start a roulette.',
+                    'List is currently broken. Wait until it\\'s fixed to start a roulette.',
                 );
                 return;
             }
@@ -225,7 +231,8 @@ export default {
             this.showRemaining = false;
             this.givenUp = false;
             this.progression = [];
-            this.percentage = undefined;
+            this.percentage = '';
+            this.percentageError = false;
             this.save();
 
             this.loading = false;
@@ -240,20 +247,28 @@ export default {
             );
         },
         onDone() {
-            if (!this.percentage) {
+            if (this.percentage === '') {
                 return;
             }
 
+            if (!/^\\d+$/.test(this.percentage)) {
+                this.percentageError = true;
+                this.showToast('Percentages must be whole numbers. Decimals aren\'t allowed.');
+                return;
+            }
+
+            const percentage = Number(this.percentage);
             if (
-                this.percentage <= this.currentPercentage ||
-                this.percentage > 100
+                percentage <= this.currentPercentage ||
+                percentage > 100
             ) {
                 this.showToast('Invalid percentage.');
                 return;
             }
 
-            this.progression.push(this.percentage);
-            this.percentage = undefined;
+            this.progression.push(percentage);
+            this.percentage = '';
+            this.percentageError = false;
 
             this.save();
         },
@@ -296,7 +311,8 @@ export default {
                 this.save();
                 this.givenUp = false;
                 this.showRemaining = false;
-                this.percentage = undefined;
+                this.percentage = '';
+                this.percentageError = false;
             } catch {
                 this.showToast('Invalid file.');
                 return;

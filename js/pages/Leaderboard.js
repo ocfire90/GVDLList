@@ -389,6 +389,14 @@ export default {
 
         selectPlayer(username) {
             if (!this.leaderboard.some(item => item.user === username)) return;
+
+            // On mobile, open the dedicated public profile route instead of
+            // the inline desktop details panel, which is hidden by the mobile layout.
+            if (window.matchMedia('(max-width: 760px)').matches) {
+                this.$router.push(`/player/${encodeURIComponent(username)}`);
+                return;
+            }
+
             this.selectedUser = username;
             this.mobilePlayerOpen = true;
         },

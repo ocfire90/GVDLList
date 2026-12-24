@@ -14,6 +14,14 @@
     background: var(--gvdL-table-row-hover);
     border-radius: 0;
 }
+.page-list .list .level.completed .list-level-open {
+    color: #E4F2E5;
+    background: rgba(139, 187, 146, 0.22);
+}
+.page-list .list .level.completed .list-level-open:hover {
+    color: #F0F8F0;
+    background: rgba(139, 187, 146, 0.32);
+}
 .page-list .list .level.active .list-level-open {
     color: var(--gvdL-sage);
     background: var(--gvdL-table-row-active);

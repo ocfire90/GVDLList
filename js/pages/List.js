@@ -17,12 +17,62 @@ export default {
         <main v-else class="page-list" :class="{ 'mobile-level-open': mobileLevelOpen }">
             <div class="list-container">
                 <div class="list-search">
-                    <input
-                        v-model.trim="searchQuery"
-                        type="search"
-                        placeholder="Search levels..."
-                        aria-label="Search levels"
-                    />
+                    <div class="list-search-controls">
+                        <input
+                            v-model.trim="searchQuery"
+                            type="search"
+                            placeholder="Search levels..."
+                            aria-label="Search levels"
+                        />
+                        <div class="list-filter" ref="filterPopover">
+                            <button
+                                class="list-filter-toggle"
+                                type="button"
+                                :aria-expanded="filtersOpen ? 'true' : 'false'"
+                                aria-haspopup="dialog"
+                                @click.stop="filtersOpen = !filtersOpen"
+                            >
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4" /></svg>
+                                <span>Filters</span>
+                                <span v-if="activeFilterCount" class="list-filter-count">{{ activeFilterCount }}</span>
+                            </button>
+                            <div v-if="filtersOpen" class="list-filter-popover" role="dialog" aria-label="Filter levels" @click.stop>
+                                <div class="list-filter-heading">
+                                    <strong>Filter levels</strong>
+                                    <button type="button" class="list-filter-close" aria-label="Close filters" @click="filtersOpen = false">×</button>
+                                </div>
+                                <label class="list-filter-option">
+                                    <input v-model="favouritesOnly" type="checkbox" />
+                                    <span>Favourited levels</span>
+                                </label>
+                                <label class="list-filter-option" :class="{ 'is-disabled': !currentUsername }">
+                                    <input v-model="beatenOnly" type="checkbox" :disabled="!currentUsername" />
+                                    <span>Levels I've beaten</span>
+                                </label>
+                                <p v-if="!currentUsername" class="list-filter-hint">Sign in to filter your completions.</p>
+                                <div class="list-filter-divider"></div>
+                                <section class="list-filter-group">
+                                    <strong>Difficulty</strong>
+                                    <label v-for="difficulty in availableDifficulties" :key="difficulty" class="list-filter-option">
+                                        <input type="checkbox" :checked="selectedDifficulties.includes(difficulty)" @change="toggleDifficulty(difficulty, $event.target.checked)" />
+                                        <span>{{ difficulty }}</span>
+                                    </label>
+                                </section>
+                                <div class="list-filter-divider"></div>
+                                <section class="list-filter-group">
+                                    <strong>Enjoyment</strong>
+                                    <label v-for="enjoyment in availableEnjoyments" :key="enjoyment" class="list-filter-option">
+                                        <input type="checkbox" :checked="selectedEnjoyments.includes(enjoyment)" @change="toggleEnjoyment(enjoyment, $event.target.checked)" />
+                                        <span>{{ enjoyment }}</span>
+                                    </label>
+                                </section>
+                                <div class="list-filter-footer">
+                                    <button type="button" @click="clearFilters">Clear filters</button>
+                                    <span>{{ filteredList.length }} results</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <table class="list" v-if="list">
                     <template v-for="entry in filteredList" :key="entry.index">
@@ -224,6 +274,11 @@ export default {
         selected: 0,
         mobileLevelOpen: false,
         searchQuery: '',
+        filtersOpen: false,
+        favouritesOnly: false,
+        beatenOnly: false,
+        selectedDifficulties: [],
+        selectedEnjoyments: [],
         favourites: [],
         hoveredFavouritePath: null,
         errors: [],
@@ -239,11 +294,46 @@ export default {
         isMainList() {
             return !this.indexFile || this.indexFile === '_list.json';
         },
+        currentUsername() {
+            return String(this.store.profile?.username || '').trim().toLocaleLowerCase();
+        },
+        availableDifficulties() {
+            return [...new Set(this.list
+                .map(([level]) => level?.difficulty ? normalizeDifficulty(level.difficulty) : '')
+                .filter(Boolean))].sort((a, b) => a.localeCompare(b));
+        },
+        availableEnjoyments() {
+            return [...new Set(this.list
+                .map(([level]) => level?.enjoyment == null || level.enjoyment === '' ? '' : String(level.enjoyment))
+                .filter(Boolean))].sort((a, b) => Number(a) - Number(b) || a.localeCompare(b));
+        },
+        activeFilterCount() {
+            return Number(this.favouritesOnly) + Number(this.beatenOnly)
+                + this.selectedDifficulties.length + this.selectedEnjoyments.length;
+        },
         filteredList() {
             const query = this.searchQuery.toLocaleLowerCase();
             return this.list
                 .map(([level, err], index) => ({ level, err, index }))
-                .filter(({ level }) => !query || level?.name?.toLocaleLowerCase().includes(query));
+                .filter(({ level }) => {
+                    if (query && !level?.name?.toLocaleLowerCase().includes(query)) return false;
+                    if (this.favouritesOnly && !this.isFavourite(level)) return false;
+                    if (this.selectedDifficulties.length
+                        && !this.selectedDifficulties.includes(normalizeDifficulty(level?.difficulty || ''))) return false;
+                    if (this.selectedEnjoyments.length
+                        && !this.selectedEnjoyments.includes(String(level?.enjoyment ?? ''))) return false;
+                    if (this.beatenOnly) {
+                        if (!this.currentUsername) return false;
+                        const username = this.currentUsername;
+                        const completed = [
+                            level?.verifier,
+                            level?.firstVictor,
+                            ...(Array.isArray(level?.records) ? level.records.filter(record => typeof record === 'string') : []),
+                        ].filter(Boolean).some(player => String(player).trim().toLocaleLowerCase() === username);
+                        if (!completed) return false;
+                    }
+                    return true;
+                });
         },
         level() {
             return this.list[this.selected]?.[0] || null;
@@ -271,6 +361,7 @@ export default {
         },
     },
     async mounted() {
+        document.addEventListener('click', this.handleDocumentClick);
         try {
             if (this.isMainList) {
                 try {
@@ -311,6 +402,9 @@ export default {
             this.loading = false;
         }
     },
+    beforeUnmount() {
+        document.removeEventListener('click', this.handleDocumentClick);
+    },
     methods: {
         embed,
         score,
@@ -331,6 +425,31 @@ export default {
 
         clearHoveredFavourite() {
             this.hoveredFavouritePath = null;
+        },
+
+        handleDocumentClick(event) {
+            if (this.filtersOpen && !this.$refs.filterPopover?.contains(event.target)) {
+                this.filtersOpen = false;
+            }
+        },
+
+        toggleDifficulty(difficulty, checked) {
+            this.selectedDifficulties = checked
+                ? [...this.selectedDifficulties, difficulty]
+                : this.selectedDifficulties.filter(value => value !== difficulty);
+        },
+
+        toggleEnjoyment(enjoyment, checked) {
+            this.selectedEnjoyments = checked
+                ? [...this.selectedEnjoyments, enjoyment]
+                : this.selectedEnjoyments.filter(value => value !== enjoyment);
+        },
+
+        clearFilters() {
+            this.favouritesOnly = false;
+            this.beatenOnly = false;
+            this.selectedDifficulties = [];
+            this.selectedEnjoyments = [];
         },
 
         toggleFavourite(level) {

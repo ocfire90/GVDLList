@@ -170,4 +170,15 @@ const router = VueRouter.createRouter({
 
 app.use(router);
 
-app.mount('#app');
+// Wait for the initial route (including its lazy-loaded page component) to resolve
+// before mounting. This prevents Vue from mounting and then immediately replacing
+// an unresolved router-view placeholder during the first render.
+router.onError(error => {
+    console.error('GVDL route loading failed:', error);
+});
+
+router.isReady().then(() => {
+    app.mount('#app');
+}).catch(error => {
+    console.error('GVDL initial route failed:', error);
+});

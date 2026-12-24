@@ -67,9 +67,9 @@
     transition: opacity 150ms ease;
 }
 
-.page-list .favourite-star-enter-from,
-.page-list .favourite-star-leave-to {
-    opacity: 0;
+.page-list .list .level .level-favourite.favourite-star-enter-from,
+.page-list .list .level .level-favourite.favourite-star-leave-to {
+    opacity: 0 !important;
 }
 
 .page-list .list .level .level-favourite:hover,
@@ -108,15 +108,7 @@
     text-decoration: line-through;
 }
 
-.page-list .list .level .list-level-open:hover {
-    background-color: var(--color-background-hover);
-    color: var(--color-on-background-hover);
-}
-
-.page-list .list .level.active .list-level-open {
-    background-color: var(--color-primary);
-    color: var(--color-on-primary);
-}
+/* Keep row and selected states visually neutral. */
 
 .page-list .level-container .level {
     display: flex;

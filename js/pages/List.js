@@ -14,7 +14,7 @@ export default {
         <main v-if="loading">
             <Spinner></Spinner>
         </main>
-        <main v-else class="page-list" :class="{ 'mobile-level-open': mobileLevelOpen }" :style="{ '--completed-highlight-color': completedHighlightColor }">
+        <main v-else class="page-list" :class="{ 'mobile-level-open': mobileLevelOpen }" :style="{ '--completed-highlight-color': completedHighlightColor, '--completed-highlight-background': completedHighlightBackground }">
             <div class="list-container">
                 <div class="list-search">
                     <div class="list-search-controls">

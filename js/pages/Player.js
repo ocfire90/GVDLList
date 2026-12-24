@@ -113,6 +113,7 @@ export default {
                 </div>
 
                 <template v-else>
+                    <router-link to="/leaderboard" class="player-profile-back">← Back to Leaderboard</router-link>
                     <div class="content-heading public-player-page-heading">
                         <div>
                             <h1>Player Profile</h1>

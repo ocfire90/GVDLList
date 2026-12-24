@@ -50,26 +50,28 @@ export default {
                                     <button class="list-level-open" @click="selectLevel(entry.index)">
                                         <span class="type-label-lg">{{ entry.level ? entry.level.name : ('Error (' + entry.err + '.json)') }}</span>
                                     </button>
-                                    <button
-                                        v-if="isMainList && entry.level && (isFavourite(entry.level) || hoveredFavouritePath === String(entry.level.path))"
-                                        class="level-favourite"
-                                        type="button"
-                                        :class="{ 'is-favourite': isFavourite(entry.level) }"
-                                        :aria-pressed="isFavourite(entry.level) ? 'true' : 'false'"
-                                        :aria-label="(isFavourite(entry.level) ? 'Remove ' : 'Add ') + entry.level.name + (isFavourite(entry.level) ? ' from' : ' to') + ' favourites'"
-                                        :title="isFavourite(entry.level) ? 'Remove from favourites' : 'Add to favourites'"
-                                        @click.stop="toggleFavourite(entry.level)"
-                                    >
-                                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                                            <path d="M12 2.8 14.8 8.5 21.1 9.4 16.55 13.85 17.62 20.1 12 17.15 6.38 20.1 7.45 13.85 2.9 9.4 9.2 8.5Z"
-                                                :fill="isFavourite(entry.level) ? 'currentColor' : 'none'"
-                                                stroke="currentColor"
-                                                stroke-width="1.8"
-                                                stroke-linecap="round"
-                                                stroke-linejoin="round"
-                                            />
-                                        </svg>
-                                    </button>
+                                    <transition name="favourite-star">
+                                        <button
+                                            v-if="isMainList && entry.level && (isFavourite(entry.level) || hoveredFavouritePath === String(entry.level.path))"
+                                            class="level-favourite"
+                                            type="button"
+                                            :class="{ 'is-favourite': isFavourite(entry.level) }"
+                                            :aria-pressed="isFavourite(entry.level) ? 'true' : 'false'"
+                                            :aria-label="(isFavourite(entry.level) ? 'Remove ' : 'Add ') + entry.level.name + (isFavourite(entry.level) ? ' from' : ' to') + ' favourites'"
+                                            :title="isFavourite(entry.level) ? 'Remove from favourites' : 'Add to favourites'"
+                                            @click.stop="toggleFavourite(entry.level)"
+                                        >
+                                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                                <path d="M12 2.8 14.8 8.5 21.1 9.4 16.55 13.85 17.62 20.1 12 17.15 6.38 20.1 7.45 13.85 2.9 9.4 9.2 8.5Z"
+                                                    :fill="isFavourite(entry.level) ? 'currentColor' : 'none'"
+                                                    stroke="currentColor"
+                                                    stroke-width="1.8"
+                                                    stroke-linecap="round"
+                                                    stroke-linejoin="round"
+                                                />
+                                            </svg>
+                                        </button
+                                    </transition>>
                                 </div>
                             </td>
                         </tr>

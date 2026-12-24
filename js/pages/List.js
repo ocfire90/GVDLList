@@ -43,19 +43,18 @@ export default {
                             <td class="level" :class="{ 'active': selected === entry.index, 'error': !entry.level }">
                                 <div
                                     class="list-level-row"
-                                    @mouseenter="clearFavouriteSuppression"
+                                    @mouseenter="setHoveredFavourite(entry.level)"
+                                    @mouseleave="clearHoveredFavourite"
+                                    @focusin="setHoveredFavourite(entry.level)"
                                 >
                                     <button class="list-level-open" @click="selectLevel(entry.index)">
                                         <span class="type-label-lg">{{ entry.level ? entry.level.name : ('Error (' + entry.err + '.json)') }}</span>
                                     </button>
                                     <button
-                                        v-if="isMainList && entry.level"
+                                        v-if="isMainList && entry.level && (isFavourite(entry.level) || hoveredFavouritePath === String(entry.level.path))"
                                         class="level-favourite"
                                         type="button"
-                                        :class="{
-                                            'is-favourite': isFavourite(entry.level),
-                                            'is-hidden-after-unstar': suppressedFavouritePath === String(entry.level.path)
-                                        }"
+                                        :class="{ 'is-favourite': isFavourite(entry.level) }"
                                         :aria-pressed="isFavourite(entry.level) ? 'true' : 'false'"
                                         :aria-label="(isFavourite(entry.level) ? 'Remove ' : 'Add ') + entry.level.name + (isFavourite(entry.level) ? ' from' : ' to') + ' favourites'"
                                         :title="isFavourite(entry.level) ? 'Remove from favourites' : 'Add to favourites'"
@@ -224,7 +223,7 @@ export default {
         mobileLevelOpen: false,
         searchQuery: '',
         favourites: [],
-        suppressedFavouritePath: null,
+        hoveredFavouritePath: null,
         errors: [],
         placementHistory: [],
         placementDisplacement: { extended: null, legacy: null },
@@ -324,27 +323,30 @@ export default {
             return !!level?.path && this.favourites.includes(String(level.path));
         },
 
+        setHoveredFavourite(level) {
+            this.hoveredFavouritePath = level?.path ? String(level.path) : null;
+        },
+
+        clearHoveredFavourite() {
+            this.hoveredFavouritePath = null;
+        },
+
         toggleFavourite(level) {
             const path = level?.path;
             if (!path || !this.isMainList) return;
             const key = String(path);
             if (this.isFavourite(level)) {
                 this.favourites = this.favourites.filter(item => item !== key);
-                // Hide the just-unstarred icon until the pointer leaves the row.
-                this.suppressedFavouritePath = key;
+                // Remove the icon immediately, even while the pointer remains over the row.
+                this.hoveredFavouritePath = null;
             } else {
                 this.favourites = [...this.favourites, key];
-                this.suppressedFavouritePath = null;
             }
             try {
                 localStorage.setItem('gvdl-main-list-favourites', JSON.stringify(this.favourites));
             } catch (error) {
                 console.error('Could not save level favourites:', error);
             }
-        },
-
-        clearFavouriteSuppression() {
-            this.suppressedFavouritePath = null;
         },
 
         async selectLevel(index) {

@@ -26,6 +26,53 @@
     width: 100%;
 }
 
+.page-list .list-level-row {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    width: 100%;
+    min-width: 0;
+}
+
+.page-list .list .level .list-level-open {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.page-list .list .level .level-favourite {
+    display: inline-flex;
+    flex: 0 0 2.75rem;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 1px solid var(--color-border, rgba(139, 187, 146, 0.35));
+    border-radius: 0.65rem;
+    background: var(--color-background);
+    color: var(--gvdL-text-subtle);
+    font-family: "Manrope", sans-serif;
+    font-size: 1.45rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: color 120ms ease, background 120ms ease, border-color 120ms ease;
+}
+
+.page-list .list .level .level-favourite:hover,
+.page-list .list .level .level-favourite.is-favourite {
+    color: var(--gvdL-emerald);
+    border-color: var(--gvdL-emerald);
+}
+
+.page-list .list .level .level-favourite.is-favourite {
+    background: var(--gvdL-success-surface);
+}
+
+.page-list .list .level .level-favourite:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
 .page-list .list .level button {
     background-color: var(--color-background);
     color: var(--color-on-background);

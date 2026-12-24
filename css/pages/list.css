@@ -41,31 +41,45 @@
 
 .page-list .list .level .level-favourite {
     display: inline-flex;
-    flex: 0 0 2.75rem;
+    flex: 0 0 2rem;
     align-items: center;
     justify-content: center;
-    width: 2.75rem;
+    width: 2rem;
     min-height: 2.75rem;
     padding: 0;
-    border: 1px solid var(--color-border, rgba(139, 187, 146, 0.35));
-    border-radius: 0.65rem;
-    background: var(--color-background);
-    color: var(--gvdL-text-subtle);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--color-on-background);
     font-family: "Manrope", sans-serif;
     font-size: 1.45rem;
     line-height: 1;
     cursor: pointer;
-    transition: color 120ms ease, background 120ms ease, border-color 120ms ease;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 150ms ease, color 150ms ease;
 }
 
-.page-list .list .level .level-favourite:hover,
+.page-list .list-level-row:hover .level-favourite,
+.page-list .list-level-row:focus-within .level-favourite,
 .page-list .list .level .level-favourite.is-favourite {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.page-list .list .level .level-favourite:hover {
     color: var(--gvdL-emerald);
-    border-color: var(--gvdL-emerald);
 }
 
-.page-list .list .level .level-favourite.is-favourite {
-    background: var(--gvdL-success-surface);
+.page-list .list .level.active .level-favourite {
+    background: transparent;
+    color: var(--color-on-primary);
+}
+
+.page-list .list .level.active .level-favourite:hover,
+.page-list .list .level.active .level-favourite.is-favourite {
+    background: transparent;
+    color: var(--color-on-primary);
 }
 
 .page-list .list .level .level-favourite:focus-visible {

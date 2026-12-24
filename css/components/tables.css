@@ -11,12 +11,32 @@
 }
 .page-list .list .level .list-level-open:hover {
     color: #DDE9DF;
-    background: transparent;
+    background: var(--gvdL-table-row-hover);
+    border-radius: 0;
 }
 .page-list .list .level.active .list-level-open {
-    color: #DDE9DF;
-    background: transparent;
-    box-shadow: none;
+    color: var(--gvdL-sage);
+    background: var(--gvdL-table-row-active);
+    border-radius: 0;
+    box-shadow: inset 2px 0 var(--gvdL-sage);
+}
+
+/* The favourite control must never inherit row separators, outlines or shadows. */
+.page-list .list .level .level-favourite,
+.page-list .list .level .level-favourite:hover,
+.page-list .list .level .level-favourite:focus,
+.page-list .list .level .level-favourite:focus-visible,
+.page-list .list .level .level-favourite:active {
+    border: 0 !important;
+    border-radius: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+}
+.page-list .list .level .level-favourite::before,
+.page-list .list .level .level-favourite::after {
+    content: none !important;
+    display: none !important;
 }
 
 /* Leaderboard rows follow the Main List's simple, full-width row treatment. */

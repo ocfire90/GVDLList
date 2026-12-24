@@ -2957,3 +2957,48 @@
 }
 .admin-global-notification-form textarea { resize: vertical; min-height: 100px; }
 .admin-notification-hint { margin: 0; color: var(--text-secondary, #9eaaa5); font-size: 11px; }
+
+
+/* Completed level highlight preferences */
+.account-highlight-settings {
+    max-width: 520px;
+}
+.account-highlight-toggle {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center;
+    gap: 10px !important;
+    color: var(--text-primary, #e8f1ed) !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    text-transform: none !important;
+}
+.account-highlight-toggle input {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    accent-color: var(--gvdL-sage);
+}
+.account-highlight-color-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 42px;
+}
+.account-highlight-color-input {
+    width: 54px !important;
+    height: 38px;
+    min-height: 38px !important;
+    padding: 3px !important;
+    cursor: pointer;
+}
+.account-highlight-color-input:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+.account-highlight-color-row span {
+    color: var(--text-secondary, #a0a5b0);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+}

@@ -54,6 +54,8 @@ export default {
         editBio: '',
         editCountryCode: '',
         editingProfile: false,
+        completedHighlightEnabled: true,
+        completedHighlightColor: '#438FC5',
 
         loading: false,
         uploadingAvatar: false,
@@ -356,6 +358,7 @@ export default {
         profile: {
             immediate: true,
             handler(profile) {
+                this.loadCompletedHighlightSettings();
                 if (!profile) return;
 
                 this.editUsername = profile.username || '';
@@ -405,6 +408,25 @@ export default {
         normalizeDifficulty,
         countryFlagEmoji,
         countryDisplayName,
+        loadCompletedHighlightSettings() {
+            let saved = {};
+            try {
+                saved = JSON.parse(localStorage.getItem('gvdl-completed-highlight-settings') || '{}');
+            } catch {
+                saved = {};
+            }
+            this.completedHighlightEnabled = saved.enabled !== false;
+            this.completedHighlightColor = /^#[0-9a-f]{6}$/i.test(saved.color || '') ? saved.color : '#438FC5';
+        },
+        saveCompletedHighlightSettings() {
+            const settings = {
+                enabled: this.completedHighlightEnabled,
+                color: /^#[0-9a-f]{6}$/i.test(this.completedHighlightColor) ? this.completedHighlightColor : '#438FC5',
+            };
+            localStorage.setItem('gvdl-completed-highlight-settings', JSON.stringify(settings));
+            window.dispatchEvent(new CustomEvent('gvdl-completed-highlight-change', { detail: settings }));
+            this.showMessage('Completed level highlight settings saved.', 'success');
+        },
         setSection(section) {
             if (section === 'admin' && !this.isAdmin) return;
 
@@ -2780,6 +2802,26 @@ export default {
                                         <button class="account-submit" type="submit" :disabled="loading || (editCountryCode || '') === (profile.country_code || '')">
                                             {{ loading ? 'Saving...' : 'Save Country Flag' }}
                                         </button>
+                                    </form>
+                                </div>
+
+                                <div class="account-content-section">
+                                    <div class="content-section-heading">
+                                        <h2>Completed Level Highlight</h2>
+                                        <p>Choose how your completed levels are marked in the Main List.</p>
+                                    </div>
+                                    <form class="account-form account-edit-form account-highlight-settings" @submit.prevent="saveCompletedHighlightSettings">
+                                        <label class="account-highlight-toggle">
+                                            <input v-model="completedHighlightEnabled" type="checkbox" />
+                                            <span>Show completed level highlight</span>
+                                        </label>
+                                        <label for="completed-highlight-color">Highlight colour</label>
+                                        <div class="account-highlight-color-row">
+                                            <input id="completed-highlight-color" v-model="completedHighlightColor" class="account-highlight-color-input" type="color" :disabled="!completedHighlightEnabled" />
+                                            <span>{{ completedHighlightColor.toUpperCase() }}</span>
+                                        </div>
+                                        <p class="account-hint">This preference is saved in this browser.</p>
+                                        <button class="account-submit" type="submit">Save Highlight Settings</button>
                                     </form>
                                 </div>
 

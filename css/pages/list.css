@@ -612,16 +612,24 @@
     font-size: 0.7rem;
     font-weight: 800;
 }
+.page-list .list-filter-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(0, 0, 0, 0.58);
+}
 .page-list .list-filter-popover {
-    position: absolute;
-    z-index: 30;
-    top: calc(100% + 0.55rem);
-    right: 0;
+    position: fixed;
+    z-index: 101;
+    top: 50%;
+    left: 50%;
+    right: auto;
+    transform: translate(-50%, -50%);
     display: flex;
     flex-direction: column;
     gap: 0.7rem;
-    width: min(19rem, calc(100vw - 2rem));
-    max-height: min(70vh, 34rem);
+    width: min(24rem, calc(100vw - 2rem));
+    max-height: min(82vh, 42rem);
     padding: 1rem;
     overflow-y: auto;
     border: 1px solid var(--color-border, rgba(139, 187, 146, 0.35));

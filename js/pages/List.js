@@ -41,9 +41,21 @@ export default {
                                 <p v-else class="type-label-lg">Legacy</p>
                             </td>
                             <td class="level" :class="{ 'active': selected === entry.index, 'error': !entry.level }">
-                                <button @click="selectLevel(entry.index)">
-                                    <span class="type-label-lg">{{ entry.level ? entry.level.name : ('Error (' + entry.err + '.json)') }}</span>
-                                </button>
+                                <div class="list-level-row">
+                                    <button class="list-level-open" @click="selectLevel(entry.index)">
+                                        <span class="type-label-lg">{{ entry.level ? entry.level.name : ('Error (' + entry.err + '.json)') }}</span>
+                                    </button>
+                                    <button
+                                        v-if="isMainList && entry.level"
+                                        class="level-favourite"
+                                        type="button"
+                                        :class="{ 'is-favourite': isFavourite(entry.level) }"
+                                        :aria-pressed="isFavourite(entry.level) ? 'true' : 'false'"
+                                        :aria-label="(isFavourite(entry.level) ? 'Remove ' : 'Add ') + entry.level.name + (isFavourite(entry.level) ? ' from' : ' to') + ' favourites'"
+                                        :title="isFavourite(entry.level) ? 'Remove from favourites' : 'Add to favourites'"
+                                        @click.stop="toggleFavourite(entry.level)"
+                                    >{{ isFavourite(entry.level) ? '★' : '☆' }}</button>
+                                </div>
                             </td>
                         </tr>
                     </template>
@@ -195,6 +207,7 @@ export default {
         selected: 0,
         mobileLevelOpen: false,
         searchQuery: '',
+        favourites: [],
         errors: [],
         placementHistory: [],
         placementDisplacement: { extended: null, legacy: null },
@@ -205,6 +218,9 @@ export default {
         store
     }),
     computed: {
+        isMainList() {
+            return !this.indexFile || this.indexFile === '_list.json';
+        },
         filteredList() {
             const query = this.searchQuery.toLocaleLowerCase();
             return this.list
@@ -238,6 +254,14 @@ export default {
     },
     async mounted() {
         try {
+            if (this.isMainList) {
+                try {
+                    const saved = JSON.parse(localStorage.getItem('gvdl-main-list-favourites') || '[]');
+                    this.favourites = Array.isArray(saved) ? saved.filter(value => typeof value === 'string') : [];
+                } catch {
+                    this.favourites = [];
+                }
+            }
             this.list = await fetchList(this.indexFile || '_list.json');
 
             if (!this.list) {
@@ -277,6 +301,24 @@ export default {
 
         playerUrl(player) {
             return `#/leaderboard?player=${encodeURIComponent(player)}`;
+        },
+
+        isFavourite(level) {
+            return !!level?.path && this.favourites.includes(String(level.path));
+        },
+
+        toggleFavourite(level) {
+            const path = level?.path;
+            if (!path || !this.isMainList) return;
+            const key = String(path);
+            this.favourites = this.isFavourite(level)
+                ? this.favourites.filter(item => item !== key)
+                : [...this.favourites, key];
+            try {
+                localStorage.setItem('gvdl-main-list-favourites', JSON.stringify(this.favourites));
+            } catch (error) {
+                console.error('Could not save level favourites:', error);
+            }
         },
 
         async selectLevel(index) {

@@ -3547,7 +3547,7 @@ export default {
                                                 <option value="publisher">Publisher</option>
                                                 <option value="minimum-percent">Minimum percent</option>
                                             </select>
-                                            <span>{{ bulkUpdateType === 'minimum-percent' ? 'Top 75' : adminLevels.length + ' levels' }}</span>
+                                            <span>{{ bulkUpdateType === 'minimum-percent' ? 'Top 75' : adminContextLevels.length + ' levels' }}</span>
                                             <label class="admin-bulk-search">
                                                 <span>Search</span>
                                                 <input v-model.trim="bulkUpdateSearch" type="search" placeholder="Find a level..." aria-label="Search bulk update levels" />
@@ -3647,6 +3647,23 @@ export default {
 
                                         <div v-if="adminError" class="admin-error" role="alert">{{ adminError }}</div>
                                         <p v-if="importMessage" class="admin-import-message" :class="importMessageType">{{ importMessage }}</p>
+
+                                        <div class="admin-import-card">
+                                            <div class="admin-import-card-heading">
+                                                <div>
+                                                    <h3>Main List levels included automatically</h3>
+                                                    <p>Every Main List level is also part of Rated+ and keeps its Main List relative order.</p>
+                                                </div>
+                                            </div>
+                                            <div class="rated-plus-extra-list">
+                                                <article v-for="level in adminContextLevels.filter(item => hasMainListPlacement(item))" :key="level.id" class="rated-plus-extra-row">
+                                                    <div class="rated-plus-extra-main">
+                                                        <strong>{{ level.name }}<span class="rated-plus-marker" title="Rated+ level" aria-label="Rated+ level">+</span></strong>
+                                                        <span>Main List #{{ getMainListPosition(level) }} · Included automatically</span>
+                                                    </div>
+                                                </article>
+                                            </div>
+                                        </div>
 
                                         <div class="admin-import-card">
                                             <div class="admin-import-card-heading">
@@ -3763,9 +3780,9 @@ export default {
                                             </p>
                                         </div>
 
-                                        <div v-if="adminLevels.length" class="admin-data-list">
+                                        <div v-if="adminContextLevels.length" class="admin-data-list">
                                             <article
-                                                v-for="level in adminLevels"
+                                                v-for="level in adminContextLevels"
                                                 :key="level.id"
                                                 class="admin-data-row"
                                             >

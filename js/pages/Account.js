@@ -1187,32 +1187,70 @@ export default {
             }
         },
 
-        async moveRatedPlusEntry(extra, anchorValue) {
+        async persistRatedPlusOrder(orderedEntries) {
+            const maxOrder = Math.max(0, ...orderedEntries.map(entry => Number(entry.sort_order) || 0));
+            let temporaryOrder = maxOrder + 10000;
+            for (const entry of orderedEntries) {
+                const { error } = await supabase.from('rated_plus_extra_entries').update({ sort_order: temporaryOrder++ }).eq('id', entry.id);
+                if (error) throw error;
+            }
+            const groups = new Map();
+            for (const entry of orderedEntries) {
+                const anchor = Number(entry.after_main_position) || 0;
+                if (!groups.has(anchor)) groups.set(anchor, []);
+                groups.get(anchor).push(entry);
+            }
+            for (const [anchor, entries] of groups) {
+                for (let index = 0; index < entries.length; index++) {
+                    const { error } = await supabase.from('rated_plus_extra_entries').update({ after_main_position: anchor, sort_order: index + 1 }).eq('id', entries[index].id);
+                    if (error) throw error;
+                }
+            }
+        },
+
+        async moveRatedPlusEntry(extra, direction) {
+            if (!this.isAdmin || !this.store.user || this.ratedPlusSaving || !extra?.id) return;
+            const ordered = [...this.ratedPlusExtras].sort((a, b) => Number(a.after_main_position) - Number(b.after_main_position) || Number(a.sort_order) - Number(b.sort_order));
+            const index = ordered.findIndex(entry => entry.id === extra.id);
+            const targetIndex = index + Number(direction);
+            if (index < 0 || targetIndex < 0 || targetIndex >= ordered.length) return;
+            const [moving] = ordered.splice(index, 1);
+            const target = ordered[targetIndex];
+            moving.after_main_position = Number(target.after_main_position) || 0;
+            ordered.splice(targetIndex, 0, moving);
+            this.ratedPlusSaving = true;
+            try {
+                await this.persistRatedPlusOrder(ordered);
+                await this.loadAdminData();
+                const level = this.adminLevels.find(item => item.id === extra.level_id);
+                this.showImportMessage((level?.name || 'Entry') + ' reordered in Rated+.', 'success');
+            } catch (error) {
+                console.error('Could not reorder Rated+ entry:', error);
+                this.showImportMessage(error.message || 'Could not reorder this Rated+ entry.', 'error');
+                await this.loadAdminData();
+            } finally { this.ratedPlusSaving = false; }
+        },
+
+        async moveRatedPlusEntryToAnchor(extra, anchorValue) {
             if (!this.isAdmin || !this.store.user || this.ratedPlusSaving || !extra?.id) return;
             const mainCount = this.adminListEntries.filter(entry => entry.list_key === 'main').length;
             const anchor = Math.max(0, Math.min(mainCount, Number(anchorValue) || 0));
-            const sortOrder = this.ratedPlusExtras
-                .filter(entry => entry.id !== extra.id && Number(entry.after_main_position) === anchor)
-                .reduce((max, entry) => Math.max(max, Number(entry.sort_order) || 0), 0) + 1;
+            const ordered = [...this.ratedPlusExtras].sort((a, b) => Number(a.after_main_position) - Number(b.after_main_position) || Number(a.sort_order) - Number(b.sort_order)).filter(entry => entry.id !== extra.id);
+            const destination = ordered.filter(entry => Number(entry.after_main_position) === anchor);
+            const last = destination[destination.length - 1];
+            const insertAt = last ? ordered.findIndex(entry => entry.id === last.id) + 1 : ordered.findIndex(entry => Number(entry.after_main_position) > anchor);
+            ordered.splice(insertAt < 0 ? ordered.length : insertAt, 0, { ...extra, after_main_position: anchor });
             this.ratedPlusSaving = true;
             try {
-                const { error } = await supabase
-                    .from('rated_plus_extra_entries')
-                    .update({ after_main_position: anchor, sort_order: sortOrder })
-                    .eq('id', extra.id);
-                if (error) throw error;
+                await this.persistRatedPlusOrder(ordered);
                 await this.loadAdminData();
-                const level = this.adminLevels.find(item => item.id === extra.level_id);
-                this.showImportMessage(`${level?.name || 'Entry'} repositioned in Rated+.`, 'success');
+                this.showImportMessage('Rated+ placement updated.', 'success');
             } catch (error) {
                 console.error('Could not reposition Rated+ entry:', error);
                 this.showImportMessage(error.message || 'Could not reposition this Rated+ entry.', 'error');
                 await this.loadAdminData();
-            } finally {
-                this.ratedPlusSaving = false;
-            }
+            } finally { this.ratedPlusSaving = false; }
         },
-
         async removeRatedPlusEntry(extra) {
             if (!this.isAdmin || !this.store.user || this.ratedPlusSaving || !extra?.id) return;
             const level = this.adminLevels.find(item => item.id === extra.level_id);
@@ -3402,7 +3440,7 @@ export default {
                                                     </div>
                                                     <div>
                                                         <span>Level ID</span>
-                                                        <strong>{{ adminLevels.find(level => level.id === submission.level_id)?.name || shortId(submission.level_id) }}<span v-if="adminContextLevelIds.has(submission.level_id)" class="rated-plus-marker" title="Rated+ level" aria-label="Rated+ level">+</span></strong>
+                                                        <strong>{{ adminLevels.find(level => level.id === submission.level_id)?.name || shortId(submission.level_id) }}<span v-if="adminListContext === 'rated_plus' && !hasMainListPlacement(adminLevels.find(level => level.id === submission.level_id))" class="rated-plus-marker" title="Rated+ level" aria-label="Rated+ level">+</span></strong>
                                                     </div>
                                                     <div>
                                                         <span>Progress</span>
@@ -3709,13 +3747,17 @@ export default {
                                                 </div>
                                             </div>
                                             <div v-if="ratedPlusExtras.length" class="rated-plus-extra-list">
-                                                <article v-for="extra in ratedPlusExtras" :key="extra.id" class="rated-plus-extra-row">
+                                                <article v-for="(extra, extraIndex) in ratedPlusExtras" :key="extra.id" class="rated-plus-extra-row">
                                                     <div class="rated-plus-extra-main">
                                                         <strong>{{ adminLevels.find(level => level.id === extra.level_id)?.name || 'Unknown level' }}<span class="rated-plus-marker" title="Rated+ level" aria-label="Rated+ level">+</span></strong>
                                                         <span>{{ extra.after_main_position === 0 ? 'Before Main List #1' : 'After Main List #' + extra.after_main_position }} · Extra order {{ extra.sort_order }}</span>
+                                                        <div class="rated-plus-reorder-controls" aria-label="Reorder extra Rated+ level">
+                                                            <button type="button" class="admin-refresh-button" :disabled="ratedPlusSaving || !isAdmin || extraIndex === 0" aria-label="Move up in Rated+" title="Move up" @click="moveRatedPlusEntry(extra, -1)">↑</button>
+                                                            <button type="button" class="admin-refresh-button" :disabled="ratedPlusSaving || !isAdmin || extraIndex === ratedPlusExtras.length - 1" aria-label="Move down in Rated+" title="Move down" @click="moveRatedPlusEntry(extra, 1)">↓</button>
+                                                        </div>
                                                         <label class="rated-plus-position-control">
                                                             <span>Placement</span>
-                                                            <select :value="extra.after_main_position" :disabled="ratedPlusSaving || !isAdmin" @change="moveRatedPlusEntry(extra, Number($event.target.value))">
+                                                            <select :value="extra.after_main_position" :disabled="ratedPlusSaving || !isAdmin" @change="moveRatedPlusEntryToAnchor(extra, Number($event.target.value))">
                                                                 <option :value="0">Before #1</option>
                                                                 <option v-for="position in adminListEntries.filter(entry => entry.list_key === 'main').length" :key="position" :value="position">After #{{ position }}</option>
                                                             </select>
@@ -3787,7 +3829,7 @@ export default {
                                                 class="admin-data-row"
                                             >
                                                 <div class="admin-data-main">
-                                                    <strong>{{ level.name || 'Unnamed level' }}<span v-if="adminListContext === 'rated_plus' || hasMainListPlacement(level)" class="rated-plus-marker" title="Rated+ level" aria-label="Rated+ level">+</span></strong>
+                                                    <strong>{{ level.name || 'Unnamed level' }}<span v-if="adminListContext === 'rated_plus' && !hasMainListPlacement(level)" class="rated-plus-marker" title="Rated+ level" aria-label="Rated+ level">+</span></strong>
                                                     <small>
                                                         Publisher: {{ level.author || 'Unknown' }}
                                                         <template v-if="level.verifier">

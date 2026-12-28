@@ -1214,10 +1214,11 @@ export default {
             const index = ordered.findIndex(entry => entry.id === extra.id);
             const targetIndex = index + Number(direction);
             if (index < 0 || targetIndex < 0 || targetIndex >= ordered.length) return;
-            const [moving] = ordered.splice(index, 1);
             const target = ordered[targetIndex];
+            const [moving] = ordered.splice(index, 1);
             moving.after_main_position = Number(target.after_main_position) || 0;
-            ordered.splice(targetIndex, 0, moving);
+            const insertionIndex = direction < 0 ? targetIndex : targetIndex;
+            ordered.splice(insertionIndex, 0, moving);
             this.ratedPlusSaving = true;
             try {
                 await this.persistRatedPlusOrder(ordered);
@@ -1230,7 +1231,6 @@ export default {
                 await this.loadAdminData();
             } finally { this.ratedPlusSaving = false; }
         },
-
         async moveRatedPlusEntryToAnchor(extra, anchorValue) {
             if (!this.isAdmin || !this.store.user || this.ratedPlusSaving || !extra?.id) return;
             const mainCount = this.adminListEntries.filter(entry => entry.list_key === 'main').length;

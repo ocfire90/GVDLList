@@ -153,7 +153,7 @@ export default {
                             Main List
                         </button>
                         <button type="button" :class="{ active: selectedList === 'rated_plus' }" :aria-pressed="selectedList === 'rated_plus'" @click="changeProfileList('rated_plus')">
-                            <span aria-hidden="true">+</span> Rated+
+                            Rated+
                         </button>
                     </div>
 

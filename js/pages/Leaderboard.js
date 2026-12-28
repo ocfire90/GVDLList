@@ -1,4 +1,4 @@
-import { fetchLeaderboard, fetchPlayerAccount, fetchPlayerFollowSummary, getCachedPlayerFollowSummary, invalidatePlayerFollowCache } from '../content.js';
+import { fetchLeaderboard, fetchList, fetchPlayerAccount, fetchPlayerFollowSummary, getCachedPlayerFollowSummary, invalidatePlayerFollowCache } from '../content.js';
 import { localize } from '../util.js';
 import { store, supabase } from '../main.js';
 import Spinner from '../components/Spinner.js';
@@ -29,6 +29,7 @@ export default {
 
     data: () => ({
         leaderboard: [],
+        mainListPaths: [],
         displayNames: {},
         loading: true,
         selectedUser: '',
@@ -310,7 +311,7 @@ export default {
                                             <div class="level-name-group">
                                                 <a v-if="item.path" class="type-label-lg" :href="levelUrl(item)">{{ item.level }}</a>
                                                 <span v-else class="type-label-lg">{{ item.level }}</span>
-                                                <span v-if="selectedList === 'rated_plus'" class="rated-plus-marker" title="Rated+ level" aria-label="Rated+ level">+</span>
+                                                <span v-if="selectedList === 'rated_plus' && item.path && !mainListPaths.includes(String(item.path))" class="rated-plus-marker" title="Rated+ level" aria-label="Rated+ level">+</span>
                                                 <span v-if="item.type === 'verifier'" class="achievement-label verifier-label">Verifier</span>
                                                 <span v-if="item.type === 'first-victor'" class="achievement-label first-victor-label">First Victor</span>
                                             </div>
@@ -423,6 +424,10 @@ export default {
         async changeProfileList(listKey) {
             if (!['main', 'rated_plus'].includes(listKey) || listKey === this.selectedList) return;
             this.selectedList = listKey;
+            if (listKey === 'rated_plus' && !this.mainListPaths.length) {
+                const mainList = await fetchList('_list.json');
+                this.mainListPaths = (mainList || []).map(([level]) => String(level?.path || '')).filter(Boolean);
+            }
             this.store.setActiveList(listKey);
             await this.loadLeaderboardForList(listKey, this.selectedUser);
         },
@@ -585,6 +590,11 @@ export default {
 
     async mounted() {
         this.loading = true;
+
+        if (this.selectedList === 'rated_plus') {
+            const mainList = await fetchList('_list.json');
+            this.mainListPaths = (mainList || []).map(([level]) => String(level?.path || '')).filter(Boolean);
+        }
 
         const activeList = this.selectedList === 'rated_plus'
             ? { key: 'rated_plus', label: 'Rated+', file: '_rated_plus.json' }

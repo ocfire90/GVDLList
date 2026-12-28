@@ -18,6 +18,7 @@ function countryDisplayName(countryCode) {
 
 const PROFILE_LISTS = [
     { key: 'main', label: 'Main List', file: '_list.json' },
+    { key: 'rated_plus', label: 'Rated+', file: '_rated_plus.json' },
     { key: 'platformer', label: 'Platformer', file: '_platformer.json' },
     { key: 'challenge', label: 'Challenge', file: '_challenge.json' },
     { key: 'created', label: 'Created', file: '_created.json' },
@@ -32,7 +33,7 @@ export default {
         loading: true,
         selectedUser: '',
         mobilePlayerOpen: false,
-        selectedList: ['main', 'created', 'challenge', 'platformer'].includes(store.activeList) ? store.activeList : 'main',
+        selectedList: ['main', 'rated_plus', 'created', 'challenge', 'platformer'].includes(store.activeList) ? store.activeList : 'main',
         listRequest: 0,
         listLeaderboards: {},
         listErrors: {},
@@ -422,6 +423,7 @@ export default {
         async loadLeaderboardForList(listKey, preferredPlayer = '') {
             const listFiles = {
                 main: '_list.json',
+                rated_plus: '_rated_plus.json',
                 created: '_created.json',
                 challenge: '_challenge.json',
                 platformer: '_platformer.json',

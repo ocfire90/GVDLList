@@ -584,7 +584,9 @@ export default {
     async mounted() {
         this.loading = true;
 
-        const activeList = PROFILE_LISTS.find(list => list.key === this.selectedList) || PROFILE_LISTS[0];
+        const activeList = this.selectedList === 'rated_plus'
+            ? { key: 'rated_plus', label: 'Rated+', file: '_rated_plus.json' }
+            : { key: 'main', label: 'Main List', file: '_list.json' };
 
         try {
             // Load only the selected leaderboard before showing the page.

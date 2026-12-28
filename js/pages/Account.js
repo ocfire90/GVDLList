@@ -3696,7 +3696,7 @@ export default {
                                             <div class="rated-plus-extra-list">
                                                 <article v-for="level in adminContextLevels.filter(item => hasMainListPlacement(item))" :key="level.id" class="rated-plus-extra-row">
                                                     <div class="rated-plus-extra-main">
-                                                        <strong>{{ level.name }}<span class="rated-plus-marker" title="Rated+ level" aria-label="Rated+ level">+</span></strong>
+                                                        <strong>{{ level.name }}</strong>
                                                         <span>Main List #{{ getMainListPosition(level) }} · Included automatically</span>
                                                     </div>
                                                 </article>

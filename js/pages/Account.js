@@ -1025,6 +1025,15 @@ export default {
             }
         },
 
+        getRatedPlusPositionForMainPosition(position) {
+            const mainPosition = Number(position);
+            if (!Number.isInteger(mainPosition) || mainPosition < 1) return '';
+            const extrasBefore = this.ratedPlusExtras.filter(entry =>
+                Number(entry.after_main_position) < mainPosition
+            ).length;
+            return mainPosition + extrasBefore;
+        },
+
         getRatedPlusPositionForLevel(levelId) {
             const main = [...this.adminListEntries]
                 .filter(entry => entry.list_key === 'main')
@@ -4101,6 +4110,7 @@ export default {
                                                             min="1"
                                                             step="1"
                                                             required
+                                                            :value="levelEditorDraft.listKeys.includes('main') ? getRatedPlusPositionForMainPosition(levelEditorDraft.listPositions.main) : levelEditorDraft.ratedPlusPosition"
                                                             :disabled="levelEditorDraft.listKeys.includes('main')"
                                                             aria-label="Rated+ position"
                                                         />

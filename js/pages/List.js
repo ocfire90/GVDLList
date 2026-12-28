@@ -77,7 +77,7 @@ export default {
                 </div>
                 <table class="list" v-if="list">
                     <template v-for="entry in filteredList" :key="entry.index">
-                        <tr v-if="!searchQuery && (entry.index === 0 || entry.index === 75 || entry.index === 150)" class="list-section-divider">
+                        <tr v-if="isMainList && !searchQuery && (entry.index === 0 || entry.index === 75 || entry.index === 150)" class="list-section-divider">
                             <td colspan="2">
                                 <div class="list-section-divider-content">
                                     <div class="list-section-divider-line"></div>
@@ -225,7 +225,7 @@ export default {
                         </li>
                     </ul>
 
-                    <section class="placement-history" aria-labelledby="placement-history-title">
+                    <section v-if="isMainList" class="placement-history" aria-labelledby="placement-history-title">
                         <div class="placement-history-heading">
                             <h2 id="placement-history-title">Placement History</h2>
                             <span v-if="placementHistory.length" class="type-label-md">
@@ -296,6 +296,9 @@ export default {
     computed: {
         isMainList() {
             return !this.indexFile || this.indexFile === '_list.json';
+        },
+        isRatedPlus() {
+            return this.indexFile === '_rated_plus.json';
         },
         
         completedHighlightBackground() {
@@ -548,7 +551,7 @@ export default {
             this.placementHistory = [];
             this.placementHistoryError = false;
 
-            if (!levelId) {
+            if (!this.isMainList || !levelId) {
                 this.placementHistoryLoading = false;
                 return;
             }

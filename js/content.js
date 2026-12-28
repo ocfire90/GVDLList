@@ -194,7 +194,7 @@ async function fetchDatabaseList(listKey) {
         const { supabase } = await import('./main.js');
 
         const sourceTable = listKey === 'rated_plus' ? 'rated_plus_list_entries' : 'level_list_entries';
-        const { data, error } = await supabase
+        let listQuery = supabase
             .from(sourceTable)
             .select(`
                 position,
@@ -215,9 +215,15 @@ async function fetchDatabaseList(listKey) {
                     enjoyment,
                     points_reward
                 )
-            `)
-            .eq('list_key', listKey)
-            .order('position', { ascending: true });
+            `);
+
+        // The Rated+ source is a dedicated view and has no list_key column.
+        // Its rows already contain only Rated+ memberships.
+        if (listKey !== 'rated_plus') {
+            listQuery = listQuery.eq('list_key', listKey);
+        }
+
+        const { data, error } = await listQuery.order('position', { ascending: true });
 
         if (error) {
             console.error(

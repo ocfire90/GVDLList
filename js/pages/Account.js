@@ -4104,14 +4104,19 @@ export default {
                                                     <div class="admin-level-list-row">
                                                         <label>Rated+ Position</label>
                                                         <input
-                                                            v-if="!levelEditorDraft.legacy_path"
+                                                            v-if="!levelEditorDraft.legacy_path && levelEditorDraft.listKeys.includes('main')"
+                                                            :value="getRatedPlusPositionForMainPosition(levelEditorDraft.listPositions.main)"
+                                                            type="number"
+                                                            disabled
+                                                            aria-label="Rated+ position"
+                                                        />
+                                                        <input
+                                                            v-else-if="!levelEditorDraft.legacy_path"
                                                             v-model.number="levelEditorDraft.ratedPlusPosition"
                                                             type="number"
                                                             min="1"
                                                             step="1"
                                                             required
-                                                            :value="levelEditorDraft.listKeys.includes('main') ? getRatedPlusPositionForMainPosition(levelEditorDraft.listPositions.main) : levelEditorDraft.ratedPlusPosition"
-                                                            :disabled="levelEditorDraft.listKeys.includes('main')"
                                                             aria-label="Rated+ position"
                                                         />
                                                         <span v-else class="account-hint">Legacy levels are not placed in Rated+.</span>

@@ -310,6 +310,7 @@ export default {
                                             <div class="level-name-group">
                                                 <a v-if="item.path" class="type-label-lg" :href="levelUrl(item)">{{ item.level }}</a>
                                                 <span v-else class="type-label-lg">{{ item.level }}</span>
+                                                <span v-if="selectedList === 'rated_plus'" class="rated-plus-marker" title="Rated+ level" aria-label="Rated+ level">+</span>
                                                 <span v-if="item.type === 'verifier'" class="achievement-label verifier-label">Verifier</span>
                                                 <span v-if="item.type === 'first-victor'" class="achievement-label first-victor-label">First Victor</span>
                                             </div>
@@ -333,6 +334,7 @@ export default {
                                         <td class="level">
                                             <a v-if="item.path" class="type-label-lg" :href="levelUrl(item)">{{ item.percent }}% {{ item.level }}</a>
                                             <span v-else class="type-label-lg">{{ item.percent }}% {{ item.level }}</span>
+                                            <span v-if="selectedList === 'rated_plus'" class="rated-plus-marker" title="Rated+ level" aria-label="Rated+ level">+</span>
                                         </td>
                                         <td class="score"><p>+{{ localize(item.score) }}</p></td>
                                     </tr>

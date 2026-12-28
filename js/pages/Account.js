@@ -3347,6 +3347,8 @@ export default {
 
                                         <div class="admin-section-intro">
                                             <h2>Record Submissions</h2>
+                                            <p>Review the records submitted by GVDL players.</p>
+                                        </div>
 
                                         <div class="admin-list-context-switch" role="group" aria-label="Choose list context">
                                             <button type="button" :class="{ active: adminListContext === 'main' }" @click="adminListContext = 'main'">Main</button>
@@ -3400,7 +3402,7 @@ export default {
                                                     </div>
                                                     <div>
                                                         <span>Level ID</span>
-                                                        <strong>{{ adminLevels.find(level => level.id === submission.level_id)?.name || shortId(submission.level_id) }}</strong>
+                                                        <strong>{{ adminLevels.find(level => level.id === submission.level_id)?.name || shortId(submission.level_id) }}<span v-if="adminContextLevelIds.has(submission.level_id)" class="rated-plus-marker" title="Rated+ level" aria-label="Rated+ level">+</span></strong>
                                                     </div>
                                                     <div>
                                                         <span>Progress</span>
@@ -3442,6 +3444,8 @@ export default {
                                     <template v-else-if="activeAdminTab === 'level-submissions'">
                                         <div class="admin-section-intro">
                                             <h2>Level Proposals</h2>
+                                            <p>Review proposed levels, verifier details, enjoyment ratings and suggested placements.</p>
+                                        </div>
 
                                         <div class="admin-list-context-switch" role="group" aria-label="Choose list context">
                                             <button type="button" :class="{ active: adminListContext === 'main' }" @click="adminListContext = 'main'">Main</button>
@@ -3524,6 +3528,8 @@ export default {
                                     <template v-else-if="activeAdminTab === 'bulk-update'">
                                         <div class="admin-section-intro">
                                             <h2>Bulk Update</h2>
+                                            <p>Choose a data type, edit any number of levels, then save all changes together.</p>
+                                        </div>
 
                                         <div class="admin-list-context-switch" role="group" aria-label="Choose list context">
                                             <button type="button" :class="{ active: adminListContext === 'main' }" @click="adminListContext = 'main'">Main</button>
@@ -3560,7 +3566,7 @@ export default {
                                         <p v-if="bulkUpdateMessage" class="admin-import-message success">{{ bulkUpdateMessage }}</p>
                                         <p v-if="bulkUpdateError" class="admin-error">{{ bulkUpdateError }}</p>
 
-                                        <div v-if="adminLevels.length" class="admin-bulk-list">
+                                        <div v-if="adminContextLevels.length" class="admin-bulk-list">
                                             <div
                                                 v-for="level in filteredBulkUpdateLevels"
                                                 :key="level.id"
@@ -3615,7 +3621,7 @@ export default {
                                         </div>
                                         <div v-else class="empty-state">
                                             <h2>No levels found</h2>
-                                            <p>Load the admin level list before using Bulk Update.</p>
+                                            <p>No levels are currently assigned to this list.</p>
                                         </div>
                                     </template>
 
@@ -3624,6 +3630,8 @@ export default {
 
                                         <div class="admin-section-intro">
                                             <h2>Level Management</h2>
+                                            <p>Create, edit, position and remove levels across every GVDL list.</p>
+                                        </div>
 
                                         <div class="admin-list-context-switch" role="group" aria-label="Choose list context">
                                             <button type="button" :class="{ active: adminListContext === 'main' }" @click="adminListContext = 'main'">Main</button>
@@ -3686,7 +3694,7 @@ export default {
                                             <div v-if="ratedPlusExtras.length" class="rated-plus-extra-list">
                                                 <article v-for="extra in ratedPlusExtras" :key="extra.id" class="rated-plus-extra-row">
                                                     <div class="rated-plus-extra-main">
-                                                        <strong>{{ adminLevels.find(level => level.id === extra.level_id)?.name || 'Unknown level' }}</strong>
+                                                        <strong>{{ adminLevels.find(level => level.id === extra.level_id)?.name || 'Unknown level' }}<span class="rated-plus-marker" title="Rated+ level" aria-label="Rated+ level">+</span></strong>
                                                         <span>{{ extra.after_main_position === 0 ? 'Before Main List #1' : 'After Main List #' + extra.after_main_position }} · Extra order {{ extra.sort_order }}</span>
                                                         <label class="rated-plus-position-control">
                                                             <span>Placement</span>
@@ -3762,7 +3770,7 @@ export default {
                                                 class="admin-data-row"
                                             >
                                                 <div class="admin-data-main">
-                                                    <strong>{{ level.name || 'Unnamed level' }}</strong>
+                                                    <strong>{{ level.name || 'Unnamed level' }}<span v-if="adminListContext === 'rated_plus' || hasMainListPlacement(level)" class="rated-plus-marker" title="Rated+ level" aria-label="Rated+ level">+</span></strong>
                                                     <small>
                                                         Publisher: {{ level.author || 'Unknown' }}
                                                         <template v-if="level.verifier">

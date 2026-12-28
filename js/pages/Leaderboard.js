@@ -33,7 +33,7 @@ export default {
         loading: true,
         selectedUser: '',
         mobilePlayerOpen: false,
-        selectedList: ['main', 'rated_plus', 'created', 'challenge', 'platformer'].includes(store.activeList) ? store.activeList : 'main',
+        selectedList: ['main', 'rated_plus'].includes(store.activeList) ? store.activeList : 'main',
         listRequest: 0,
         listLeaderboards: {},
         listErrors: {},
@@ -558,6 +558,7 @@ export default {
         levelUrl(item) {
             const routes = {
                 main: '/list',
+                rated_plus: '/rated-plus',
                 created: '/created',
                 challenge: '/challenge',
                 platformer: '/platformer',

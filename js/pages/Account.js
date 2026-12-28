@@ -98,6 +98,11 @@ export default {
         savingLevelPosition: null,
 
         adminListEntries: [],
+        ratedPlusExtras: [],
+        ratedPlusAddLevelId: '',
+        ratedPlusAddAnchor: 0,
+        ratedPlusSaving: false,
+        ratedPlusSearch: '',
         levelEditorOpen: false,
         levelEditorSaving: false,
         levelDeleting: false,
@@ -511,6 +516,7 @@ export default {
                 'submissions',
                 'level-submissions',
                 'levels',
+                'rated-plus',
                 'bulk-update',
                 'players',
                 'admins',
@@ -732,6 +738,7 @@ export default {
                 recordsResult,
                 listEntriesResult,
                 levelSubmissionsResult,
+                ratedPlusExtrasResult,
             ] = await Promise.all([
                 supabase
                     .from('record_submissions')
@@ -774,6 +781,12 @@ export default {
                     .select('*')
                     .order('submitted_at', { ascending: false }),
 
+                supabase
+                    .from('rated_plus_extra_entries')
+                    .select('id, level_id, after_main_position, sort_order')
+                    .order('after_main_position', { ascending: true })
+                    .order('sort_order', { ascending: true }),
+
             ]);
 
             const errors = [
@@ -785,6 +798,7 @@ export default {
                 recordsResult.error,
                 listEntriesResult.error,
                 levelSubmissionsResult.error,
+                ratedPlusExtrasResult.error,
             ].filter(Boolean);
 
             this.adminSubmissions = (submissionsResult.data || []).map(submission => ({
@@ -831,6 +845,7 @@ export default {
             this.adminLogs = logsResult.data || [];
             this.adminRecords = recordsResult.data || [];
             this.adminListEntries = listEntriesResult.data || [];
+            this.ratedPlusExtras = ratedPlusExtrasResult.data || [];
 
             if (errors.length) {
                 console.error('Some Admin Panel data could not be loaded:', errors);
@@ -1116,6 +1131,59 @@ export default {
                 this.levelEditorError = error.message || 'Could not delete this level.';
             } finally {
                 this.levelDeleting = false;
+            }
+        },
+
+        async addRatedPlusEntry() {
+            if (!this.isAdmin || !this.store.user || this.ratedPlusSaving || !this.ratedPlusAddLevelId) return;
+            const level = this.adminLevels.find(item => item.id === this.ratedPlusAddLevelId);
+            if (!level) return;
+            const mainCount = this.adminListEntries.filter(entry => entry.list_key === 'main').length;
+            const anchor = Math.max(0, Math.min(mainCount, Number(this.ratedPlusAddAnchor) || 0));
+            const sortOrder = this.ratedPlusExtras
+                .filter(entry => Number(entry.after_main_position) === anchor)
+                .reduce((max, entry) => Math.max(max, Number(entry.sort_order) || 0), 0) + 1;
+
+            this.ratedPlusSaving = true;
+            this.importMessage = '';
+            this.importMessageType = '';
+            try {
+                const { error } = await supabase.from('rated_plus_extra_entries').insert({
+                    level_id: level.id,
+                    after_main_position: anchor,
+                    sort_order: sortOrder,
+                });
+                if (error) throw error;
+                this.ratedPlusAddLevelId = '';
+                await this.loadAdminData();
+                this.showImportMessage(`${level.name} added to Rated+.`, 'success');
+            } catch (error) {
+                console.error('Could not add Rated+ entry:', error);
+                this.showImportMessage(error.message || 'Could not add this level to Rated+.', 'error');
+            } finally {
+                this.ratedPlusSaving = false;
+            }
+        },
+
+        async removeRatedPlusEntry(extra) {
+            if (!this.isAdmin || !this.store.user || this.ratedPlusSaving || !extra?.id) return;
+            const level = this.adminLevels.find(item => item.id === extra.level_id);
+            this.ratedPlusSaving = true;
+            this.importMessage = '';
+            this.importMessageType = '';
+            try {
+                const { error } = await supabase
+                    .from('rated_plus_extra_entries')
+                    .delete()
+                    .eq('id', extra.id);
+                if (error) throw error;
+                await this.loadAdminData();
+                this.showImportMessage(`${level?.name || 'Entry'} removed from Rated+. The level itself was not deleted.`, 'success');
+            } catch (error) {
+                console.error('Could not remove Rated+ entry:', error);
+                this.showImportMessage(error.message || 'Could not remove this Rated+ entry.', 'error');
+            } finally {
+                this.ratedPlusSaving = false;
             }
         },
 
@@ -3027,6 +3095,7 @@ export default {
                                             { id: 'submissions', label: 'Submissions' },
                                             { id: 'level-submissions', label: 'Level Proposals' },
                                             { id: 'levels', label: 'Levels' },
+                                            { id: 'rated-plus', label: 'Rated+' },
                                             { id: 'bulk-update', label: 'Bulk Update' },
                                             { id: 'players', label: 'Players' },
                                             ...(isOwner ? [{ id: 'admins', label: 'Admins' }] : []),
@@ -3393,6 +3462,72 @@ export default {
                                         <div v-else class="empty-state">
                                             <h2>No level proposals</h2>
                                             <p>New level proposals will appear here for review.</p>
+                                        </div>
+                                    </template>
+
+                                    <!-- ADMIN RATED+ MANAGEMENT -->
+                                    <template v-else-if="activeAdminTab === 'rated-plus'">
+                                        <div class="admin-section-intro">
+                                            <h2>Rated+ Management</h2>
+                                            <p>Add and position extra Rated+ entries. Main List levels are included automatically and keep their exact relative order.</p>
+                                        </div>
+
+                                        <div v-if="adminError" class="admin-error" role="alert">{{ adminError }}</div>
+                                        <p v-if="importMessage" class="admin-import-message" :class="importMessageType">{{ importMessage }}</p>
+
+                                        <div class="admin-import-card">
+                                            <div class="admin-import-card-heading">
+                                                <div>
+                                                    <h3>Add an existing level</h3>
+                                                    <p>Only levels outside the Main List can be added as extra Rated+ entries.</p>
+                                                </div>
+                                            </div>
+                                            <div class="admin-bulk-toolbar">
+                                                <label class="admin-bulk-search">
+                                                    <span>Find level</span>
+                                                    <input v-model.trim="ratedPlusSearch" type="search" placeholder="Search levels..." />
+                                                </label>
+                                                <label>
+                                                    <span>Level</span>
+                                                    <select v-model="ratedPlusAddLevelId">
+                                                        <option value="">Choose a level...</option>
+                                                        <option
+                                                            v-for="level in adminLevels.filter(level => !adminListEntries.some(entry => entry.list_key === 'main' && entry.level_id === level.id) && !ratedPlusExtras.some(entry => entry.level_id === level.id) && [level.name, level.author].some(value => String(value || '').toLowerCase().includes(ratedPlusSearch.toLowerCase())))"
+                                                            :key="level.id"
+                                                            :value="level.id"
+                                                        >{{ level.name }}</option>
+                                                    </select>
+                                                </label>
+                                                <label>
+                                                    <span>Insert after Main List position</span>
+                                                    <select v-model.number="ratedPlusAddAnchor">
+                                                        <option :value="0">Before #1</option>
+                                                        <option v-for="position in adminListEntries.filter(entry => entry.list_key === 'main').length" :key="position" :value="position">After #{{ position }}</option>
+                                                    </select>
+                                                </label>
+                                                <button type="button" class="account-submit admin-import-button" :disabled="ratedPlusSaving || !ratedPlusAddLevelId || !isAdmin" @click="addRatedPlusEntry">
+                                                    {{ ratedPlusSaving ? 'Adding...' : 'Add to Rated+' }}
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <div class="admin-import-card">
+                                            <div class="admin-import-card-heading">
+                                                <div>
+                                                    <h3>Extra Rated+ entries</h3>
+                                                    <p>{{ ratedPlusExtras.length }} additional entries. Their positions are calculated around the fixed Main List sequence.</p>
+                                                </div>
+                                            </div>
+                                            <div v-if="ratedPlusExtras.length" class="admin-review-list">
+                                                <article v-for="extra in ratedPlusExtras" :key="extra.id" class="admin-review-card">
+                                                    <div class="admin-review-card-main">
+                                                        <strong>{{ adminLevels.find(level => level.id === extra.level_id)?.name || 'Unknown level' }}</strong>
+                                                        <span>After Main List #{{ extra.after_main_position }} · Rated+ extra order {{ extra.sort_order }}</span>
+                                                    </div>
+                                                    <button type="button" class="account-secondary-button" :disabled="ratedPlusSaving || !isAdmin" @click="removeRatedPlusEntry(extra)">Remove</button>
+                                                </article>
+                                            </div>
+                                            <div v-else class="admin-empty-inline">No extra entries yet. Rated+ currently mirrors the Main List.</div>
                                         </div>
                                     </template>
 

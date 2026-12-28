@@ -115,10 +115,6 @@ export default {
         levelManagementSearch: '',
         levelEditorListOptions: [
             { key: 'main', label: 'Main List' },
-            { key: 'platformer', label: 'Platformer List' },
-            { key: 'challenge', label: 'Challenge List' },
-            { key: 'created', label: 'Created List' },
-            { key: 'upcoming', label: 'Upcoming List' },
         ],
 
         stats: {
@@ -896,7 +892,6 @@ export default {
                 name: '',
                 author: '',
                 creators: [],
-                creatorsText: '',
                 verifier: '',
                 game_id: '',
                 legacy_path: '',
@@ -906,10 +901,10 @@ export default {
                 difficulty: '',
                 enjoyment: '',
                 points_reward: 0,
-                // New levels join the Main List by default; admins can uncheck it
-                // or add the level to other lists before saving.
+                // Main List membership is optional. Rated+ placement is managed separately.
                 listKeys: ['main'],
                 listPositions: {},
+                ratedPlusPosition: Math.max(1, this.adminListEntries.length + this.ratedPlusExtras.length + 1),
             };
         },
 
@@ -926,7 +921,7 @@ export default {
                 draft.author = level.author || '';
                 // Preserve legacy database fields without exposing them as editor controls.
                 draft.creators = Array.isArray(level.creators) ? level.creators : [];
-                draft.creatorsText = draft.creators.join(', ');
+                draft.ratedPlusPosition = this.getRatedPlusPositionForLevel(level.id) || 1;
                 draft.verifier = level.verifier || '';
                 draft.game_id = level.game_id || '';
                 draft.legacy_path = level.legacy_path || '';
@@ -936,7 +931,7 @@ export default {
                 draft.difficulty = normalizeDifficulty(level.difficulty);
                 draft.enjoyment = level.enjoyment || '';
                 draft.points_reward = Number(level.points_reward ?? 0);
-                draft.listKeys = memberships.map(entry => entry.list_key);
+                draft.listKeys = memberships.some(entry => entry.list_key === 'main') ? ['main'] : [];
                 memberships.forEach(entry => {
                     draft.listPositions[entry.list_key] = Number(entry.position);
                 });
@@ -1030,6 +1025,87 @@ export default {
             }
         },
 
+        getRatedPlusPositionForLevel(levelId) {
+            const main = [...this.adminListEntries]
+                .filter(entry => entry.list_key === 'main')
+                .sort((a, b) => Number(a.position) - Number(b.position));
+            const extras = [...this.ratedPlusExtras]
+                .sort((a, b) => Number(a.after_main_position) - Number(b.after_main_position) || Number(a.sort_order) - Number(b.sort_order));
+            const sequence = [];
+            for (let anchor = 0; anchor <= main.length; anchor++) {
+                extras.filter(entry => Number(entry.after_main_position) === anchor)
+                    .forEach(entry => sequence.push(entry.level_id));
+                if (anchor < main.length) sequence.push(main[anchor].level_id);
+            }
+            const index = sequence.indexOf(levelId);
+            return index < 0 ? null : index + 1;
+        },
+
+        async syncRatedPlusPlacement(levelId, requestedPosition, removeExtra = false) {
+            const existing = this.ratedPlusExtras.find(entry => entry.level_id === levelId);
+            if (removeExtra) {
+                if (existing) {
+                    const { error } = await supabase.from('rated_plus_extra_entries').delete().eq('id', existing.id);
+                    if (error) throw error;
+                }
+                return;
+            }
+
+            const main = [...this.adminListEntries]
+                .filter(entry => entry.list_key === 'main')
+                .sort((a, b) => Number(a.position) - Number(b.position));
+            const otherExtras = [...this.ratedPlusExtras]
+                .filter(entry => entry.level_id !== levelId)
+                .sort((a, b) => Number(a.after_main_position) - Number(b.after_main_position) || Number(a.sort_order) - Number(b.sort_order));
+
+            const sequence = [];
+            for (let anchor = 0; anchor <= main.length; anchor++) {
+                otherExtras.filter(entry => Number(entry.after_main_position) === anchor)
+                    .forEach(entry => sequence.push({ kind: 'extra', entry }));
+                if (anchor < main.length) sequence.push({ kind: 'main', entry: main[anchor] });
+            }
+
+            const insertAt = Math.max(0, Math.min(sequence.length, Number(requestedPosition) - 1));
+            sequence.splice(insertAt, 0, { kind: 'current' });
+
+            let anchor = 0;
+            for (const item of sequence.slice(0, insertAt)) {
+                if (item.kind === 'main') anchor++;
+            }
+
+            let savedExtra = existing;
+            if (existing) {
+                const { data, error } = await supabase.from('rated_plus_extra_entries')
+                    .update({ after_main_position: anchor })
+                    .eq('id', existing.id)
+                    .select('id, level_id, after_main_position, sort_order')
+                    .single();
+                if (error) throw error;
+                savedExtra = data;
+            } else {
+                const temporaryOrder = Math.max(10000, ...otherExtras.map(entry => Number(entry.sort_order) || 0)) + 10000;
+                const { data, error } = await supabase.from('rated_plus_extra_entries')
+                    .insert({ level_id: levelId, after_main_position: anchor, sort_order: temporaryOrder })
+                    .select('id, level_id, after_main_position, sort_order')
+                    .single();
+                if (error) throw error;
+                savedExtra = data;
+            }
+
+            const orderedExtras = [];
+            let mainBefore = 0;
+            for (const item of sequence) {
+                if (item.kind === 'main') {
+                    mainBefore++;
+                } else if (item.kind === 'extra') {
+                    orderedExtras.push({ ...item.entry, after_main_position: mainBefore });
+                } else {
+                    orderedExtras.push({ ...savedExtra, after_main_position: mainBefore });
+                }
+            }
+            await this.persistRatedPlusOrder(orderedExtras);
+        },
+
         async saveLevelEditor() {
             if (!this.isAdmin || !this.store.user || !this.levelEditorDraft) return;
             if (this.levelEditorSaving || this.levelEditorRecordsLoading) return;
@@ -1043,9 +1119,13 @@ export default {
                 return;
             }
 
-            const validKeys = this.levelEditorListOptions.map(option => option.key);
-            if (listKeys.some(key => !validKeys.includes(key))) {
-                this.levelEditorError = 'One or more selected lists are invalid.';
+            const isLegacy = !!String(draft.legacy_path || '').trim();
+            if (!isLegacy && (!Number.isInteger(Number(draft.ratedPlusPosition)) || Number(draft.ratedPlusPosition) < 1)) {
+                this.levelEditorError = 'A valid Rated+ position is required for every non-legacy level.';
+                return;
+            }
+            if (listKeys.includes('main') && (!Number.isInteger(Number(draft.listPositions?.main)) || Number(draft.listPositions.main) < 1)) {
+                this.levelEditorError = 'A valid Main List position is required when Main List is enabled.';
                 return;
             }
 
@@ -1095,7 +1175,7 @@ export default {
                         p_level_id: draft.id || null,
                         p_name: name,
                         p_author: String(draft.author || '').trim() || null,
-                        p_creators: String(draft.creatorsText ?? (Array.isArray(draft.creators) ? draft.creators.join(', ') : '')).split(',').map(value => value.trim()).filter(Boolean),
+                        p_creators: Array.isArray(draft.creators) ? draft.creators : [],
                         p_verifier: String(draft.verifier || '').trim() || null,
                         p_game_id: String(draft.game_id || '').trim() || null,
                         p_legacy_path: String(draft.legacy_path || '').trim() || null,
@@ -1116,6 +1196,12 @@ export default {
                 if (saveError) throw saveError;
                 if (!savedLevelId) throw new Error('The database did not return the saved level ID.');
 
+                await this.loadAdminData();
+                await this.syncRatedPlusPlacement(
+                    savedLevelId,
+                    isLegacy || !listKeys.includes('main') ? Number(draft.ratedPlusPosition) : null,
+                    isLegacy || listKeys.includes('main')
+                );
                 await this.loadAdminData();
                 this.levelEditorOpen = false;
                 this.levelEditorDraft = null;
@@ -3980,9 +4066,6 @@ export default {
                                                     <label>Showcase URL
                                                         <input v-model="levelEditorDraft.showcase_url" type="url" />
                                                     </label>
-                                                    <label>Creators (comma separated)
-                                                        <input v-model="levelEditorDraft.creatorsText" placeholder="Creator 1, Creator 2" />
-                                                    </label>
                                                     <label>Points Reward
                                                         <input v-model.number="levelEditorDraft.points_reward" type="number" min="0" step="0.01" />
                                                     </label>
@@ -4006,21 +4089,40 @@ export default {
 
                                                 <div class="admin-level-editor-section">
                                                     <div class="admin-level-editor-section-heading">
-                                                        <h3>List Membership and Position</h3>
-                                                        <p class="account-hint">Select every list this level belongs to. Set its position separately for each selected list.</p>
+                                                        <h3>List Placement</h3>
+                                                        <p class="account-hint">Every non-legacy level must have a Rated+ position. Main List placement is optional.</p>
                                                     </div>
-                                                    <div v-for="option in levelEditorListOptions" :key="option.key" class="admin-level-list-row">
-                                                        <label style="display:flex; align-items:center; gap:9px;">
-                                                            <input v-model="levelEditorDraft.listKeys" type="checkbox" :value="option.key" />
-                                                            {{ option.label }}
-                                                        </label>
+                                                    <div class="admin-level-list-row">
+                                                        <label>Rated+ Position</label>
                                                         <input
-                                                            v-if="levelEditorDraft.listKeys.includes(option.key)"
-                                                            v-model.number="levelEditorDraft.listPositions[option.key]"
+                                                            v-if="!levelEditorDraft.legacy_path"
+                                                            v-model.number="levelEditorDraft.ratedPlusPosition"
                                                             type="number"
                                                             min="1"
                                                             step="1"
-                                                            :aria-label="option.label + ' position'"
+                                                            required
+                                                            :disabled="levelEditorDraft.listKeys.includes('main')"
+                                                            aria-label="Rated+ position"
+                                                        />
+                                                        <span v-else class="account-hint">Legacy levels are not placed in Rated+.</span>
+                                                    </div>
+                                                    <div class="admin-level-list-row">
+                                                        <label style="display:flex; align-items:center; gap:9px;">
+                                                            <input
+                                                                type="checkbox"
+                                                                :checked="levelEditorDraft.listKeys.includes('main')"
+                                                                @change="levelEditorDraft.listKeys = $event.target.checked ? ['main'] : []"
+                                                            />
+                                                            Main List
+                                                        </label>
+                                                        <input
+                                                            v-if="levelEditorDraft.listKeys.includes('main')"
+                                                            v-model.number="levelEditorDraft.listPositions.main"
+                                                            type="number"
+                                                            min="1"
+                                                            step="1"
+                                                            required
+                                                            aria-label="Main List position"
                                                         />
                                                         <span v-else class="account-hint">Not included</span>
                                                     </div>

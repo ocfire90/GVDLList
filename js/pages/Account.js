@@ -1165,6 +1165,32 @@ export default {
             }
         },
 
+        async moveRatedPlusEntry(extra, anchorValue) {
+            if (!this.isAdmin || !this.store.user || this.ratedPlusSaving || !extra?.id) return;
+            const mainCount = this.adminListEntries.filter(entry => entry.list_key === 'main').length;
+            const anchor = Math.max(0, Math.min(mainCount, Number(anchorValue) || 0));
+            const sortOrder = this.ratedPlusExtras
+                .filter(entry => entry.id !== extra.id && Number(entry.after_main_position) === anchor)
+                .reduce((max, entry) => Math.max(max, Number(entry.sort_order) || 0), 0) + 1;
+            this.ratedPlusSaving = true;
+            try {
+                const { error } = await supabase
+                    .from('rated_plus_extra_entries')
+                    .update({ after_main_position: anchor, sort_order: sortOrder })
+                    .eq('id', extra.id);
+                if (error) throw error;
+                await this.loadAdminData();
+                const level = this.adminLevels.find(item => item.id === extra.level_id);
+                this.showImportMessage(`${level?.name || 'Entry'} repositioned in Rated+.`, 'success');
+            } catch (error) {
+                console.error('Could not reposition Rated+ entry:', error);
+                this.showImportMessage(error.message || 'Could not reposition this Rated+ entry.', 'error');
+                await this.loadAdminData();
+            } finally {
+                this.ratedPlusSaving = false;
+            }
+        },
+
         async removeRatedPlusEntry(extra) {
             if (!this.isAdmin || !this.store.user || this.ratedPlusSaving || !extra?.id) return;
             const level = this.adminLevels.find(item => item.id === extra.level_id);
@@ -3522,9 +3548,16 @@ export default {
                                                 <article v-for="extra in ratedPlusExtras" :key="extra.id" class="admin-review-card">
                                                     <div class="admin-review-card-main">
                                                         <strong>{{ adminLevels.find(level => level.id === extra.level_id)?.name || 'Unknown level' }}</strong>
-                                                        <span>After Main List #{{ extra.after_main_position }} · Rated+ extra order {{ extra.sort_order }}</span>
+                                                        <span>{{ extra.after_main_position === 0 ? 'Before Main List #1' : 'After Main List #' + extra.after_main_position }} · Extra order {{ extra.sort_order }}</span>
+                                                        <label class="rated-plus-position-control">
+                                                            <span>Placement</span>
+                                                            <select :value="extra.after_main_position" :disabled="ratedPlusSaving || !isAdmin" @change="moveRatedPlusEntry(extra, Number($event.target.value))">
+                                                                <option :value="0">Before #1</option>
+                                                                <option v-for="position in adminListEntries.filter(entry => entry.list_key === 'main').length" :key="position" :value="position">After #{{ position }}</option>
+                                                            </select>
+                                                        </label>
                                                     </div>
-                                                    <button type="button" class="account-secondary-button" :disabled="ratedPlusSaving || !isAdmin" @click="removeRatedPlusEntry(extra)">Remove</button>
+                                                    <button type="button" class="admin-refresh-button" :disabled="ratedPlusSaving || !isAdmin" @click="removeRatedPlusEntry(extra)">Remove</button>
                                                 </article>
                                             </div>
                                             <div v-else class="admin-empty-inline">No extra entries yet. Rated+ currently mirrors the Main List.</div>

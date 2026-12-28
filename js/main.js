@@ -32,7 +32,7 @@ function watchNotifications(userId) {
 // Global website state
 export const store = Vue.reactive({
     dark: true,
-    activeList: ['main', 'platformer', 'challenge', 'created', 'upcoming'].includes(localStorage.getItem('activeList'))
+    activeList: ['main', 'rated_plus', 'platformer', 'challenge', 'created', 'upcoming'].includes(localStorage.getItem('activeList'))
         ? localStorage.getItem('activeList')
         : 'main',
 

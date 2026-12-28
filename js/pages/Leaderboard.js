@@ -148,6 +148,15 @@ export default {
                         <span>{{ filteredLeaderboard.length }} players</span>
                     </div>
 
+                    <div class="leaderboard-list-switch" role="group" aria-label="Choose leaderboard">
+                        <button type="button" :class="{ active: selectedList === 'main' }" :aria-pressed="selectedList === 'main'" @click="changeProfileList('main')">
+                            Main List
+                        </button>
+                        <button type="button" :class="{ active: selectedList === 'rated_plus' }" :aria-pressed="selectedList === 'rated_plus'" @click="changeProfileList('rated_plus')">
+                            <span aria-hidden="true">+</span> Rated+
+                        </button>
+                    </div>
+
                     <div v-if="filteredLeaderboard.length" class="leaderboard-list-scroll">
                         <table class="board">
                             <tbody>
@@ -255,12 +264,7 @@ export default {
                                         <h3>PLAYER STATISTICS</h3>
                                         <span>GVDL RECORDS</span>
                                     </div>
-                                    <label v-if="profileListOptions.length >= 2" class="profile-list-picker">
-                                        <span>LIST</span>
-                                        <select v-model="selectedList" @change="changeProfileList">
-                                            <option v-for="list in profileListOptions" :key="list.key" :value="list.key">{{ list.label }}</option>
-                                        </select>
-                                    </label>
+
                                 </div>
 
                                 <div class="player-stats-grid">
@@ -414,10 +418,11 @@ export default {
             this.mobilePlayerOpen = false;
         },
 
-        async changeProfileList() {
-            const username = this.selectedUser;
-            this.store.setActiveList(this.selectedList);
-            await this.loadLeaderboardForList(this.selectedList, username);
+        async changeProfileList(listKey) {
+            if (!['main', 'rated_plus'].includes(listKey) || listKey === this.selectedList) return;
+            this.selectedList = listKey;
+            this.store.setActiveList(listKey);
+            await this.loadLeaderboardForList(listKey, this.selectedUser);
         },
 
         async loadLeaderboardForList(listKey, preferredPlayer = '') {
@@ -565,12 +570,6 @@ export default {
     watch: {
         selectedUser() {
             this.loadSelectedProfile();
-            const options = this.profileListOptions;
-            if (options.length && !options.some(list => list.key === this.selectedList)) {
-                this.selectedList = options[0].key;
-                this.store.setActiveList(this.selectedList);
-                this.loadLeaderboardForList(this.selectedList, this.selectedUser);
-            }
         },
 
         search() {
@@ -615,7 +614,7 @@ export default {
                 .select('username, profiles:profiles!leaderboard_players_account_id_fkey(username)')
                 .not('account_id', 'is', null),
             ...PROFILE_LISTS
-                .filter(list => list.key !== activeList.key)
+                .filter(list => list.key !== activeList.key && list.key !== 'rated_plus')
                 .map(async list => ({
                     list,
                     result: await fetchLeaderboard(list.file),

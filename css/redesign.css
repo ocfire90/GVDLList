@@ -133,28 +133,6 @@ body {
 }
 .app-rail .nav__tab.rail-link.router-link-active .rail-icon { color: var(--gvdL-sage); }
 
-.app-rail .nav__tab.rail-sub-link {
-    min-height: 38px;
-    margin-left: 17px;
-    width: calc(100% - 17px);
-    padding-left: 8px;
-    gap: 9px;
-    color: #8FA99B;
-}
-.app-rail .nav__tab.rail-sub-link .rail-icon {
-    width: 18px;
-    flex-basis: 18px;
-    font-size: 15px;
-}
-.app-rail .nav__tab.rail-sub-link span:last-child {
-    font-size: 11px;
-    font-weight: 700;
-}
-.app-rail .nav__tab.rail-sub-link.router-link-active {
-    color: var(--gvdL-sage);
-    background: rgba(139,187,146,.08);
-    box-shadow: inset 2px 0 0 var(--gvdL-sage);
-}
 
 .rail-list-label { margin-top: 27px; margin-bottom: 9px; }
 .app-rail .nav__list-selector { width: 100%; margin-bottom: 8px; }

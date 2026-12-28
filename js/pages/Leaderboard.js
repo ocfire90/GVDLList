@@ -335,7 +335,7 @@ export default {
                                         <td class="level">
                                             <a v-if="item.path" class="type-label-lg" :href="levelUrl(item)">{{ item.percent }}% {{ item.level }}</a>
                                             <span v-else class="type-label-lg">{{ item.percent }}% {{ item.level }}</span>
-                                            <span v-if="selectedList === 'rated_plus'" class="rated-plus-marker" title="Rated+ level" aria-label="Rated+ level">+</span>
+                                            <span v-if="selectedList === 'rated_plus' && item.path && !mainListPaths.includes(String(item.path))" class="rated-plus-marker" title="Rated+ level" aria-label="Rated+ level">+</span>
                                         </td>
                                         <td class="score"><p>+{{ localize(item.score) }}</p></td>
                                     </tr>

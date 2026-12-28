@@ -112,6 +112,7 @@ export default {
         levelEditorMessage: '',
         levelEditorDraft: null,
         levelEditorRecords: [],
+        levelManagementSearch: '',
         levelEditorListOptions: [
             { key: 'main', label: 'Main List' },
             { key: 'platformer', label: 'Platformer List' },
@@ -240,6 +241,16 @@ export default {
 
         adminContextLevels() {
             return this.adminLevels.filter(level => this.adminContextLevelIds.has(level.id));
+        },
+
+        filteredAdminDatabaseLevels() {
+            const query = this.levelManagementSearch.trim().toLowerCase();
+            const levels = [...this.adminLevels];
+            if (!query) return levels;
+            return levels.filter(level =>
+                [level.name, level.author, level.verifier, level.game_id, level.legacy_path]
+                    .some(value => String(value || '').toLowerCase().includes(query))
+            );
         },
 
         adminContextSubmissions() {
@@ -769,7 +780,7 @@ export default {
 
                 supabase
                     .from('levels')
-                    .select('id, legacy_path, name, author, creators, verifier, game_id, verification_url, percent_to_qualify, first_victor_name, spreadsheet_rank, difficulty, enjoyment, points_reward, created_at')
+                    .select('id, legacy_path, name, author, creators, verifier, game_id, verification_url, showcase_url, percent_to_qualify, first_victor_name, spreadsheet_rank, difficulty, enjoyment, points_reward, created_at')
                     .order('spreadsheet_rank', { ascending: true, nullsFirst: false }),
 
                 supabase
@@ -885,6 +896,7 @@ export default {
                 name: '',
                 author: '',
                 creators: [],
+                creatorsText: '',
                 verifier: '',
                 game_id: '',
                 legacy_path: '',
@@ -914,6 +926,7 @@ export default {
                 draft.author = level.author || '';
                 // Preserve legacy database fields without exposing them as editor controls.
                 draft.creators = Array.isArray(level.creators) ? level.creators : [];
+                draft.creatorsText = draft.creators.join(', ');
                 draft.verifier = level.verifier || '';
                 draft.game_id = level.game_id || '';
                 draft.legacy_path = level.legacy_path || '';
@@ -1082,7 +1095,7 @@ export default {
                         p_level_id: draft.id || null,
                         p_name: name,
                         p_author: String(draft.author || '').trim() || null,
-                        p_creators: Array.isArray(draft.creators) ? draft.creators : [],
+                        p_creators: String(draft.creatorsText ?? (Array.isArray(draft.creators) ? draft.creators.join(', ') : '')).split(',').map(value => value.trim()).filter(Boolean),
                         p_verifier: String(draft.verifier || '').trim() || null,
                         p_game_id: String(draft.game_id || '').trim() || null,
                         p_legacy_path: String(draft.legacy_path || '').trim() || null,
@@ -3677,6 +3690,16 @@ export default {
                                         </div>
 
 
+                                        <button
+                                            type="button"
+                                            class="account-submit admin-import-button"
+                                            style="margin-bottom: 18px;"
+                                            :disabled="!isAdmin || levelEditorSaving"
+                                            @click="openLevelEditor()"
+                                        >
+                                            Add New Level
+                                        </button>
+
                                         <template v-if="adminListContext === 'rated_plus'">
                                         <div class="admin-section-intro">
                                             <h2>Rated+ Management</h2>
@@ -3771,14 +3794,7 @@ export default {
 
                                         </template>
                                         <template v-else>
-                                        <button
-                                            type="button"
-                                            class="account-submit admin-import-button"
-                                            style="margin-bottom: 18px;"
-                                            @click="openLevelEditor()"
-                                        >
-                                            Add New Level
-                                        </button>
+                                        
 
                                         <div class="admin-import-card">
                                             <div class="admin-import-card-heading">
@@ -3839,14 +3855,7 @@ export default {
                                                             · {{ normalizeDifficulty(level.difficulty) }}
                                                         </template>
                                                     </small>
-                                                    <button
-                                                        type="button"
-                                                        class="admin-refresh-button"
-                                                        style="margin-top: 10px;"
-                                                        @click="openLevelEditor(level)"
-                                                    >
-                                                        Edit Level
-                                                    </button>
+                                                    
                                                 </div>
 
                                                 <div
@@ -3897,7 +3906,41 @@ export default {
                                             <p>Use Add New Level to create a level, or import the Main List.</p>
                                         </div>
 
-                                        <div
+                                        
+
+                                        </template>
+
+                                        <div class="admin-import-card">
+                                            <div class="admin-import-card-heading">
+                                                <div>
+                                                    <h3>All database levels</h3>
+                                                    <p>Search and edit any level in the database, whether or not it belongs to Main List or Rated+.</p>
+                                                </div>
+                                                <span class="account-hint">{{ filteredAdminDatabaseLevels.length }} of {{ adminLevels.length }}</span>
+                                            </div>
+                                            <label class="admin-bulk-search">
+                                                <span>Search all levels</span>
+                                                <input v-model.trim="levelManagementSearch" type="search" placeholder="Name, publisher, verifier or ID..." />
+                                            </label>
+                                            <div v-if="filteredAdminDatabaseLevels.length" class="admin-data-list" style="margin-top: 14px;">
+                                                <article v-for="level in filteredAdminDatabaseLevels" :key="level.id" class="admin-data-row">
+                                                    <div class="admin-data-main">
+                                                        <strong>{{ level.name || 'Unnamed level' }}</strong>
+                                                        <small>
+                                                            {{ level.author || 'Unknown publisher' }}
+                                                            <template v-if="level.verifier"> · Verifier: {{ level.verifier }}</template>
+                                                            <template v-if="hasMainListPlacement(level)"> · Main #{{ getMainListPosition(level) }}</template>
+                                                            <template v-else-if="ratedPlusExtras.some(entry => entry.level_id === level.id)"> · Rated+ only</template>
+                                                            <template v-if="level.game_id"> · ID: {{ level.game_id }}</template>
+                                                        </small>
+                                                    </div>
+                                                    <button type="button" class="admin-refresh-button" :disabled="!isAdmin || levelEditorSaving" @click="openLevelEditor(level)">Edit Level</button>
+                                                </article>
+                                            </div>
+                                            <div v-else class="admin-empty-inline">No matching levels found.</div>
+                                        </div>
+
+<div
                                             v-if="levelEditorOpen && levelEditorDraft"
                                             class="admin-level-editor-overlay"
                                         >
@@ -3933,6 +3976,15 @@ export default {
                                                     </label>
                                                     <label>Verification URL
                                                         <input v-model="levelEditorDraft.verification_url" type="url" />
+                                                    </label>
+                                                    <label>Showcase URL
+                                                        <input v-model="levelEditorDraft.showcase_url" type="url" />
+                                                    </label>
+                                                    <label>Creators (comma separated)
+                                                        <input v-model="levelEditorDraft.creatorsText" placeholder="Creator 1, Creator 2" />
+                                                    </label>
+                                                    <label>Points Reward
+                                                        <input v-model.number="levelEditorDraft.points_reward" type="number" min="0" step="0.01" />
                                                     </label>
                                                     <label>Percent to Qualify
                                                         <input v-model.number="levelEditorDraft.percent_to_qualify" type="number" min="0.01" max="100" step="0.01" required />
@@ -4024,7 +4076,6 @@ export default {
                                             </form>
                                         </div>
 
-                                        </template>
                                     </template>
 
                                     <!-- ADMIN PLAYER MANAGEMENT -->

@@ -741,3 +741,54 @@
         pointer-events: auto;
     }
 }
+
+
+.rated-plus-marker {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 15px;
+    height: 15px;
+    margin-left: 5px;
+    border: 1px solid rgba(238, 195, 83, .62);
+    border-radius: 50%;
+    background: rgba(238, 195, 83, .13);
+    color: #f0c75e;
+    font-size: 11px;
+    font-weight: 900;
+    line-height: 1;
+    vertical-align: middle;
+}
+.admin-list-context-switch {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 2px;
+    width: fit-content;
+    padding: 3px;
+    margin: 0 0 16px auto;
+    border: 1px solid var(--border, #30343d);
+    border-radius: 7px;
+    background: var(--background-primary, #101217);
+}
+.admin-list-context-switch button {
+    min-width: 30px;
+    padding: 5px 9px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--text-secondary, #a0a5b0);
+    font: inherit;
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+}
+.admin-list-context-switch button.active {
+    background: rgba(139, 187, 146, .16);
+    color: var(--gvdL-sage, #8BBB92);
+}
+.admin-list-context-switch button:last-child.active {
+    background: rgba(238, 195, 83, .15);
+    color: #f0c75e;
+}

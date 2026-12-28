@@ -3544,9 +3544,9 @@ export default {
                                                     <p>{{ ratedPlusExtras.length }} additional entries. Their positions are calculated around the fixed Main List sequence.</p>
                                                 </div>
                                             </div>
-                                            <div v-if="ratedPlusExtras.length" class="admin-review-list">
-                                                <article v-for="extra in ratedPlusExtras" :key="extra.id" class="admin-review-card">
-                                                    <div class="admin-review-card-main">
+                                            <div v-if="ratedPlusExtras.length" class="rated-plus-extra-list">
+                                                <article v-for="extra in ratedPlusExtras" :key="extra.id" class="rated-plus-extra-row">
+                                                    <div class="rated-plus-extra-main">
                                                         <strong>{{ adminLevels.find(level => level.id === extra.level_id)?.name || 'Unknown level' }}</strong>
                                                         <span>{{ extra.after_main_position === 0 ? 'Before Main List #1' : 'After Main List #' + extra.after_main_position }} · Extra order {{ extra.sort_order }}</span>
                                                         <label class="rated-plus-position-control">

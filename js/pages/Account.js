@@ -1083,16 +1083,18 @@ export default {
             }
 
             let savedExtra = existing;
+            const temporaryOrder = Math.max(10000, ...otherExtras.map(entry => Number(entry.sort_order) || 0)) + 10000;
             if (existing) {
+                // Move the row out of any potentially conflicting anchor/sort slot
+                // before the ordered positions are written back in one pass.
                 const { data, error } = await supabase.from('rated_plus_extra_entries')
-                    .update({ after_main_position: anchor })
+                    .update({ after_main_position: main.length + 10000, sort_order: temporaryOrder })
                     .eq('id', existing.id)
                     .select('id, level_id, after_main_position, sort_order')
                     .single();
                 if (error) throw error;
                 savedExtra = data;
             } else {
-                const temporaryOrder = Math.max(10000, ...otherExtras.map(entry => Number(entry.sort_order) || 0)) + 10000;
                 const { data, error } = await supabase.from('rated_plus_extra_entries')
                     .insert({ level_id: levelId, after_main_position: anchor, sort_order: temporaryOrder })
                     .select('id, level_id, after_main_position, sort_order')

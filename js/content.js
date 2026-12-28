@@ -193,37 +193,84 @@ async function fetchDatabaseList(listKey) {
         const legacyRecordsBundlePromise = fetchLegacyRecordsBundle();
         const { supabase } = await import('./main.js');
 
-        const sourceTable = listKey === 'rated_plus' ? 'rated_plus_list_entries' : 'level_list_entries';
-        let listQuery = supabase
-            .from(sourceTable)
-            .select(`
-                position,
-                levels!inner (
-                    id,
-                    legacy_path,
-                    game_id,
-                    name,
-                    author,
-                    creators,
-                    verifier,
-                    verification_url,
-                    showcase_url,
-                    percent_to_qualify,
-                    first_victor_name,
-                    spreadsheet_rank,
-                    difficulty,
-                    enjoyment,
-                    points_reward
-                )
-            `);
+        let data;
+        let error;
 
-        // The Rated+ source is a dedicated view and has no list_key column.
-        // Its rows already contain only Rated+ memberships.
-        if (listKey !== 'rated_plus') {
-            listQuery = listQuery.eq('list_key', listKey);
+        if (listKey === 'rated_plus') {
+            // PostgREST cannot reliably infer a levels foreign-key relationship
+            // through this UNION-backed view. Fetch memberships, then hydrate
+            // their level rows explicitly by primary key.
+            const { data: memberships, error: membershipError } = await supabase
+                .from('rated_plus_list_entries')
+                .select('level_id, position')
+                .order('position', { ascending: true });
+
+            if (membershipError) {
+                error = membershipError;
+            } else if (!memberships?.length) {
+                data = [];
+            } else {
+                const levelIds = memberships.map(entry => entry.level_id);
+                const { data: levelRows, error: levelError } = await supabase
+                    .from('levels')
+                    .select(`
+                        id,
+                        legacy_path,
+                        game_id,
+                        name,
+                        author,
+                        creators,
+                        verifier,
+                        verification_url,
+                        showcase_url,
+                        percent_to_qualify,
+                        first_victor_name,
+                        spreadsheet_rank,
+                        difficulty,
+                        enjoyment,
+                        points_reward
+                    `)
+                    .in('id', levelIds);
+
+                if (levelError) {
+                    error = levelError;
+                } else {
+                    const levelsById = new Map((levelRows || []).map(level => [level.id, level]));
+                    data = memberships.map(entry => ({
+                        position: entry.position,
+                        levels: levelsById.get(entry.level_id) || null,
+                    }));
+                }
+            }
+        } else {
+            const { data: listRows, error: listError } = await supabase
+                .from('level_list_entries')
+                .select(`
+                    position,
+                    levels!inner (
+                        id,
+                        legacy_path,
+                        game_id,
+                        name,
+                        author,
+                        creators,
+                        verifier,
+                        verification_url,
+                        showcase_url,
+                        percent_to_qualify,
+                        first_victor_name,
+                        spreadsheet_rank,
+                        difficulty,
+                        enjoyment,
+                        points_reward
+                    )
+                `)
+                .eq('list_key', listKey)
+                .order('position', { ascending: true });
+
+            data = listRows;
+            error = listError;
         }
-
-        const { data, error } = await listQuery.order('position', { ascending: true });
 
         if (error) {
             console.error(

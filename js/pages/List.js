@@ -100,6 +100,7 @@ export default {
                                 >
                                     <button class="list-level-open" @click="selectLevel(entry.index)">
                                         <span class="type-label-lg">{{ entry.level ? entry.level.name : ('Error (' + entry.err + '.json)') }}</span>
+                                        <span v-if="isRatedPlus && entry.level" class="rated-plus-marker" title="Rated+ level" aria-label="Rated+ level">+</span>
                                     </button>
                                     <transition name="favourite-star">
                                         <button

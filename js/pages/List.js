@@ -100,7 +100,7 @@ export default {
                                 >
                                     <button class="list-level-open" @click="selectLevel(entry.index)">
                                         <span class="type-label-lg">{{ entry.level ? entry.level.name : ('Error (' + entry.err + '.json)') }}</span>
-                                        <span v-if="isRatedPlus && entry.level" class="rated-plus-marker" title="Rated+ level" aria-label="Rated+ level">+</span>
+                                        <span v-if="isRatedPlus && entry.level && !mainListPaths.includes(String(entry.level.path))" class="rated-plus-marker" title="Rated+ level" aria-label="Rated+ level">+</span>
                                     </button>
                                     <transition name="favourite-star">
                                         <button
@@ -272,6 +272,7 @@ export default {
     `,
     data: () => ({
         list: [],
+        mainListPaths: [],
         loading: true,
         selected: 0,
         mobileLevelOpen: false,
@@ -393,6 +394,10 @@ export default {
                 }
             }
             this.list = await fetchList(this.indexFile || '_list.json');
+            if (this.isRatedPlus) {
+                const mainList = await fetchList('_list.json');
+                this.mainListPaths = (mainList || []).map(([level]) => String(level?.path || '')).filter(Boolean);
+            }
 
             if (!this.list) {
                 this.errors = [

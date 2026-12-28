@@ -31,6 +31,7 @@ export default {
         activeTab: 'login',
         activeSection: 'profile',
         activeAdminTab: 'overview',
+        adminListContext: 'main',
         adminNotificationTitle: '',
         adminNotificationMessage: '',
         adminNotificationLevelId: '',
@@ -199,7 +200,7 @@ export default {
         },
 
         sortedBulkUpdateLevels() {
-            let levels = [...this.adminLevels];
+            let levels = [...this.adminContextLevels];
             if (this.bulkUpdateType === 'minimum-percent') {
                 levels = levels.filter(level => {
                     const rank = Number(level.spreadsheet_rank);
@@ -231,6 +232,26 @@ export default {
             );
         },
 
+        adminContextLevelIds() {
+            const ids = new Set(this.adminListEntries.filter(entry => entry.list_key === 'main').map(entry => entry.level_id));
+            if (this.adminListContext === 'rated_plus') this.ratedPlusExtras.forEach(entry => ids.add(entry.level_id));
+            return ids;
+        },
+
+        adminContextLevels() {
+            return this.adminLevels.filter(level => this.adminContextLevelIds.has(level.id));
+        },
+
+        adminContextSubmissions() {
+            return this.adminSubmissions.filter(submission => this.adminContextLevelIds.has(submission.level_id));
+        },
+
+        adminContextLevelSubmissions() {
+            return this.adminListContext === 'rated_plus'
+                ? this.adminLevelSubmissions.filter(submission => submission.list_key === 'rated_plus')
+                : this.adminLevelSubmissions.filter(submission => !submission.list_key || submission.list_key === 'main');
+        },
+
         adminStats() {
             return {
                 players: this.adminPlayers.length,
@@ -257,9 +278,10 @@ export default {
         },
 
         filteredAdminSubmissions() {
+            const source = this.adminContextSubmissions;
             const filtered = this.adminSubmissionFilter === 'all'
-                ? this.adminSubmissions
-                : this.adminSubmissions.filter(item => item.status === this.adminSubmissionFilter);
+                ? source
+                : source.filter(item => item.status === this.adminSubmissionFilter);
 
             return [...filtered].sort((a, b) => {
                 const timeA = new Date(this.getSubmissionInteractionDate(a) || 0).getTime();
@@ -269,9 +291,10 @@ export default {
         },
 
         filteredAdminLevelSubmissions() {
+            const source = this.adminContextLevelSubmissions;
             const filtered = this.adminLevelSubmissionFilter === 'all'
-                ? this.adminLevelSubmissions
-                : this.adminLevelSubmissions.filter(item => item.status === this.adminLevelSubmissionFilter);
+                ? source
+                : source.filter(item => item.status === this.adminLevelSubmissionFilter);
 
             return [...filtered].sort((a, b) => {
                 const timeA = new Date(this.getSubmissionInteractionDate(a) || 0).getTime();
@@ -516,7 +539,6 @@ export default {
                 'submissions',
                 'level-submissions',
                 'levels',
-                'rated-plus',
                 'bulk-update',
                 'players',
                 'admins',
@@ -610,7 +632,7 @@ export default {
         async saveBulkUpdate() {
             if (!this.isAdmin || !this.store.user || this.bulkUpdateSaving) return;
             const field = this.bulkUpdateField();
-            const changes = this.adminLevels
+            const changes = this.adminContextLevels
                 .filter(level => Object.prototype.hasOwnProperty.call(this.bulkUpdateDrafts, level.id))
                 .filter(level => this.isBulkUpdateDirty(level));
 
@@ -3121,7 +3143,6 @@ export default {
                                             { id: 'submissions', label: 'Submissions' },
                                             { id: 'level-submissions', label: 'Level Proposals' },
                                             { id: 'levels', label: 'Levels' },
-                                            { id: 'rated-plus', label: 'Rated+' },
                                             { id: 'bulk-update', label: 'Bulk Update' },
                                             { id: 'players', label: 'Players' },
                                             ...(isOwner ? [{ id: 'admins', label: 'Admins' }] : []),
@@ -3326,8 +3347,12 @@ export default {
 
                                         <div class="admin-section-intro">
                                             <h2>Record Submissions</h2>
-                                            <p>Review the records submitted by GVDL players.</p>
+
+                                        <div class="admin-list-context-switch" role="group" aria-label="Choose list context">
+                                            <button type="button" :class="{ active: adminListContext === 'main' }" @click="adminListContext = 'main'">Main</button>
+                                            <button type="button" :class="{ active: adminListContext === 'rated_plus' }" @click="adminListContext = 'rated_plus'">+</button>
                                         </div>
+
 
                                         <div v-if="adminError" class="admin-error" role="alert">{{ adminError }}</div>
                                         <p v-if="adminActionMessage" class="admin-import-message" :class="adminActionMessageType">{{ adminActionMessage }}</p>
@@ -3417,8 +3442,12 @@ export default {
                                     <template v-else-if="activeAdminTab === 'level-submissions'">
                                         <div class="admin-section-intro">
                                             <h2>Level Proposals</h2>
-                                            <p>Review proposed levels, verifier details, enjoyment ratings and suggested placements.</p>
+
+                                        <div class="admin-list-context-switch" role="group" aria-label="Choose list context">
+                                            <button type="button" :class="{ active: adminListContext === 'main' }" @click="adminListContext = 'main'">Main</button>
+                                            <button type="button" :class="{ active: adminListContext === 'rated_plus' }" @click="adminListContext = 'rated_plus'">+</button>
                                         </div>
+
 
                                         <div v-if="adminError" class="admin-error" role="alert">{{ adminError }}</div>
                                         <div class="admin-review-toolbar">
@@ -3491,85 +3520,16 @@ export default {
                                         </div>
                                     </template>
 
-                                    <!-- ADMIN RATED+ MANAGEMENT -->
-                                    <template v-else-if="activeAdminTab === 'rated-plus'">
-                                        <div class="admin-section-intro">
-                                            <h2>Rated+ Management</h2>
-                                            <p>Add and position extra Rated+ entries. Main List levels are included automatically and keep their exact relative order.</p>
-                                        </div>
-
-                                        <div v-if="adminError" class="admin-error" role="alert">{{ adminError }}</div>
-                                        <p v-if="importMessage" class="admin-import-message" :class="importMessageType">{{ importMessage }}</p>
-
-                                        <div class="admin-import-card">
-                                            <div class="admin-import-card-heading">
-                                                <div>
-                                                    <h3>Add an existing level</h3>
-                                                    <p>Only levels outside the Main List can be added as extra Rated+ entries.</p>
-                                                </div>
-                                            </div>
-                                            <div class="admin-bulk-toolbar">
-                                                <label class="admin-bulk-search">
-                                                    <span>Find level</span>
-                                                    <input v-model.trim="ratedPlusSearch" type="search" placeholder="Search levels..." />
-                                                </label>
-                                                <label>
-                                                    <span>Level</span>
-                                                    <select v-model="ratedPlusAddLevelId">
-                                                        <option value="">Choose a level...</option>
-                                                        <option
-                                                            v-for="level in adminLevels.filter(level => !adminListEntries.some(entry => entry.list_key === 'main' && entry.level_id === level.id) && !ratedPlusExtras.some(entry => entry.level_id === level.id) && [level.name, level.author].some(value => String(value || '').toLowerCase().includes(ratedPlusSearch.toLowerCase())))"
-                                                            :key="level.id"
-                                                            :value="level.id"
-                                                        >{{ level.name }}</option>
-                                                    </select>
-                                                </label>
-                                                <label>
-                                                    <span>Insert after Main List position</span>
-                                                    <select v-model.number="ratedPlusAddAnchor">
-                                                        <option :value="0">Before #1</option>
-                                                        <option v-for="position in adminListEntries.filter(entry => entry.list_key === 'main').length" :key="position" :value="position">After #{{ position }}</option>
-                                                    </select>
-                                                </label>
-                                                <button type="button" class="account-submit admin-import-button" :disabled="ratedPlusSaving || !ratedPlusAddLevelId || !isAdmin" @click="addRatedPlusEntry">
-                                                    {{ ratedPlusSaving ? 'Adding...' : 'Add to Rated+' }}
-                                                </button>
-                                            </div>
-                                        </div>
-
-                                        <div class="admin-import-card">
-                                            <div class="admin-import-card-heading">
-                                                <div>
-                                                    <h3>Extra Rated+ entries</h3>
-                                                    <p>{{ ratedPlusExtras.length }} additional entries. Their positions are calculated around the fixed Main List sequence.</p>
-                                                </div>
-                                            </div>
-                                            <div v-if="ratedPlusExtras.length" class="rated-plus-extra-list">
-                                                <article v-for="extra in ratedPlusExtras" :key="extra.id" class="rated-plus-extra-row">
-                                                    <div class="rated-plus-extra-main">
-                                                        <strong>{{ adminLevels.find(level => level.id === extra.level_id)?.name || 'Unknown level' }}</strong>
-                                                        <span>{{ extra.after_main_position === 0 ? 'Before Main List #1' : 'After Main List #' + extra.after_main_position }} · Extra order {{ extra.sort_order }}</span>
-                                                        <label class="rated-plus-position-control">
-                                                            <span>Placement</span>
-                                                            <select :value="extra.after_main_position" :disabled="ratedPlusSaving || !isAdmin" @change="moveRatedPlusEntry(extra, Number($event.target.value))">
-                                                                <option :value="0">Before #1</option>
-                                                                <option v-for="position in adminListEntries.filter(entry => entry.list_key === 'main').length" :key="position" :value="position">After #{{ position }}</option>
-                                                            </select>
-                                                        </label>
-                                                    </div>
-                                                    <button type="button" class="admin-refresh-button" :disabled="ratedPlusSaving || !isAdmin" @click="removeRatedPlusEntry(extra)">Remove</button>
-                                                </article>
-                                            </div>
-                                            <div v-else class="admin-empty-inline">No extra entries yet. Rated+ currently mirrors the Main List.</div>
-                                        </div>
-                                    </template>
-
                                     <!-- ADMIN BULK UPDATE -->
                                     <template v-else-if="activeAdminTab === 'bulk-update'">
                                         <div class="admin-section-intro">
                                             <h2>Bulk Update</h2>
-                                            <p>Choose a data type, edit any number of levels, then save all changes together.</p>
+
+                                        <div class="admin-list-context-switch" role="group" aria-label="Choose list context">
+                                            <button type="button" :class="{ active: adminListContext === 'main' }" @click="adminListContext = 'main'">Main</button>
+                                            <button type="button" :class="{ active: adminListContext === 'rated_plus' }" @click="adminListContext = 'rated_plus'">+</button>
                                         </div>
+
 
                                         <div class="admin-bulk-toolbar">
                                             <label for="bulk-update-type">Data type</label>
@@ -3664,9 +3624,86 @@ export default {
 
                                         <div class="admin-section-intro">
                                             <h2>Level Management</h2>
-                                            <p>Create, edit, position and remove levels across every GVDL list.</p>
+
+                                        <div class="admin-list-context-switch" role="group" aria-label="Choose list context">
+                                            <button type="button" :class="{ active: adminListContext === 'main' }" @click="adminListContext = 'main'">Main</button>
+                                            <button type="button" :class="{ active: adminListContext === 'rated_plus' }" @click="adminListContext = 'rated_plus'">+</button>
                                         </div>
 
+
+                                        <template v-if="adminListContext === 'rated_plus'">
+                                        <div class="admin-section-intro">
+                                            <h2>Rated+ Management</h2>
+                                            <p>Add and position extra Rated+ entries. Main List levels are included automatically and keep their exact relative order.</p>
+                                        </div>
+
+                                        <div v-if="adminError" class="admin-error" role="alert">{{ adminError }}</div>
+                                        <p v-if="importMessage" class="admin-import-message" :class="importMessageType">{{ importMessage }}</p>
+
+                                        <div class="admin-import-card">
+                                            <div class="admin-import-card-heading">
+                                                <div>
+                                                    <h3>Add an existing level</h3>
+                                                    <p>Only levels outside the Main List can be added as extra Rated+ entries.</p>
+                                                </div>
+                                            </div>
+                                            <div class="admin-bulk-toolbar">
+                                                <label class="admin-bulk-search">
+                                                    <span>Find level</span>
+                                                    <input v-model.trim="ratedPlusSearch" type="search" placeholder="Search levels..." />
+                                                </label>
+                                                <label>
+                                                    <span>Level</span>
+                                                    <select v-model="ratedPlusAddLevelId">
+                                                        <option value="">Choose a level...</option>
+                                                        <option
+                                                            v-for="level in adminLevels.filter(level => !adminListEntries.some(entry => entry.list_key === 'main' && entry.level_id === level.id) && !ratedPlusExtras.some(entry => entry.level_id === level.id) && [level.name, level.author].some(value => String(value || '').toLowerCase().includes(ratedPlusSearch.toLowerCase())))"
+                                                            :key="level.id"
+                                                            :value="level.id"
+                                                        >{{ level.name }}</option>
+                                                    </select>
+                                                </label>
+                                                <label>
+                                                    <span>Insert after Main List position</span>
+                                                    <select v-model.number="ratedPlusAddAnchor">
+                                                        <option :value="0">Before #1</option>
+                                                        <option v-for="position in adminListEntries.filter(entry => entry.list_key === 'main').length" :key="position" :value="position">After #{{ position }}</option>
+                                                    </select>
+                                                </label>
+                                                <button type="button" class="account-submit admin-import-button" :disabled="ratedPlusSaving || !ratedPlusAddLevelId || !isAdmin" @click="addRatedPlusEntry">
+                                                    {{ ratedPlusSaving ? 'Adding...' : 'Add to Rated+' }}
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <div class="admin-import-card">
+                                            <div class="admin-import-card-heading">
+                                                <div>
+                                                    <h3>Extra Rated+ entries</h3>
+                                                    <p>{{ ratedPlusExtras.length }} additional entries. Their positions are calculated around the fixed Main List sequence.</p>
+                                                </div>
+                                            </div>
+                                            <div v-if="ratedPlusExtras.length" class="rated-plus-extra-list">
+                                                <article v-for="extra in ratedPlusExtras" :key="extra.id" class="rated-plus-extra-row">
+                                                    <div class="rated-plus-extra-main">
+                                                        <strong>{{ adminLevels.find(level => level.id === extra.level_id)?.name || 'Unknown level' }}</strong>
+                                                        <span>{{ extra.after_main_position === 0 ? 'Before Main List #1' : 'After Main List #' + extra.after_main_position }} · Extra order {{ extra.sort_order }}</span>
+                                                        <label class="rated-plus-position-control">
+                                                            <span>Placement</span>
+                                                            <select :value="extra.after_main_position" :disabled="ratedPlusSaving || !isAdmin" @change="moveRatedPlusEntry(extra, Number($event.target.value))">
+                                                                <option :value="0">Before #1</option>
+                                                                <option v-for="position in adminListEntries.filter(entry => entry.list_key === 'main').length" :key="position" :value="position">After #{{ position }}</option>
+                                                            </select>
+                                                        </label>
+                                                    </div>
+                                                    <button type="button" class="admin-refresh-button" :disabled="ratedPlusSaving || !isAdmin" @click="removeRatedPlusEntry(extra)">Remove</button>
+                                                </article>
+                                            </div>
+                                            <div v-else class="admin-empty-inline">No extra entries yet. Rated+ currently mirrors the Main List.</div>
+                                        </div>
+
+                                        </template>
+                                        <template v-else>
                                         <button
                                             type="button"
                                             class="account-submit admin-import-button"
@@ -3920,6 +3957,7 @@ export default {
                                             </form>
                                         </div>
 
+                                        </template>
                                     </template>
 
                                     <!-- ADMIN PLAYER MANAGEMENT -->

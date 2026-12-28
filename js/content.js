@@ -7,6 +7,7 @@ const dir = './data';
 
 const databaseListKeys = {
     '_list.json': 'main',
+    '_rated_plus.json': 'rated_plus',
     '_platformer.json': 'platformer',
     '_challenge.json': 'challenge',
     '_created.json': 'created',
@@ -192,8 +193,9 @@ async function fetchDatabaseList(listKey) {
         const legacyRecordsBundlePromise = fetchLegacyRecordsBundle();
         const { supabase } = await import('./main.js');
 
+        const sourceTable = listKey === 'rated_plus' ? 'rated_plus_list_entries' : 'level_list_entries';
         const { data, error } = await supabase
-            .from('level_list_entries')
+            .from(sourceTable)
             .select(`
                 position,
                 levels!inner (

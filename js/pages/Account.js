@@ -3315,6 +3315,164 @@ export default {
                                     </button>
                                 </div>
 
+<div
+                                            v-if="levelEditorOpen && levelEditorDraft"
+                                            class="admin-level-editor-overlay"
+                                        >
+                                            <form
+                                                class="account-content-section admin-level-editor-form"
+                                                @submit.prevent="saveLevelEditor"
+                                            >
+                                                <div class="content-section-heading admin-level-editor-heading">
+                                                    <div>
+                                                        <h2>{{ levelEditorDraft.id ? 'Edit Level' : 'Create Level' }}</h2>
+                                                        <p>Update level details, list membership, positions and player records.</p>
+                                                    </div>
+                                                    <button type="button" class="admin-refresh-button" :disabled="levelEditorSaving" @click="closeLevelEditor">Close</button>
+                                                </div>
+
+                                                <div v-if="levelEditorError" class="admin-error">{{ levelEditorError }}</div>
+
+                                                <div class="admin-level-fields-grid">
+                                                    <label>Level Name
+                                                        <input v-model="levelEditorDraft.name" required maxlength="200" />
+                                                    </label>
+                                                    <label>Publisher
+                                                        <input v-model="levelEditorDraft.author" />
+                                                    </label>
+                                                    <label>Verifier
+                                                        <input v-model="levelEditorDraft.verifier" />
+                                                    </label>
+                                                    <label>Game ID
+                                                        <input v-model="levelEditorDraft.game_id" />
+                                                    </label>
+                                                    <label>Legacy Path
+                                                        <input v-model="levelEditorDraft.legacy_path" />
+                                                    </label>
+                                                    <label>Verification URL
+                                                        <input v-model="levelEditorDraft.verification_url" type="url" />
+                                                    </label>
+                                                    <label>Showcase URL
+                                                        <input v-model="levelEditorDraft.showcase_url" type="url" />
+                                                    </label>
+                                                    <label>Points Reward
+                                                        <input v-model.number="levelEditorDraft.points_reward" type="number" min="0" step="0.01" />
+                                                    </label>
+                                                    <label>Percent to Qualify
+                                                        <input v-model.number="levelEditorDraft.percent_to_qualify" type="number" min="0.01" max="100" step="0.01" required />
+                                                    </label>
+                                                    <label>Difficulty
+                                                        <select v-model="levelEditorDraft.difficulty">
+                                                            <option value="Insane Demon">Insane Demon</option>
+                                                            <option value="Extreme Demon">Extreme Demon</option>
+                                                            <option value="Hard Demon">Hard Demon</option>
+                                                            <option value="Medium Demon">Medium Demon</option>
+                                                            <option value="Easy Demon">Easy Demon</option>
+                                                            <option value="Non-demon">Non-demon</option>
+                                                        </select>
+                                                    </label>
+                                                    <label>Enjoyment
+                                                        <input v-model="levelEditorDraft.enjoyment" />
+                                                    </label>
+                                                </div>
+
+                                                <div class="admin-level-editor-section">
+                                                    <div class="admin-level-editor-section-heading">
+                                                        <h3>List Placement</h3>
+                                                        <p class="account-hint">Every non-legacy level must have a Rated+ position. Main List placement is optional.</p>
+                                                    </div>
+                                                    <div class="admin-level-list-row">
+                                                        <label>Rated+ Position</label>
+                                                        <input
+                                                            v-if="!levelEditorDraft.legacy_path && levelEditorDraft.listKeys.includes('main')"
+                                                            :value="getRatedPlusPositionForMainPosition(levelEditorDraft.listPositions.main)"
+                                                            type="number"
+                                                            disabled
+                                                            aria-label="Rated+ position"
+                                                        />
+                                                        <input
+                                                            v-else-if="!levelEditorDraft.legacy_path"
+                                                            v-model.number="levelEditorDraft.ratedPlusPosition"
+                                                            type="number"
+                                                            min="1"
+                                                            step="1"
+                                                            required
+                                                            aria-label="Rated+ position"
+                                                        />
+                                                        <span v-else class="account-hint">Legacy levels are not placed in Rated+.</span>
+                                                    </div>
+                                                    <div class="admin-level-list-row">
+                                                        <label style="display:flex; align-items:center; gap:9px;">
+                                                            <input
+                                                                type="checkbox"
+                                                                v-model="levelEditorDraft.listKeys"
+                                                                value="main"
+                                                            />
+                                                            Main List
+                                                        </label>
+                                                        <input
+                                                            v-if="levelEditorDraft.listKeys.includes('main')"
+                                                            v-model.number="levelEditorDraft.listPositions.main"
+                                                            type="number"
+                                                            min="1"
+                                                            step="1"
+                                                            required
+                                                            aria-label="Main List position"
+                                                        />
+                                                        <span v-else class="account-hint">Not included</span>
+                                                    </div>
+                                                </div>
+
+                                                <div class="admin-level-editor-section admin-records-section">
+                                                    <div class="admin-level-editor-section-heading admin-records-heading">
+                                                        <div>
+                                                            <h3>Player Records and Victors</h3>
+                                                            <p class="account-hint">Add completions or progress records. Use 100% for a completion and any lower percentage for progress. First Victor is optional.</p>
+                                                        </div>
+                                                        <button type="button" class="admin-refresh-button" :disabled="levelEditorRecordsLoading || levelEditorSaving" @click="addLevelEditorRecord">Add Record</button>
+                                                    </div>
+
+                                                    <div v-if="levelEditorRecordsLoading" class="account-hint" style="margin-top:14px;"><Spinner message="Loading this level’s player records..." /></div>
+                                                    <div v-else-if="levelEditorRecords.length" class="admin-level-record-list">
+                                                        <article v-for="(record, index) in levelEditorRecords" :key="record.id || 'new-' + index" class="admin-level-record-card">
+                                                            <div class="admin-level-record-fields">
+                                                                <label>Player Name
+                                                                    <input v-model="record.player_name" required />
+                                                                </label>
+                                                                <label>Percentage
+                                                                    <input v-model.number="record.percentage" type="number" min="0.01" max="100" step="0.01" required />
+                                                                </label>
+                                                            </div>
+                                                            <div class="admin-level-record-actions">
+                                                                <label class="admin-first-victor-toggle">
+                                                                    <input type="checkbox" :checked="record.is_first_victor" @change="setFirstVictorRecord(index, $event.target.checked)" />
+                                                                    <span>First Victor</span>
+                                                                </label>
+                                                                <button type="button" class="admin-refresh-button admin-remove-record" @click="removeLevelEditorRecord(index)">Remove Record</button>
+                                                            </div>
+                                                        </article>
+                                                    </div>
+                                                    <p v-else class="account-hint" style="margin-top:14px;">No player records have been added to this level yet.</p>
+                                                </div>
+
+                                                <div class="admin-level-editor-footer">
+                                                    <button
+                                                        v-if="levelEditorDraft.id"
+                                                        type="button"
+                                                        class="admin-refresh-button"
+                                                        :disabled="levelEditorSaving || levelDeleting"
+                                                        @click="deleteLevel(adminLevels.find(item => item.id === levelEditorDraft.id))"
+                                                    >{{ levelDeleting ? 'Deleting...' : 'Delete Level' }}</button>
+                                                    <div style="display:flex; gap:10px; margin-left:auto;">
+                                                        <button type="button" class="admin-refresh-button" :disabled="levelEditorSaving" @click="closeLevelEditor">Cancel</button>
+                                                        <button type="submit" class="account-submit" :disabled="levelEditorSaving">
+                                                            {{ levelEditorSaving ? 'Saving...' : 'Save Level' }}
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </form>
+                                        </div>
+
                                 <div v-if="adminLoading" class="admin-loading">
                                     <Spinner message="Loading administration data..." />
                                 </div>
@@ -4214,163 +4372,6 @@ export default {
 
                                 </template>
 
-<div
-                                            v-if="levelEditorOpen && levelEditorDraft"
-                                            class="admin-level-editor-overlay"
-                                        >
-                                            <form
-                                                class="account-content-section admin-level-editor-form"
-                                                @submit.prevent="saveLevelEditor"
-                                            >
-                                                <div class="content-section-heading admin-level-editor-heading">
-                                                    <div>
-                                                        <h2>{{ levelEditorDraft.id ? 'Edit Level' : 'Create Level' }}</h2>
-                                                        <p>Update level details, list membership, positions and player records.</p>
-                                                    </div>
-                                                    <button type="button" class="admin-refresh-button" :disabled="levelEditorSaving" @click="closeLevelEditor">Close</button>
-                                                </div>
-
-                                                <div v-if="levelEditorError" class="admin-error">{{ levelEditorError }}</div>
-
-                                                <div class="admin-level-fields-grid">
-                                                    <label>Level Name
-                                                        <input v-model="levelEditorDraft.name" required maxlength="200" />
-                                                    </label>
-                                                    <label>Publisher
-                                                        <input v-model="levelEditorDraft.author" />
-                                                    </label>
-                                                    <label>Verifier
-                                                        <input v-model="levelEditorDraft.verifier" />
-                                                    </label>
-                                                    <label>Game ID
-                                                        <input v-model="levelEditorDraft.game_id" />
-                                                    </label>
-                                                    <label>Legacy Path
-                                                        <input v-model="levelEditorDraft.legacy_path" />
-                                                    </label>
-                                                    <label>Verification URL
-                                                        <input v-model="levelEditorDraft.verification_url" type="url" />
-                                                    </label>
-                                                    <label>Showcase URL
-                                                        <input v-model="levelEditorDraft.showcase_url" type="url" />
-                                                    </label>
-                                                    <label>Points Reward
-                                                        <input v-model.number="levelEditorDraft.points_reward" type="number" min="0" step="0.01" />
-                                                    </label>
-                                                    <label>Percent to Qualify
-                                                        <input v-model.number="levelEditorDraft.percent_to_qualify" type="number" min="0.01" max="100" step="0.01" required />
-                                                    </label>
-                                                    <label>Difficulty
-                                                        <select v-model="levelEditorDraft.difficulty">
-                                                            <option value="Insane Demon">Insane Demon</option>
-                                                            <option value="Extreme Demon">Extreme Demon</option>
-                                                            <option value="Hard Demon">Hard Demon</option>
-                                                            <option value="Medium Demon">Medium Demon</option>
-                                                            <option value="Easy Demon">Easy Demon</option>
-                                                            <option value="Non-demon">Non-demon</option>
-                                                        </select>
-                                                    </label>
-                                                    <label>Enjoyment
-                                                        <input v-model="levelEditorDraft.enjoyment" />
-                                                    </label>
-                                                </div>
-
-                                                <div class="admin-level-editor-section">
-                                                    <div class="admin-level-editor-section-heading">
-                                                        <h3>List Placement</h3>
-                                                        <p class="account-hint">Every non-legacy level must have a Rated+ position. Main List placement is optional.</p>
-                                                    </div>
-                                                    <div class="admin-level-list-row">
-                                                        <label>Rated+ Position</label>
-                                                        <input
-                                                            v-if="!levelEditorDraft.legacy_path && levelEditorDraft.listKeys.includes('main')"
-                                                            :value="getRatedPlusPositionForMainPosition(levelEditorDraft.listPositions.main)"
-                                                            type="number"
-                                                            disabled
-                                                            aria-label="Rated+ position"
-                                                        />
-                                                        <input
-                                                            v-else-if="!levelEditorDraft.legacy_path"
-                                                            v-model.number="levelEditorDraft.ratedPlusPosition"
-                                                            type="number"
-                                                            min="1"
-                                                            step="1"
-                                                            required
-                                                            aria-label="Rated+ position"
-                                                        />
-                                                        <span v-else class="account-hint">Legacy levels are not placed in Rated+.</span>
-                                                    </div>
-                                                    <div class="admin-level-list-row">
-                                                        <label style="display:flex; align-items:center; gap:9px;">
-                                                            <input
-                                                                type="checkbox"
-                                                                v-model="levelEditorDraft.listKeys"
-                                                                value="main"
-                                                            />
-                                                            Main List
-                                                        </label>
-                                                        <input
-                                                            v-if="levelEditorDraft.listKeys.includes('main')"
-                                                            v-model.number="levelEditorDraft.listPositions.main"
-                                                            type="number"
-                                                            min="1"
-                                                            step="1"
-                                                            required
-                                                            aria-label="Main List position"
-                                                        />
-                                                        <span v-else class="account-hint">Not included</span>
-                                                    </div>
-                                                </div>
-
-                                                <div class="admin-level-editor-section admin-records-section">
-                                                    <div class="admin-level-editor-section-heading admin-records-heading">
-                                                        <div>
-                                                            <h3>Player Records and Victors</h3>
-                                                            <p class="account-hint">Add completions or progress records. Use 100% for a completion and any lower percentage for progress. First Victor is optional.</p>
-                                                        </div>
-                                                        <button type="button" class="admin-refresh-button" :disabled="levelEditorRecordsLoading || levelEditorSaving" @click="addLevelEditorRecord">Add Record</button>
-                                                    </div>
-
-                                                    <div v-if="levelEditorRecordsLoading" class="account-hint" style="margin-top:14px;"><Spinner message="Loading this level’s player records..." /></div>
-                                                    <div v-else-if="levelEditorRecords.length" class="admin-level-record-list">
-                                                        <article v-for="(record, index) in levelEditorRecords" :key="record.id || 'new-' + index" class="admin-level-record-card">
-                                                            <div class="admin-level-record-fields">
-                                                                <label>Player Name
-                                                                    <input v-model="record.player_name" required />
-                                                                </label>
-                                                                <label>Percentage
-                                                                    <input v-model.number="record.percentage" type="number" min="0.01" max="100" step="0.01" required />
-                                                                </label>
-                                                            </div>
-                                                            <div class="admin-level-record-actions">
-                                                                <label class="admin-first-victor-toggle">
-                                                                    <input type="checkbox" :checked="record.is_first_victor" @change="setFirstVictorRecord(index, $event.target.checked)" />
-                                                                    <span>First Victor</span>
-                                                                </label>
-                                                                <button type="button" class="admin-refresh-button admin-remove-record" @click="removeLevelEditorRecord(index)">Remove Record</button>
-                                                            </div>
-                                                        </article>
-                                                    </div>
-                                                    <p v-else class="account-hint" style="margin-top:14px;">No player records have been added to this level yet.</p>
-                                                </div>
-
-                                                <div class="admin-level-editor-footer">
-                                                    <button
-                                                        v-if="levelEditorDraft.id"
-                                                        type="button"
-                                                        class="admin-refresh-button"
-                                                        :disabled="levelEditorSaving || levelDeleting"
-                                                        @click="deleteLevel(adminLevels.find(item => item.id === levelEditorDraft.id))"
-                                                    >{{ levelDeleting ? 'Deleting...' : 'Delete Level' }}</button>
-                                                    <div style="display:flex; gap:10px; margin-left:auto;">
-                                                        <button type="button" class="admin-refresh-button" :disabled="levelEditorSaving" @click="closeLevelEditor">Cancel</button>
-                                                        <button type="submit" class="account-submit" :disabled="levelEditorSaving">
-                                                            {{ levelEditorSaving ? 'Saving...' : 'Save Level' }}
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            </form>
-                                        </div>
 
                             </template>
 

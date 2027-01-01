@@ -895,8 +895,7 @@ export default {
                 verifier: '',
                 game_id: '',
                 legacy_path: '',
-                verification_url: '',
-                showcase_url: '',
+                video_url: '',
                 percent_to_qualify: 100,
                 difficulty: '',
                 enjoyment: '',
@@ -924,8 +923,7 @@ export default {
                 draft.verifier = level.verifier || '';
                 draft.game_id = level.game_id || '';
                 draft.legacy_path = level.legacy_path || '';
-                draft.verification_url = level.verification_url || '';
-                draft.showcase_url = level.showcase_url || '';
+                draft.video_url = level.verification_url || level.showcase_url || '';
                 draft.percent_to_qualify = Number(level.percent_to_qualify ?? 100);
                 draft.difficulty = normalizeDifficulty(level.difficulty);
                 draft.enjoyment = level.enjoyment || '';
@@ -1158,8 +1156,8 @@ export default {
                         p_verifier: String(draft.verifier || '').trim() || null,
                         p_game_id: String(draft.game_id || '').trim() || null,
                         p_legacy_path: String(draft.legacy_path || '').trim() || null,
-                        p_verification_url: String(draft.verification_url || '').trim() || null,
-                        p_showcase_url: String(draft.showcase_url || '').trim() || null,
+                        p_verification_url: String(draft.video_url || '').trim() || null,
+                        p_showcase_url: String(draft.video_url || '').trim() || null,
                         p_percent_to_qualify: Number(draft.percent_to_qualify || 100),
                         p_password: null,
                         p_first_victor_name: firstVictor?.player_name || null,
@@ -3253,13 +3251,9 @@ export default {
                                                     <label>Legacy Path
                                                         <input v-model="levelEditorDraft.legacy_path" />
                                                     </label>
-                                                    <label>Verification Video URL
-                                                        <input v-model="levelEditorDraft.verification_url" type="url" />
-                                                        <small>Proof video used to verify the level.</small>
-                                                    </label>
-                                                    <label>Showcase Video URL
-                                                        <input v-model="levelEditorDraft.showcase_url" type="url" />
-                                                        <small>Separate showcase or presentation video.</small>
+                                                    <label>Video URL
+                                                        <input v-model="levelEditorDraft.video_url" type="url" />
+                                                        <small>Optional video link for the level, whether it is a verification or showcase.</small>
                                                     </label>
                                                     <label>Main List Points (automatic)
                                                         <input :value="getLevelEditorPoints('main')" type="text" readonly />

@@ -1029,6 +1029,21 @@ export default {
             return this.ratedPlusEntries.find(x=>x.level_id===main[Number(position)-1]?.level_id)?.position ?? '';
         },
         getRatedPlusPositionForLevel(levelId) { return this.ratedPlusEntries.find(x=>x.level_id===levelId)?.position ?? null; },
+        async syncRatedPlusAfterMainReorder(previousRatedEntries, previousMainEntries) {
+            const oldMain=[...previousMainEntries].sort((a,b)=>Number(a.position)-Number(b.position));
+            const newMain=[...this.adminListEntries].filter(x=>x.list_key==='main').sort((a,b)=>Number(a.position)-Number(b.position));
+            const extrasByAnchor=new Map(); let anchor=null;
+            for(const entry of [...previousRatedEntries].sort((a,b)=>Number(a.position)-Number(b.position))){
+                if(oldMain.some(main=>main.level_id===entry.level_id)) anchor=entry.level_id;
+                else {if(!extrasByAnchor.has(anchor))extrasByAnchor.set(anchor,[]);extrasByAnchor.get(anchor).push(entry);}
+            }
+            const ordered=[...(extrasByAnchor.get(null)||[])];
+            for(const main of newMain){const entry=this.ratedPlusEntries.find(x=>x.level_id===main.level_id);if(entry)ordered.push(entry);ordered.push(...(extrasByAnchor.get(main.level_id)||[]));}
+            for(const entry of this.ratedPlusEntries) if(!ordered.some(x=>x.level_id===entry.level_id)) ordered.push(entry);
+            if(ordered.length) await this.persistRatedPlusOrder(ordered);
+            await this.loadAdminData();
+        },
+
         async syncRatedPlusPlacement(levelId,requestedPosition,removeEntry=false) {
             const ordered=[...this.ratedPlusEntries].sort((a,b)=>Number(a.position)-Number(b.position));
             const existing=ordered.find(x=>x.level_id===levelId);
@@ -1243,6 +1258,8 @@ export default {
                 return;
             }
 
+            const previousRatedEntries = [...this.ratedPlusEntries];
+            const previousMainEntries = this.adminListEntries.filter(entry => entry.list_key === 'main');
             this.savingLevelPosition = level.id;
             this.importMessage = '';
             this.importMessageType = '';
@@ -1260,6 +1277,7 @@ export default {
                 if (error) throw error;
 
                 await this.loadAdminData();
+                await this.syncRatedPlusAfterMainReorder(previousRatedEntries, previousMainEntries);
                 this.showImportMessage(
                     `${level.name} moved to Main List position #${targetPosition}.`,
                     'success'
@@ -3227,22 +3245,14 @@ export default {
                                                     <div class="admin-level-list-row">
                                                         <label>Rated+ Position</label>
                                                         <input
-                                                            v-if="!levelEditorDraft.legacy_path && levelEditorDraft.listKeys.includes('main')"
-                                                            :value="getRatedPlusPositionForMainPosition(levelEditorDraft.listPositions.main)"
-                                                            type="number"
-                                                            disabled
-                                                            aria-label="Rated+ position"
-                                                        />
-                                                        <input
-                                                            v-else-if="!levelEditorDraft.legacy_path"
+                                                            v-if="!levelEditorDraft.legacy_path"
                                                             v-model.number="levelEditorDraft.ratedPlusPosition"
                                                             type="number"
                                                             min="1"
                                                             step="1"
                                                             required
                                                             aria-label="Rated+ position"
-                                                        />
-                                                        <span v-else class="account-hint">Legacy levels are not placed in Rated+.</span>
+                                                        />                                                        <span v-else class="account-hint">Legacy levels are not placed in Rated+.</span>
                                                     </div>
                                                     <div class="admin-level-list-row">
                                                         <label style="display:flex; align-items:center; gap:9px;">

@@ -3838,6 +3838,7 @@ export default {
                                                         <strong>{{ level.name }}</strong>
                                                         <span>{{ hasMainListPlacement(level) ? 'Main List #' + getMainListPosition(level) : 'Rated+ only' }}</span>
                                                     </div>
+                                                    <button type="button" class="admin-refresh-button" :disabled="!isAdmin || levelEditorSaving" @click="openLevelEditor(level)">Edit Level</button>
                                                 </article>
                                             </div>
                                         </div>
@@ -4014,6 +4015,7 @@ export default {
                                                     <span>{{ level.game_id || 'No game ID' }}</span>
                                                     <small>{{ formatDate(level.created_at) }}</small>
                                                 </div>
+                                                <button type="button" class="admin-refresh-button" :disabled="!isAdmin || levelEditorSaving" @click="openLevelEditor(level)">Edit Level</button>
                                             </article>
                                         </div>
 

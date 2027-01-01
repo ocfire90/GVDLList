@@ -1111,6 +1111,8 @@ export default {
                     : existingCount + 1;
             }
 
+            const previousRatedEntries = [...this.ratedPlusEntries];
+            const previousMainEntries = this.adminListEntries.filter(entry => entry.list_key === 'main');
             this.levelEditorSaving = true;
             this.levelEditorError = '';
             this.levelEditorMessage = '';
@@ -1144,6 +1146,7 @@ export default {
                 if (!savedLevelId) throw new Error('The database did not return the saved level ID.');
 
                 await this.loadAdminData();
+                await this.syncRatedPlusAfterMainReorder(previousRatedEntries, previousMainEntries);
                 await this.syncRatedPlusPlacement(
                     savedLevelId,
                     isLegacy || !listKeys.includes('main') ? Number(draft.ratedPlusPosition) : null,
@@ -3881,7 +3884,7 @@ export default {
                                                 <article v-for="(extra, extraIndex) in ratedPlusEntries" :key="extra.id" class="rated-plus-extra-row">
                                                     <div class="rated-plus-extra-main">
                                                         <strong>{{ adminLevels.find(level => level.id === extra.level_id)?.name || 'Unknown level' }}<span class="rated-plus-marker" title="Rated+ level" aria-label="Rated+ level">+</span></strong>
-                                                        <span>{{ 'Rated+ #' + extra.position }} · </span>
+                                                        <span>Rated+ #{{ extra.position }}</span>
                                                         <div class="rated-plus-reorder-controls" aria-label="Reorder extra Rated+ level">
                                                             <button type="button" class="admin-refresh-button" :disabled="ratedPlusSaving || !isAdmin || extraIndex === 0" aria-label="Move up in Rated+" title="Move up" @click="moveRatedPlusEntry(extra, -1)">↑</button>
                                                             <button type="button" class="admin-refresh-button" :disabled="ratedPlusSaving || !isAdmin || extraIndex === ratedPlusEntries.length - 1" aria-label="Move down in Rated+" title="Move down" @click="moveRatedPlusEntry(extra, 1)">↓</button>
@@ -3889,8 +3892,7 @@ export default {
                                                         <label class="rated-plus-position-control">
                                                             <span>Placement</span>
                                                             <select :value="extra.position" :disabled="ratedPlusSaving || !isAdmin" @change="moveRatedPlusEntryToPosition(extra, Number($event.target.value))">
-                                                                <option :value="0">Before #1</option>
-                                                                <option v-for="position in ratedPlusEntries.length" :key="position" :value="position">After #{{ position }}</option>
+                                                                <option v-for="position in ratedPlusEntries.length" :key="position" :value="position">#{{ position }}</option>
                                                             </select>
                                                         </label>
                                                     </div>

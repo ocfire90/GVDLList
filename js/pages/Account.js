@@ -903,7 +903,7 @@ export default {
                 // Main List membership is optional. Rated+ placement is managed separately.
                 listKeys: ['main'],
                 listPositions: {},
-                ratedPlusPosition: Math.max(1, this.adminListEntries.length + this.ratedPlusEntries.length + 1),
+                ratedPlusPosition: Math.max(1, this.ratedPlusEntries.length + 1),
             };
         },
 
@@ -1165,7 +1165,7 @@ export default {
                         p_first_victor_name: firstVictor?.player_name || null,
                         p_difficulty: String(draft.difficulty || '').trim() || null,
                         p_enjoyment: String(draft.enjoyment || '').trim() || null,
-                        p_points_reward: Number(this.getLevelEditorPoints(listKeys.includes('main') ? 'main' : 'rated_plus')), 
+                        p_points_reward: Number(this.getLevelEditorPoints(listKeys.includes('main') ? 'main' : 'rated_plus')),
                         p_list_keys: listKeys,
                         p_list_positions: listPositions,
                         p_records: records,
@@ -3255,9 +3255,11 @@ export default {
                                                     </label>
                                                     <label>Verification Video URL
                                                         <input v-model="levelEditorDraft.verification_url" type="url" />
+                                                        <small>Proof video used to verify the level.</small>
                                                     </label>
                                                     <label>Showcase Video URL
                                                         <input v-model="levelEditorDraft.showcase_url" type="url" />
+                                                        <small>Separate showcase or presentation video.</small>
                                                     </label>
                                                     <label>Main List Points (automatic)
                                                         <input :value="getLevelEditorPoints('main')" type="text" readonly />

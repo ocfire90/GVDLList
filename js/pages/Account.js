@@ -1132,7 +1132,7 @@ export default {
                 await this.syncRatedPlusPlacement(
                     savedLevelId,
                     isLegacy || !listKeys.includes('main') ? Number(draft.ratedPlusPosition) : null,
-                    isLegacy || listKeys.includes('main')
+                    isLegacy
                 );
                 await this.loadAdminData();
                 this.levelEditorOpen = false;
@@ -3871,7 +3871,7 @@ export default {
                                                 <article v-for="(extra, extraIndex) in ratedPlusEntries" :key="extra.id" class="rated-plus-extra-row">
                                                     <div class="rated-plus-extra-main">
                                                         <strong>{{ adminLevels.find(level => level.id === extra.level_id)?.name || 'Unknown level' }}<span class="rated-plus-marker" title="Rated+ level" aria-label="Rated+ level">+</span></strong>
-                                                        <span>{{ extra.position === 0 ? 'Before Main List #1' : 'After Main List #' + extra.position }} · Extra order {{ extra.sort_order }}</span>
+                                                        <span>{{ 'Rated+ #' + extra.position }} · </span>
                                                         <div class="rated-plus-reorder-controls" aria-label="Reorder extra Rated+ level">
                                                             <button type="button" class="admin-refresh-button" :disabled="ratedPlusSaving || !isAdmin || extraIndex === 0" aria-label="Move up in Rated+" title="Move up" @click="moveRatedPlusEntry(extra, -1)">↑</button>
                                                             <button type="button" class="admin-refresh-button" :disabled="ratedPlusSaving || !isAdmin || extraIndex === ratedPlusEntries.length - 1" aria-label="Move down in Rated+" title="Move down" @click="moveRatedPlusEntry(extra, 1)">↓</button>
@@ -3880,11 +3880,12 @@ export default {
                                                             <span>Placement</span>
                                                             <select :value="extra.position" :disabled="ratedPlusSaving || !isAdmin" @change="moveRatedPlusEntryToPosition(extra, Number($event.target.value))">
                                                                 <option :value="0">Before #1</option>
-                                                                <option v-for="position in adminListEntries.filter(entry => entry.list_key === 'main').length" :key="position" :value="position">After #{{ position }}</option>
+                                                                <option v-for="position in ratedPlusEntries.length" :key="position" :value="position">After #{{ position }}</option>
                                                             </select>
                                                         </label>
                                                     </div>
-                                                    <button type="button" class="admin-refresh-button" :disabled="ratedPlusSaving || !isAdmin" @click="removeRatedPlusEntry(extra)">Remove</button>
+                                                    <button type="button" class="admin-refresh-button" :disabled="ratedPlusSaving || !isAdmin || hasMainListPlacement(adminLevels.find(level => level.id === extra.level_id))" @click="removeRatedPlusEntry(extra)">Remove</button>
+                                                    <button type="button" class="admin-refresh-button" :disabled="levelEditorSaving" @click="openLevelEditor(adminLevels.find(level => level.id === extra.level_id))">Edit Level</button>
                                                 </article>
                                             </div>
                                             <div v-else class="admin-empty-inline">No extra entries yet. Rated+ currently mirrors the Main List.</div>

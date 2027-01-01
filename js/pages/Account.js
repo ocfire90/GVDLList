@@ -1250,9 +1250,14 @@ export default {
             if(mainOrder.some((id,index)=>proposedMainOrder[index]!==id)) {
                 throw new Error('Rated+ must preserve the relative order of Main List levels. Move Rated+-only entries around them instead.');
             }
-            let temp=Math.max(0,...this.ratedPlusEntries.map(x=>Number(x.position)||0))+10000;
-            for(const entry of orderedEntries.filter(x=>x.id)){const {error}=await supabase.from('rated_plus_order_entries').update({position:temp++}).eq('id',entry.id);if(error)throw error;}
-            for(let i=0;i<orderedEntries.length;i++){const entry=orderedEntries[i];const result=entry.id?await supabase.from('rated_plus_order_entries').update({position:i+1}).eq('id',entry.id):await supabase.from('rated_plus_order_entries').insert({level_id:entry.level_id,position:i+1});if(result.error)throw result.error;}
+            const entries = orderedEntries.map((entry, index) => ({
+                level_id: entry.level_id,
+                position: index + 1,
+            }));
+            const { error } = await supabase.rpc('admin_set_rated_plus_order', {
+                p_entries: entries,
+            });
+            if (error) throw error;
         },
         async moveRatedPlusEntry(entry,direction) {
             if(!this.isAdmin||!this.store.user||this.ratedPlusSaving||!entry?.id)return;

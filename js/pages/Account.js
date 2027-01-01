@@ -1208,7 +1208,7 @@ export default {
         async addRatedPlusEntry() {
             if(!this.isAdmin||!this.store.user||this.ratedPlusSaving||!this.ratedPlusAddLevelId)return;
             const level=this.adminLevels.find(x=>x.id===this.ratedPlusAddLevelId);if(!level)return;
-            const ordered=[...this.ratedPlusEntries].sort((a,b)=>Number(a.position)-Number(b.position));ordered.push({id:null,level_id:level.id});
+            const ordered=[...this.ratedPlusEntries].sort((a,b)=>Number(a.position)-Number(b.position));ordered.splice(Math.max(0,Math.min(ordered.length,Number(this.ratedPlusAddAnchor)||0)),0,{id:null,level_id:level.id});
             this.ratedPlusSaving=true;
             try{await this.persistRatedPlusOrder(ordered);this.ratedPlusAddLevelId='';await this.loadAdminData();this.showImportMessage(level.name+' added to Rated+.','success');}
             catch(error){this.showImportMessage(error.message||'Could not add this level to Rated+.','error');}
@@ -3836,7 +3836,7 @@ export default {
                                                 <article v-for="level in adminContextLevels" :key="level.id" class="rated-plus-extra-row">
                                                     <div class="rated-plus-extra-main">
                                                         <strong>{{ level.name }}</strong>
-                                                        <span>Main List #{{ getMainListPosition(level) }} · Included automatically</span>
+                                                        <span>{{ hasMainListPlacement(level) ? 'Main List #' + getMainListPosition(level) : 'Rated+ only' }}</span>
                                                     </div>
                                                 </article>
                                             </div>
@@ -3866,10 +3866,10 @@ export default {
                                                     </select>
                                                 </label>
                                                 <label>
-                                                    <span>Insert after Main List position</span>
+                                                    <span>Insert after Rated+ position</span>
                                                     <select v-model.number="ratedPlusAddAnchor">
                                                         <option :value="0">Before #1</option>
-                                                        <option v-for="position in ratedPlusEntries.length" :key="position" :value="position">#{{ position }}</option>
+                                                        <option v-for="position in ratedPlusEntries.length" :key="position" :value="position">After #{{ position }}</option>
                                                     </select>
                                                 </label>
                                                 <button type="button" class="account-submit admin-import-button" :disabled="ratedPlusSaving || !ratedPlusAddLevelId || !isAdmin" @click="addRatedPlusEntry">

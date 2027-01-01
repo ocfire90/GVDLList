@@ -237,7 +237,16 @@ export default {
         },
 
         adminContextLevels() {
-            return this.adminLevels.filter(level => this.adminContextLevelIds.has(level.id));
+            const orderedIds = this.adminListContext === 'rated_plus'
+                ? [...this.ratedPlusEntries]
+                    .sort((a, b) => Number(a.position) - Number(b.position))
+                    .map(entry => entry.level_id)
+                : [...this.adminListEntries]
+                    .filter(entry => entry.list_key === 'main')
+                    .sort((a, b) => Number(a.position) - Number(b.position))
+                    .map(entry => entry.level_id);
+            const levelsById = new Map(this.adminLevels.map(level => [level.id, level]));
+            return orderedIds.map(id => levelsById.get(id)).filter(Boolean);
         },
 
         filteredAdminDatabaseLevels() {
@@ -899,8 +908,8 @@ export default {
                 percent_to_qualify: 100,
                 difficulty: '',
                 enjoyment: '',
-                // Main List membership is optional. Rated+ placement is managed separately.
-                listKeys: ['main'],
+                // New levels inherit the list currently being managed.
+                listKeys: this.adminListContext === 'rated_plus' ? [] : ['main'],
                 listPositions: {},
                 ratedPlusPosition: Math.max(1, this.ratedPlusEntries.length + 1),
             };

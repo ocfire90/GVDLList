@@ -1215,6 +1215,11 @@ export default {
             finally{this.ratedPlusSaving=false;}
         },
         async persistRatedPlusOrder(orderedEntries) {
+            const mainOrder=[...this.adminListEntries].filter(x=>x.list_key==='main').sort((a,b)=>Number(a.position)-Number(b.position)).map(x=>x.level_id);
+            const proposedMainOrder=orderedEntries.filter(x=>mainOrder.includes(x.level_id)).map(x=>x.level_id);
+            if(mainOrder.some((id,index)=>proposedMainOrder[index]!==id)) {
+                throw new Error('Rated+ must preserve the relative order of Main List levels. Move Rated+-only entries around them instead.');
+            }
             let temp=Math.max(0,...this.ratedPlusEntries.map(x=>Number(x.position)||0))+10000;
             for(const entry of orderedEntries.filter(x=>x.id)){const {error}=await supabase.from('rated_plus_order_entries').update({position:temp++}).eq('id',entry.id);if(error)throw error;}
             for(let i=0;i<orderedEntries.length;i++){const entry=orderedEntries[i];const result=entry.id?await supabase.from('rated_plus_order_entries').update({position:i+1}).eq('id',entry.id):await supabase.from('rated_plus_order_entries').insert({level_id:entry.level_id,position:i+1});if(result.error)throw result.error;}

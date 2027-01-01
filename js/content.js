@@ -160,8 +160,8 @@ async function formatDatabaseLevel(databaseLevel, rank, databaseRecords = null, 
             author: databaseLevel.author || legacy.author || '',
             creators,
             verifier: databaseLevel.verifier || legacy.verifier || '',
-            verification: databaseLevel.verification_url || legacy.verification || '',
-            showcase: databaseLevel.showcase_url || legacy.showcase || '',
+            verification: databaseLevel.verification_url || databaseLevel.showcase_url || legacy.verification || legacy.showcase || '',
+            showcase: databaseLevel.verification_url || databaseLevel.showcase_url || legacy.verification || legacy.showcase || '',
             percentToQualify: databaseLevel.percent_to_qualify == null
                 ? (legacy.percentToQualify == null ? '100' : String(legacy.percentToQualify))
                 : String(databaseLevel.percent_to_qualify),

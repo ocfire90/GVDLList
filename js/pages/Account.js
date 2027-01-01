@@ -2,6 +2,7 @@ import { normalizeDifficulty, localize } from "../util.js";
 import Spinner from '../components/Spinner.js';
 import { supabase, store } from '../main.js';
 import { fetchLeaderboard } from '../content.js';
+import { score } from '../score.js';
 
 const COUNTRY_CODES = 'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'.split(' ');
 
@@ -899,7 +900,6 @@ export default {
                 percent_to_qualify: 100,
                 difficulty: '',
                 enjoyment: '',
-                points_reward: 0,
                 // Main List membership is optional. Rated+ placement is managed separately.
                 listKeys: ['main'],
                 listPositions: {},
@@ -929,7 +929,6 @@ export default {
                 draft.percent_to_qualify = Number(level.percent_to_qualify ?? 100);
                 draft.difficulty = normalizeDifficulty(level.difficulty);
                 draft.enjoyment = level.enjoyment || '';
-                draft.points_reward = Number(level.points_reward ?? 0);
                 draft.listKeys = memberships.some(entry => entry.list_key === 'main') ? ['main'] : [];
                 memberships.forEach(entry => {
                     draft.listPositions[entry.list_key] = Number(entry.position);
@@ -1053,6 +1052,37 @@ export default {
             await this.persistRatedPlusOrder(next);
         },
 
+        getLevelEditorPoints(listKey) {
+            const draft = this.levelEditorDraft;
+            if (!draft) return '0.00';
+
+            let position = 0;
+            if (listKey === 'main') {
+                if (!(draft.listKeys || []).includes('main')) return '0.00';
+                const requested = Number(draft.listPositions?.main);
+                const remaining = this.adminListEntries.filter(
+                    entry => entry.list_key === 'main' && entry.level_id !== draft.id
+                ).length;
+                position = Number.isInteger(requested) && requested > 0
+                    ? requested
+                    : remaining + 1;
+            } else {
+                const requested = Number(draft.ratedPlusPosition);
+                const remaining = this.ratedPlusEntries.filter(
+                    entry => entry.level_id !== draft.id
+                ).length;
+                position = Number.isInteger(requested) && requested > 0
+                    ? requested
+                    : remaining + 1;
+            }
+
+            return score(
+                position,
+                100,
+                Number(draft.percent_to_qualify || 100)
+            ).toFixed(2);
+        },
+
         async saveLevelEditor() {
             if (!this.isAdmin || !this.store.user || !this.levelEditorDraft) return;
             if (this.levelEditorSaving || this.levelEditorRecordsLoading) return;
@@ -1135,7 +1165,7 @@ export default {
                         p_first_victor_name: firstVictor?.player_name || null,
                         p_difficulty: String(draft.difficulty || '').trim() || null,
                         p_enjoyment: String(draft.enjoyment || '').trim() || null,
-                        p_points_reward: Number(draft.points_reward || 0),
+                        p_points_reward: Number(this.getLevelEditorPoints(listKeys.includes('main') ? 'main' : 'rated_plus')), 
                         p_list_keys: listKeys,
                         p_list_positions: listPositions,
                         p_records: records,
@@ -3218,14 +3248,17 @@ export default {
                                                     <label>Legacy Path
                                                         <input v-model="levelEditorDraft.legacy_path" />
                                                     </label>
-                                                    <label>Verification URL
+                                                    <label>Verification Video URL
                                                         <input v-model="levelEditorDraft.verification_url" type="url" />
                                                     </label>
-                                                    <label>Showcase URL
+                                                    <label>Showcase Video URL
                                                         <input v-model="levelEditorDraft.showcase_url" type="url" />
                                                     </label>
-                                                    <label>Points Reward
-                                                        <input v-model.number="levelEditorDraft.points_reward" type="number" min="0" step="0.01" />
+                                                    <label>Main List Points (automatic)
+                                                        <input :value="getLevelEditorPoints('main')" type="text" readonly />
+                                                    </label>
+                                                    <label>Rated+ Points (automatic)
+                                                        <input :value="getLevelEditorPoints('rated_plus')" type="text" readonly />
                                                     </label>
                                                     <label>Percent to Qualify
                                                         <input v-model.number="levelEditorDraft.percent_to_qualify" type="number" min="0.01" max="100" step="0.01" required />

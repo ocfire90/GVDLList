@@ -1244,7 +1244,7 @@ export default {
             if(!this.isAdmin||!this.store.user||this.ratedPlusSaving||!entry?.id)return;
             const level=this.adminLevels.find(x=>x.id===entry.level_id);if(this.hasMainListPlacement(level)){this.showImportMessage('Main List levels must remain on Rated+.','error');return;}
             this.ratedPlusSaving=true;
-            try{const {error}=await supabase.from('rated_plus_order_entries').delete().eq('id',entry.id);if(error)throw error;await this.loadAdminData();this.showImportMessage((level?.name||'Entry')+' removed from Rated+.','success');}
+            try{const {error}=await supabase.from('rated_plus_order_entries').delete().eq('id',entry.id);if(error)throw error;await this.loadAdminData();await this.persistRatedPlusOrder([...this.ratedPlusEntries].sort((a,b)=>Number(a.position)-Number(b.position)));await this.loadAdminData();this.showImportMessage((level?.name||'Entry')+' removed from Rated+.','success');}
             catch(error){this.showImportMessage(error.message||'Could not remove this Rated+ entry.','error');}
             finally{this.ratedPlusSaving=false;}
         },

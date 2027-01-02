@@ -94,8 +94,6 @@
                             <span class="type-label-lg">Main List</span>
                         </router-link>
                     </transition>
-                    </div>
-
                     <transition name="rail-nav-collapse">
                         <router-link v-if="!moreMenuOpen && !['/rated-plus', '/roulette'].includes($route.path)" class="nav__tab rail-link" to="/leaderboard">
                             <span class="rail-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17"></path><path d="m7 15 4-4 3 2 6-7"></path><path d="M15 6h5v5"></path></svg></span>
@@ -123,6 +121,7 @@
                                 <span class="rail-coming-soon">SOON</span>
                             </div>
                         </div>
+                    </div>
                 </nav>
             </div>
 

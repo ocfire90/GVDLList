@@ -88,14 +88,20 @@
             <div class="rail-section">
                 <span class="rail-label">DISCOVER</span>
                 <nav class="nav">
-                    <router-link class="nav__tab rail-link" to="/">
-                        <span class="rail-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"></path><path d="M5.5 9v11h13V9M9.5 20v-6h5v6"></path></svg></span>
-                        <span class="type-label-lg">Overview</span>
-                    </router-link>
-                    <router-link class="nav__tab rail-link" to="/list">
-                        <span class="rail-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></span>
-                        <span class="type-label-lg">Main List</span>
-                    </router-link>
+                    <transition name="rail-nav-collapse">
+                        <router-link v-if="!moreMenuOpen && !['/rated-plus', '/roulette'].includes($route.path)" class="nav__tab rail-link" to="/list">
+                            <span class="rail-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></span>
+                            <span class="type-label-lg">Main List</span>
+                        </router-link>
+                    </transition>
+                    </div>
+
+                    <transition name="rail-nav-collapse">
+                        <router-link v-if="!moreMenuOpen && !['/rated-plus', '/roulette'].includes($route.path)" class="nav__tab rail-link" to="/leaderboard">
+                            <span class="rail-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17"></path><path d="m7 15 4-4 3 2 6-7"></path><path d="M15 6h5v5"></path></svg></span>
+                            <span class="type-label-lg">Leaderboard</span>
+                        </router-link>
+                    </transition>
                     <div class="rail-more-group" :class="{ 'is-open': moreMenuOpen || ['/rated-plus', '/roulette'].includes($route.path) }">
                         <button class="nav__tab rail-link rail-more-toggle" type="button" :aria-expanded="moreMenuOpen || ['/rated-plus', '/roulette'].includes($route.path)" aria-controls="rail-more-menu" @click="moreMenuOpen = !moreMenuOpen">
                             <span class="rail-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg></span>
@@ -117,12 +123,6 @@
                                 <span class="rail-coming-soon">SOON</span>
                             </div>
                         </div>
-                    </div>
-
-                    <router-link class="nav__tab rail-link" to="/leaderboard">
-                        <span class="rail-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17"></path><path d="m7 15 4-4 3 2 6-7"></path><path d="M15 6h5v5"></path></svg></span>
-                        <span class="type-label-lg">Leaderboard</span>
-                    </router-link>
                 </nav>
             </div>
 

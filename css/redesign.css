@@ -2400,3 +2400,66 @@ main.page-list {
     outline: 2px solid #8BBB92;
     outline-offset: 2px;
 }
+
+
+/* Expandable More navigation group */
+.app-rail .rail-more-group { width: 100%; }
+.app-rail .rail-more-toggle {
+    position: relative;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.app-rail .rail-more-toggle .rail-more-chevron {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    margin-left: auto;
+    color: #73988A;
+    transition: transform .16s ease;
+}
+.app-rail .rail-more-chevron svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.app-rail .rail-more-group.is-open .rail-more-chevron { transform: rotate(180deg); }
+.app-rail .rail-more-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin: 3px 0 5px 12px;
+    padding-left: 10px;
+    border-left: 1px solid rgba(139,187,146,.22);
+}
+.app-rail .nav__tab.rail-link.rail-more-item {
+    min-height: 40px;
+    padding-left: 9px;
+    gap: 9px;
+}
+.app-rail .nav__tab.rail-link.rail-more-item .rail-icon {
+    width: 20px;
+    flex-basis: 20px;
+}
+.app-rail .nav__tab.rail-link.rail-more-item span.type-label-lg { font-size: 11px; }
+.app-rail .rail-more-upcoming {
+    color: #71877D;
+    cursor: default;
+    opacity: .72;
+}
+.app-rail .rail-more-upcoming:hover {
+    color: #71877D;
+    background: transparent;
+}
+.app-rail .rail-coming-soon {
+    margin-left: auto;
+    color: #8BBB92;
+    font-size: 8px;
+    font-weight: 900;
+    letter-spacing: .08em;
+}

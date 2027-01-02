@@ -2463,3 +2463,36 @@ main.page-list {
     font-weight: 900;
     letter-spacing: .08em;
 }
+
+/* More menu navigation collapse and upward movement */
+.app-rail .rail-nav-collapse-enter-active,
+.app-rail .rail-nav-collapse-leave-active {
+    transition: opacity .22s ease, transform .28s cubic-bezier(.2,.75,.25,1), max-height .28s ease, margin .28s ease;
+    overflow: hidden;
+}
+.app-rail .rail-nav-collapse-enter-from,
+.app-rail .rail-nav-collapse-leave-to {
+    opacity: 0;
+    transform: translateY(-12px);
+    max-height: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+}
+.app-rail .rail-nav-collapse-enter-to,
+.app-rail .rail-nav-collapse-leave-from {
+    opacity: 1;
+    transform: translateY(0);
+    max-height: 56px;
+}
+.app-rail .rail-more-group {
+    transition: transform .28s cubic-bezier(.2,.75,.25,1);
+    will-change: transform;
+}
+.app-rail .rail-more-group.is-open {
+    transform: translateY(-2px);
+}
+@media (prefers-reduced-motion: reduce) {
+    .app-rail .rail-nav-collapse-enter-active,
+    .app-rail .rail-nav-collapse-leave-active,
+    .app-rail .rail-more-group { transition: none; }
+}

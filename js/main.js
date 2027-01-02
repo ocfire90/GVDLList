@@ -160,7 +160,7 @@ supabase.auth.onAuthStateChange((_event, session) => {
 
 // Create Vue application
 const app = Vue.createApp({
-    data: () => ({ store }),
+    data: () => ({ store, moreMenuOpen: false }),
 });
 
 const router = VueRouter.createRouter({
